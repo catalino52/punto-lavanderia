@@ -1,0 +1,58 @@
+{
+  "name": "Punto Lavandería - Sistema POS Moderno para Lavanderías",
+  "short_name": "Punto Lavandería",
+  "description": "Sistema de punto de venta (POS) moderno para negocios de lavandería. Gestiona pedidos, clientes y pagos fácilmente.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#2563eb",
+  "orientation": "portrait",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    },
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon-512.png", 
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["business", "productivity", "finance"],
+  "lang": "es",
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "Nuevo Pedido",
+      "short_name": "Nuevo Pedido",
+      "description": "Crear un nuevo pedido de lavandería",
+      "url": "/pos?action=new-order",
+      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Historial de Pedidos",
+      "short_name": "Historial",
+      "description": "Ver historial de pedidos",
+      "url": "/order-history",
+      "icons": [{ "src": "/favicon-192.png", "sizes": "192x192" }]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/mobile-1.png",
+      "sizes": "640x1136",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Interfaz POS"
+    }
+  ]
+}

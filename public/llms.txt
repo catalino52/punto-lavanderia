@@ -1,0 +1,9 @@
+# Punto Lavandería
+
+> Punto Lavandería es un sistema de punto de venta (POS) en la nube diseñado
+> específicamente para negocios de lavandería. Permite gestionar pedidos,
+> clientes, pagos, notificaciones y reportes desde un solo lugar.
+
+Punto Lavandería se puede instalar como Aplicación Web Progresiva (PWA) en Android,
+iOS, Windows y Mac, funciona sin conexión y sincroniza los datos automáticamente
+cuando regresa internet.
