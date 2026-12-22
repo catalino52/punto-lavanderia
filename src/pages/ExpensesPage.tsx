@@ -218,8 +218,8 @@ export const ExpensesPage = () => {
             className={cn(
               'rounded-full',
               selectedPreset === preset.value
-                ? 'bg-rose-500 hover:bg-rose-600 text-white border-rose-500'
-                : 'bg-white hover:bg-gray-50'
+                ? 'bg-primary hover:bg-primary/90 text-primary-foreground border-primary'
+                : 'bg-card hover:bg-muted'
             )}
           >
             {preset.label}
@@ -228,18 +228,18 @@ export const ExpensesPage = () => {
       </div>
 
       {/* Total Summary Card */}
-      <Card className="bg-gradient-to-r from-rose-50 to-red-50 border-rose-200">
+      <Card className="bg-primary/10 border-primary/25 rounded-2xl">
         <CardContent className="p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-rose-600 font-medium">Total de Gastos</p>
-              <p className="text-3xl font-bold text-rose-700">{formatCurrency(totalExpenses)}</p>
-              <p className="text-sm text-rose-500 mt-1">
+              <p className="text-sm text-primary font-semibold">Total de Gastos</p>
+              <p className="text-3xl font-extrabold text-foreground tabular-nums">{formatCurrency(totalExpenses)}</p>
+              <p className="text-sm text-muted-foreground mt-1">
                 {expenses.length} transacciones
               </p>
             </div>
-            <div className="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center">
-              <Package className="h-8 w-8 text-rose-500" />
+            <div className="w-16 h-16 bg-primary/15 rounded-full flex items-center justify-center">
+              <Package className="h-8 w-8 text-primary" />
             </div>
           </div>
         </CardContent>
@@ -298,11 +298,11 @@ export const ExpensesPage = () => {
                           </span>
                         </div>
                         {expense.description && (
-                          <p className="text-sm text-gray-600 truncate">{expense.description}</p>
+                          <p className="text-sm text-muted-foreground truncate">{expense.description}</p>
                         )}
                       </div>
                       <div className="flex items-center gap-4">
-                        <span className="text-lg font-semibold text-rose-600">
+                        <span className="text-lg font-bold text-primary tabular-nums">
                           {formatCurrency(expense.amount)}
                         </span>
                         <div className="flex items-center gap-1">

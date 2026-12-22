@@ -147,15 +147,13 @@ export const AppSidebar: React.FC = () => {
     <Sidebar collapsible="offcanvas">
       {/* Header with Logo */}
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-3 px-2 py-2">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center flex-shrink-0">
-            <span className="text-white font-bold text-sm">PL</span>
-          </div>
+        <div className="flex items-center gap-3 px-2 py-2.5">
+          <div className="w-9 h-9 rounded-full border-[5px] border-primary bg-primary/15 flex-shrink-0 shadow-sm" />
           <div className="flex-1 min-w-0">
-            <h1 className="text-base font-semibold text-sidebar-foreground truncate">Punto Lavandería</h1>
-            <p className="text-xs text-muted-foreground truncate">Punto de Venta</p>
+            <h1 className="text-base font-extrabold tracking-tight text-sidebar-foreground truncate">Punto Lavandería</h1>
+            <p className="text-[11px] font-medium text-muted-foreground truncate">Sistema POS</p>
           </div>
-          <ThemeToggle className="h-8 w-8 p-0 flex-shrink-0" />
+          <ThemeToggle className="h-8 w-8 p-0 flex-shrink-0 rounded-full" />
         </div>
       </SidebarHeader>
 
@@ -277,7 +275,7 @@ export const AppSidebar: React.FC = () => {
               <DropdownMenuTrigger asChild>
                 <SidebarMenuButton size="lg" className="w-full">
                   <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-blue-600 text-white text-sm font-semibold">
+                    <AvatarFallback className="bg-primary text-primary-foreground text-sm font-bold">
                       {userInitials}
                     </AvatarFallback>
                   </Avatar>

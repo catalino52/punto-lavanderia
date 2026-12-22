@@ -170,7 +170,7 @@ export const RevenueReportPage = () => {
               className={cn(
                 'rounded-full',
                 selectedPreset === preset.value
-                  ? 'bg-green-500 hover:bg-green-600 text-white border-green-500'
+                  ? 'bg-primary hover:bg-primary/90 text-primary-foreground border-primary'
                   : 'bg-card hover:bg-muted'
               )}
             >
@@ -251,10 +251,10 @@ export const RevenueReportPage = () => {
       ) : (
         <>
           {/* Gross Profit Section */}
-          <Card className="border-0 shadow-sm">
-            <CardHeader className="bg-green-50 rounded-t-lg">
-              <CardTitle className="flex items-center gap-2 text-green-700">
-                <div className="w-8 h-8 rounded-full bg-green-500 flex items-center justify-center">
+          <Card className="border border-border/80 shadow-soft rounded-2xl overflow-hidden">
+            <CardHeader className="bg-emerald-500/10">
+              <CardTitle className="flex items-center gap-2 text-emerald-500">
+                <div className="w-8 h-8 rounded-full bg-emerald-500 flex items-center justify-center">
                   <TrendingUp className="h-5 w-5 text-white" />
                 </div>
                 Ingresos brutos
@@ -264,8 +264,8 @@ export const RevenueReportPage = () => {
               <div className="space-y-4">
                 {Object.entries(revenueSummary?.paymentMethods || {}).map(([method, amount]) => (
                   <div key={method} className="flex justify-between items-center">
-                    <span className="text-gray-600">Pago {paymentMethodLabels[method]}</span>
-                    <span className="font-semibold text-gray-900">{formatCurrency(amount)}</span>
+                    <span className="text-muted-foreground">Pago {paymentMethodLabels[method]}</span>
+                    <span className="font-bold text-foreground tabular-nums">{formatCurrency(amount)}</span>
                   </div>
                 ))}
               </div>
@@ -273,10 +273,10 @@ export const RevenueReportPage = () => {
           </Card>
 
           {/* Deductions Section */}
-          <Card className="border-0 shadow-sm">
-            <CardHeader className="bg-red-50 rounded-t-lg">
-              <CardTitle className="flex items-center gap-2 text-red-700">
-                <div className="w-8 h-8 rounded-full bg-red-500 flex items-center justify-center">
+          <Card className="border border-border/80 shadow-soft rounded-2xl overflow-hidden">
+            <CardHeader className="bg-rose-500/10">
+              <CardTitle className="flex items-center gap-2 text-rose-500">
+                <div className="w-8 h-8 rounded-full bg-rose-500 flex items-center justify-center">
                   <TrendingDown className="h-5 w-5 text-white" />
                 </div>
                 Deducciones
@@ -286,8 +286,8 @@ export const RevenueReportPage = () => {
               <div className="space-y-4">
                 {Object.entries(revenueSummary?.deductions || {}).map(([category, amount]) => (
                   <div key={category} className="flex justify-between items-center">
-                    <span className="text-gray-600">{categoryLabels[category]}</span>
-                    <span className="font-semibold text-gray-900">{formatCurrency(amount)}</span>
+                    <span className="text-muted-foreground">{categoryLabels[category]}</span>
+                    <span className="font-bold text-foreground tabular-nums">{formatCurrency(amount)}</span>
                   </div>
                 ))}
               </div>
@@ -295,11 +295,11 @@ export const RevenueReportPage = () => {
           </Card>
 
           {/* Net Profit Section */}
-          <Card className="border-0 shadow-sm bg-gradient-to-br from-blue-50 to-indigo-50">
+          <Card className="border border-primary/30 shadow-medium rounded-2xl bg-primary/10">
             <CardContent className="pt-6">
               <div className="flex justify-between items-center">
-                <span className="text-xl font-bold text-gray-900">Ingresos netos</span>
-                <span className="text-2xl font-bold text-blue-600">
+                <span className="text-xl font-bold text-foreground">Ingresos netos</span>
+                <span className="text-2xl font-extrabold text-primary tabular-nums">
                   {formatCurrency(revenueSummary?.netProfit || 0)}
                 </span>
               </div>
@@ -310,7 +310,7 @@ export const RevenueReportPage = () => {
           <div className="flex justify-center">
             <Button
               onClick={handleExportCSV}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold px-8"
             >
               <Download className="h-4 w-4 mr-2" />
               Exportar CSV

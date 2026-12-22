@@ -88,13 +88,22 @@ export const Login: React.FC = () => {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center bg-background px-4">
-      <div className="absolute top-4 right-4">
-        <ThemeToggle showLabel />
+    <div className="relative min-h-screen flex items-center justify-center bg-background px-4 overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-primary/15 blur-3xl"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-primary/10 blur-3xl"
+      />
+      <div className="absolute top-4 right-4 z-10">
+        <ThemeToggle showLabel className="rounded-full" />
       </div>
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl font-bold">Punto Lavandería</CardTitle>
+      <Card className="relative z-10 w-full max-w-md border-border/80 shadow-strong rounded-3xl">
+        <CardHeader className="text-center pb-4">
+          <div className="mx-auto mb-3 h-14 w-14 rounded-full border-[7px] border-primary bg-primary/15 shadow-sm" />
+          <CardTitle className="text-2xl font-extrabold tracking-tight">Punto Lavandería</CardTitle>
           <CardDescription>Inicia sesión en tu cuenta o regístrate como propietario</CardDescription>
         </CardHeader>
         <CardContent>

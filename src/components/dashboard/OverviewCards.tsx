@@ -35,23 +35,23 @@ interface OverviewCardsProps {
 }
 
 const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('id-ID', {
+  return new Intl.NumberFormat('es-ES', {
     style: 'currency',
-    currency: 'IDR',
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0
+    currency: 'USD',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
   }).format(amount);
 };
 
 const ChangeIndicator: React.FC<{ change: number }> = ({ change }) => {
   const isPositive = change >= 0;
   const Icon = isPositive ? TrendingUp : TrendingDown;
-  const colorClass = isPositive ? 'text-green-600' : 'text-red-600';
+  const colorClass = isPositive ? 'text-emerald-500' : 'text-destructive';
 
   return (
-    <div className={`flex items-center text-xs ${colorClass}`}>
+    <div className={`flex items-center text-xs font-medium ${colorClass}`}>
       <Icon className="h-3 w-3 mr-1" />
-      {isPositive ? '+' : ''}{change}% from yesterday
+      {isPositive ? '+' : ''}{change}% vs. ayer
     </div>
   );
 };
@@ -61,11 +61,11 @@ export const OverviewCards: React.FC<OverviewCardsProps> = ({ metrics, loading }
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
         {[...Array(4)].map((_, i) => (
-          <Card key={i} className="animate-pulse">
+          <Card key={i} className="animate-pulse rounded-2xl border-border/80">
             <CardContent className="p-6">
-              <div className="h-4 bg-gray-200 rounded mb-2"></div>
-              <div className="h-8 bg-gray-200 rounded mb-2"></div>
-              <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+              <div className="h-4 bg-muted rounded mb-2"></div>
+              <div className="h-8 bg-muted rounded mb-2"></div>
+              <div className="h-3 bg-muted rounded w-3/4"></div>
             </CardContent>
           </Card>
         ))}
@@ -76,9 +76,9 @@ export const OverviewCards: React.FC<OverviewCardsProps> = ({ metrics, loading }
   if (!metrics) {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <Card>
-          <CardContent className="p-6 text-center text-gray-500">
-            No store selected
+        <Card className="rounded-2xl border-border/80">
+          <CardContent className="p-6 text-center text-muted-foreground">
+            Ninguna sucursal seleccionada
           </CardContent>
         </Card>
       </div>
@@ -87,36 +87,36 @@ export const OverviewCards: React.FC<OverviewCardsProps> = ({ metrics, loading }
 
   const cards = [
     {
-      title: 'Orders',
+      title: 'Pedidos',
       value: metrics.todayOrders.count.toString(),
       change: metrics.todayOrders.changeFromYesterday,
       icon: Package,
-      bgColor: 'bg-blue-50',
-      iconColor: 'text-blue-600'
+      bgColor: 'bg-primary/15',
+      iconColor: 'text-primary'
     },
     {
-      title: 'Revenue',
+      title: 'Ingresos',
       value: formatCurrency(metrics.todayRevenue.amount),
       change: metrics.todayRevenue.changeFromYesterday,
       icon: DollarSign,
-      bgColor: 'bg-green-50',
-      iconColor: 'text-green-600'
+      bgColor: 'bg-emerald-500/15',
+      iconColor: 'text-emerald-500'
     },
     {
-      title: 'Customers',
+      title: 'Clientes',
       value: metrics.todayCustomers.count.toString(),
       change: metrics.todayCustomers.changeFromYesterday,
       icon: Users,
-      bgColor: 'bg-purple-50',
-      iconColor: 'text-purple-600'
+      bgColor: 'bg-sky-500/15',
+      iconColor: 'text-sky-400'
     },
     {
-      title: 'Pending',
+      title: 'Pendientes',
       value: metrics.pendingOrders.count.toString(),
-      change: null, // No change indicator for pending
+      change: null,
       icon: Clock,
-      bgColor: 'bg-orange-50',
-      iconColor: 'text-orange-600',
+      bgColor: 'bg-amber-500/15',
+      iconColor: 'text-amber-500',
       needsAttention: metrics.pendingOrders.needsAttention
     }
   ];
@@ -124,21 +124,21 @@ export const OverviewCards: React.FC<OverviewCardsProps> = ({ metrics, loading }
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
       {cards.map((card, index) => (
-        <Card key={index} className="relative overflow-hidden">
+        <Card key={index} className="relative overflow-hidden rounded-2xl border-border/80 bg-card shadow-soft hover:shadow-medium transition-all">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
-              <div className={`p-3 rounded-full ${card.bgColor}`}>
+              <div className={`p-3 rounded-2xl ${card.bgColor}`}>
                 <card.icon className={`h-6 w-6 ${card.iconColor}`} />
               </div>
               {card.needsAttention && (
-                <Badge variant="destructive" className="text-xs">
-                  Needs attention
+                <Badge variant="destructive" className="text-xs rounded-full">
+                  Requiere atención
                 </Badge>
               )}
             </div>
-            <div className="space-y-2">
-              <h3 className="text-sm font-medium text-gray-600">{card.title}</h3>
-              <p className="text-2xl font-bold text-gray-900">{card.value}</p>
+            <div className="space-y-1.5">
+              <h3 className="text-sm font-medium text-muted-foreground">{card.title}</h3>
+              <p className="text-2xl font-extrabold text-foreground tabular-nums">{card.value}</p>
               {card.change !== null && (
                 <ChangeIndicator change={card.change} />
               )}

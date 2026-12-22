@@ -230,7 +230,7 @@ const ServiceManagement = () => {
           </div>
           <Button
             onClick={openCreateDialog}
-            className="flex items-center space-x-2"
+            className="flex items-center space-x-2 rounded-full"
             disabled={isProcessing}
           >
             <Plus className="h-4 w-4" />
@@ -339,7 +339,7 @@ const ServiceManagement = () => {
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {services.map((service) => (
-          <Card key={service.id} className="hover:shadow-medium transition-shadow">
+          <Card key={service.id} className="hover:shadow-medium transition-all rounded-2xl border-border/80">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between gap-2">
                 <CardTitle className="min-w-0 truncate text-lg">{service.name}</CardTitle>

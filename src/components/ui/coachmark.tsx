@@ -143,9 +143,9 @@ export const Coachmark: React.FC<CoachmarkProps> = ({ open, onClose, onStart }) 
               key={index}
               className={`h-2 rounded-full transition-all ${
                 index === currentStep
-                  ? 'w-8 bg-rose-500'
+                  ? 'w-8 bg-primary'
                   : index < currentStep
-                  ? 'w-2 bg-rose-300'
+                  ? 'w-2 bg-primary/50'
                   : 'w-2 bg-muted'
               }`}
             />
@@ -179,7 +179,7 @@ export const Coachmark: React.FC<CoachmarkProps> = ({ open, onClose, onStart }) 
             <Button
               type="button"
               onClick={handleNext}
-              className="flex-1 bg-rose-500 hover:bg-rose-600 text-white"
+              className="flex-1 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
             >
               {isLastStep && <Plus className="h-4 w-4 mr-1" />}
               {isLastStep ? 'Crear Primer Pedido' : 'Siguiente'}

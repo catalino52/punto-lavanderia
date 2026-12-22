@@ -24,7 +24,7 @@ interface MobileBottomNavProps {
 export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ items }) => {
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card shadow-medium md:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-card/95 backdrop-blur-md shadow-medium md:hidden"
       style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
       <div className="mx-auto flex max-w-md items-end justify-center gap-4 px-4">

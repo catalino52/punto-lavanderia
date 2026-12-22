@@ -158,12 +158,10 @@ export const AppHeader: React.FC = () => {
             </div>
 
             {/* Logo Section */}
-            <div className="flex-shrink-0 flex items-center">
-              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center mr-3">
-                <span className="text-white font-bold text-sm">PL</span>
-              </div>
+            <div className="flex-shrink-0 flex items-center gap-3">
+              <div className="w-9 h-9 rounded-full border-[5px] border-primary bg-primary/15 flex-shrink-0" />
               <div className="hidden sm:block">
-                <h1 className="text-xl font-semibold text-foreground">Punto Lavandería</h1>
+                <h1 className="text-lg font-extrabold tracking-tight text-foreground">Punto Lavandería</h1>
               </div>
             </div>
           </div>
@@ -176,8 +174,8 @@ export const AppHeader: React.FC = () => {
               onClick={handleHomeNavigation}
               className={`flex items-center gap-1.5 px-3 ${
                 isOnHome
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 rounded-full'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted rounded-full'
               }`}
             >
               <Home className="h-4 w-4" />
@@ -190,8 +188,8 @@ export const AppHeader: React.FC = () => {
               onClick={handlePOSNavigation}
               className={`flex items-center gap-1.5 px-3 ${
                 isOnPOS
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 rounded-full'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted rounded-full'
               }`}
             >
               <Plus className="h-4 w-4" />
@@ -204,8 +202,8 @@ export const AppHeader: React.FC = () => {
               onClick={handleHistoryNavigation}
               className={`flex items-center gap-1.5 px-3 ${
                 isOnHistory
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 rounded-full'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted rounded-full'
               }`}
             >
               <History className="h-4 w-4" />
@@ -218,8 +216,8 @@ export const AppHeader: React.FC = () => {
               onClick={handleCustomersNavigation}
               className={`flex items-center gap-1.5 px-3 ${
                 isOnCustomers
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 rounded-full'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted rounded-full'
               }`}
             >
               <Users className="h-4 w-4" />
@@ -232,8 +230,8 @@ export const AppHeader: React.FC = () => {
               onClick={handleExpensesNavigation}
               className={`flex items-center gap-1.5 px-3 ${
                 isOnExpenses
-                  ? 'bg-blue-600 text-white hover:bg-blue-700'
-                  : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                  ? 'bg-primary text-primary-foreground hover:bg-primary/90 rounded-full'
+                  : 'text-muted-foreground hover:text-foreground hover:bg-muted rounded-full'
               }`}
             >
               <Wallet className="h-4 w-4" />
@@ -249,8 +247,8 @@ export const AppHeader: React.FC = () => {
                     size="sm"
                     className={`flex items-center gap-1.5 px-3 ${
                       ['/services', '/stores', '/whatsapp-broadcast', '/revenue-report'].includes(location.pathname)
-                        ? 'bg-blue-600 text-white hover:bg-blue-700'
-                        : 'text-gray-600 hover:text-gray-900 hover:bg-gray-100'
+                        ? 'bg-primary text-primary-foreground hover:bg-primary/90 rounded-full'
+                        : 'text-muted-foreground hover:text-foreground hover:bg-muted rounded-full'
                     }`}
                   >
                     <Settings className="h-4 w-4" />
@@ -264,28 +262,28 @@ export const AppHeader: React.FC = () => {
                     <Wrench className="h-4 w-4 mr-2" />
                     Servicios
                     {location.pathname === '/services' && (
-                      <Check className="h-4 w-4 ml-auto text-blue-600" />
+                      <Check className="h-4 w-4 ml-auto text-primary" />
                     )}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleStoresNavigation}>
                     <Building2 className="h-4 w-4 mr-2" />
                     Sucursales
                     {location.pathname === '/stores' && (
-                      <Check className="h-4 w-4 ml-auto text-blue-600" />
+                      <Check className="h-4 w-4 ml-auto text-primary" />
                     )}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleWhatsAppBroadcastNavigation}>
                     <MessageSquare className="h-4 w-4 mr-2" />
                     Difusión WhatsApp
                     {location.pathname === '/whatsapp-broadcast' && (
-                      <Check className="h-4 w-4 ml-auto text-blue-600" />
+                      <Check className="h-4 w-4 ml-auto text-primary" />
                     )}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleRevenueReportNavigation}>
                     <TrendingUp className="h-4 w-4 mr-2" />
                     Reporte de Ingresos
                     {location.pathname === '/revenue-report' && (
-                      <Check className="h-4 w-4 ml-auto text-blue-600" />
+                      <Check className="h-4 w-4 ml-auto text-primary" />
                     )}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -307,7 +305,7 @@ export const AppHeader: React.FC = () => {
             <div className="hidden sm:flex">
               <AddCustomerDialog
                 trigger={
-                  <Button variant="default" size="sm" className="h-9 px-3 bg-blue-600 text-white hover:bg-blue-700">
+                  <Button variant="default" size="sm" className="h-9 px-4 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold">
                     <UserPlus className="h-4 w-4 sm:mr-2" />
                     <span className="hidden sm:inline">Agregar Cliente</span>
                   </Button>
@@ -320,7 +318,7 @@ export const AppHeader: React.FC = () => {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="relative h-9 w-9 rounded-full p-0">
                   <Avatar className="h-8 w-8">
-                    <AvatarFallback className="bg-blue-600 text-white text-sm font-semibold">
+                    <AvatarFallback className="bg-primary text-primary-foreground text-sm font-bold">
                       {userInitials}
                     </AvatarFallback>
                   </Avatar>
@@ -384,7 +382,7 @@ export const AppHeader: React.FC = () => {
                   <AddCustomerDialog
                     trigger={
                       <DropdownMenuItem
-                        className="text-blue-600"
+                        className="text-primary"
                         onSelect={(e) => e.preventDefault()}
                       >
                         <UserPlus className="h-4 w-4 mr-2" />

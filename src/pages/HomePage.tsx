@@ -122,32 +122,32 @@ export const HomePage: React.FC = () => {
       id: 'new-order',
       title: 'Nuevo Pedido',
       icon: Plus,
-      color: 'text-rose-400',
-      bgColor: 'bg-rose-50',
+      color: 'text-primary',
+      bgColor: 'bg-primary/15',
       onClick: () => navigate('/pos')
     },
     {
       id: 'order-list',
       title: 'Lista de Pedidos',
       icon: ClipboardList,
-      color: 'text-rose-400',
-      bgColor: 'bg-rose-50',
+      color: 'text-primary',
+      bgColor: 'bg-primary/15',
       onClick: () => navigate('/order-history')
     },
     {
       id: 'customers',
       title: 'Clientes',
       icon: Users,
-      color: 'text-rose-400',
-      bgColor: 'bg-rose-50',
+      color: 'text-primary',
+      bgColor: 'bg-primary/15',
       onClick: () => navigate('/customers')
     },
     {
       id: 'services',
       title: 'Servicios',
       icon: Wrench,
-      color: 'text-rose-400',
-      bgColor: 'bg-rose-50',
+      color: 'text-primary',
+      bgColor: 'bg-primary/15',
       onClick: () => navigate('/services'),
       hidden: !isOwner
     },
@@ -155,16 +155,16 @@ export const HomePage: React.FC = () => {
       id: 'expenses',
       title: 'Gastos',
       icon: Package,
-      color: 'text-rose-400',
-      bgColor: 'bg-rose-50',
+      color: 'text-primary',
+      bgColor: 'bg-primary/15',
       onClick: () => navigate('/expenses')
     },
     {
       id: 'cancelled-orders',
       title: 'Pedidos Cancelados',
       icon: XCircle,
-      color: 'text-rose-400',
-      bgColor: 'bg-rose-50',
+      color: 'text-primary',
+      bgColor: 'bg-primary/15',
       onClick: () => navigate('/order-history?status=cancelled')
     }
   ].filter(action => !action.hidden);
@@ -258,22 +258,32 @@ export const HomePage: React.FC = () => {
       {/* Coachmark */}
       <Coachmark open={shouldShowCoachmark} onClose={hideCoachmark} onStart={() => navigate('/pos')} />
       
-      {/* Header with coral/salmon background */}
-      <div className="bg-gradient-to-r from-rose-400 to-rose-500 text-white px-4 pt-8 pb-12 rounded-b-3xl shadow-lg">
-        <h1 className="text-2xl font-bold text-center">Inicio</h1>
+      {/* Header moderno con gradiente oceánico */}
+      <div className="bg-gradient-primary text-white px-6 pt-8 pb-12 rounded-3xl shadow-medium mb-2">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <p className="text-sm text-white/75">{getGreeting(new Date().getHours())}</p>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              {user?.full_name || currentStore.store_name}
+            </h1>
+          </div>
+          <span className="inline-flex w-fit items-center rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-sm">
+            {currentStore.store_name}
+          </span>
+        </div>
       </div>
 
-      <div className="px-4 -mt-6 space-y-4 pb-6">
+      <div className="px-2 sm:px-4 -mt-8 space-y-5 pb-6">
         {/* Store Info Card */}
-        <Card className="shadow-lg border-0">
-          <CardContent className="p-4">
+        <Card className="shadow-medium border border-border/80 rounded-2xl">
+          <CardContent className="p-5">
             <div className="flex items-start gap-4">
-              <div className="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center flex-shrink-0">
-                <span className="text-rose-500 font-bold text-2xl">{userInitials}</span>
+              <div className="w-14 h-14 bg-primary/15 border-2 border-primary/40 rounded-full flex items-center justify-center flex-shrink-0">
+                <span className="text-primary font-extrabold text-xl">{userInitials}</span>
               </div>
               <div className="flex-1 min-w-0">
-                <h2 className="text-xl font-bold text-foreground mb-1">{currentStore.store_name}</h2>
-                <p className="text-sm text-muted-foreground line-clamp-2 mb-1">
+                <h2 className="text-lg font-bold text-foreground mb-0.5">{currentStore.store_name}</h2>
+                <p className="text-sm text-muted-foreground line-clamp-2">
                   {currentStore.store_address || 'Dirección no disponible'}
                 </p>
                 <p className="text-sm text-muted-foreground">{currentStore.store_phone || 'Teléfono no disponible'}</p>
@@ -288,7 +298,7 @@ export const HomePage: React.FC = () => {
             <CardContent className="p-5">
               <div className="mb-1 flex items-center justify-between">
                 <h3 className="text-base font-bold text-foreground">Inicio Rápido</h3>
-                <span className="text-xs font-medium text-rose-500">
+                <span className="text-xs font-semibold text-primary">
                   {activation!.completedSteps}/{activation!.totalSteps} completados
                 </span>
               </div>
@@ -299,7 +309,7 @@ export const HomePage: React.FC = () => {
               {/* Progress bar */}
               <div className="mb-4 h-2 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  className="h-full rounded-full bg-rose-500 transition-all"
+                  className="h-full rounded-full bg-primary transition-all"
                   style={{ width: `${(activation!.completedSteps / activation!.totalSteps) * 100}%` }}
                 />
               </div>
@@ -335,7 +345,7 @@ export const HomePage: React.FC = () => {
 
               <Button
                 onClick={() => navigate('/pos')}
-                className="mt-4 w-full bg-rose-500 hover:bg-rose-600"
+                className="mt-4 w-full rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-bold"
               >
                 <Plus className="mr-1 h-4 w-4" />
                 Crear Primer Pedido
@@ -343,43 +353,67 @@ export const HomePage: React.FC = () => {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid grid-cols-2 gap-3">
-            <Card className="shadow-md border-0">
-              <CardContent className="p-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <Card className="shadow-soft border border-border/80 rounded-2xl">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex items-start justify-between mb-2">
-                  <p className="text-xs text-gray-600">Ingresos de Hoy</p>
-                  <TrendingUp className="h-4 w-4 text-green-500" />
+                  <p className="text-xs font-medium text-muted-foreground">Ingresos de Hoy</p>
+                  <TrendingUp className="h-4 w-4 text-emerald-500" />
                 </div>
-                <p className="text-lg font-bold text-gray-900">
+                <p className="text-xl font-extrabold text-foreground tabular-nums">
                   {isLoadingData ? '...' : formatCurrency(todayIncome)}
                 </p>
                 {todayIncomeChange !== 0 && (
-                  <p className={`text-xs mt-1 ${todayIncomeChange >= 0 ? 'text-green-600' : 'text-red-600'}`}>
+                  <p className={`text-xs mt-1 font-medium ${todayIncomeChange >= 0 ? 'text-emerald-500' : 'text-destructive'}`}>
                     {todayIncomeChange >= 0 ? '↑' : '↓'} {Math.abs(todayIncomeChange)}% vs. ayer
                   </p>
                 )}
               </CardContent>
             </Card>
 
-            <Card className="shadow-md border-0">
-              <CardContent className="p-4">
+            <Card className="shadow-soft border border-border/80 rounded-2xl">
+              <CardContent className="p-4 sm:p-5">
                 <div className="flex items-start justify-between mb-2">
-                  <p className="text-xs text-gray-600">Gastos de Hoy</p>
-                  <TrendingDown className="h-4 w-4 text-orange-500" />
+                  <p className="text-xs font-medium text-muted-foreground">Gastos de Hoy</p>
+                  <TrendingDown className="h-4 w-4 text-amber-500" />
                 </div>
-                <p className="text-lg font-bold text-gray-900">
+                <p className="text-xl font-extrabold text-foreground tabular-nums">
                   {isLoadingData ? '...' : formatCurrency(todayExpenses)}
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-soft border border-border/80 rounded-2xl">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-start justify-between mb-2">
+                  <p className="text-xs font-medium text-muted-foreground">Pedidos Hoy</p>
+                  <ShoppingCart className="h-4 w-4 text-primary" />
+                </div>
+                <p className="text-xl font-extrabold text-foreground tabular-nums">
+                  {isLoadingData ? '...' : (metrics?.todayOrders?.count ?? 0)}
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="shadow-soft border border-border/80 rounded-2xl">
+              <CardContent className="p-4 sm:p-5">
+                <div className="flex items-start justify-between mb-2">
+                  <p className="text-xs font-medium text-muted-foreground">Pendientes</p>
+                  <ClipboardList className="h-4 w-4 text-sky-400" />
+                </div>
+                <p className="text-xl font-extrabold text-foreground tabular-nums">
+                  {isLoadingData ? '...' : (metrics?.pendingOrders?.count ?? 0)}
                 </p>
               </CardContent>
             </Card>
           </div>
         )}
 
-        {/* Primary action: full-width hero. New stores use the checklist CTA instead. */}
+        {/* Primary action: full-width hero button. New stores use the checklist CTA instead. */}
         {!showOnboarding && (
           <button
             onClick={() => navigate('/pos')}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-rose-500 px-4 py-4 font-semibold text-white shadow-md transition-shadow hover:shadow-lg active:scale-[0.99]"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary px-6 py-4 font-bold text-primary-foreground shadow-medium transition-all hover:opacity-95 active:scale-[0.99]"
           >
             <Plus className="h-5 w-5" />
             Crear Nuevo Pedido
