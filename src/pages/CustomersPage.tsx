@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useStore } from '@/contexts/StoreContext';
 import { useToast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -154,6 +154,61 @@ export const CustomersPage: React.FC = () => {
     }
 
     setLoading(true);
+    if (!isBackendConfigured) {
+      const now = new Date().toISOString();
+      const demoCustomers: Customer[] = [
+        {
+          id: 'demo-cust-1',
+          name: 'María García',
+          phone: '809-555-0142',
+          email: 'maria@ejemplo.com',
+          address: 'Calle Duarte #14',
+          store_id: currentStore.store_id,
+          created_at: now,
+          updated_at: now,
+          _count: { orders: 5 },
+        },
+        {
+          id: 'demo-cust-2',
+          name: 'Carlos Méndez',
+          phone: '809-555-0198',
+          email: 'carlos@ejemplo.com',
+          address: 'Av. Central #220',
+          store_id: currentStore.store_id,
+          created_at: now,
+          updated_at: now,
+          _count: { orders: 2 },
+        },
+        {
+          id: 'demo-cust-3',
+          name: 'Ana López',
+          phone: '809-555-0167',
+          address: 'Residencial Las Palmas',
+          store_id: currentStore.store_id,
+          created_at: now,
+          updated_at: now,
+          _count: { orders: 0 },
+        },
+      ];
+      const q = search.trim().toLowerCase();
+      const filtered = q
+        ? demoCustomers.filter(
+            (c) =>
+              c.name.toLowerCase().includes(q) ||
+              c.phone.toLowerCase().includes(q) ||
+              (c.email || '').toLowerCase().includes(q)
+          )
+        : demoCustomers;
+      setCustomers(filtered);
+      setPagination((prev) => ({
+        ...prev,
+        currentPage: 1,
+        totalCount: filtered.length,
+        totalPages: 1,
+      }));
+      setLoading(false);
+      return;
+    }
     try {
       let query = supabase
         .from('customers')
@@ -193,7 +248,7 @@ export const CustomersPage: React.FC = () => {
     } catch (error: any) {
       toast({
         title: "Error",
-        description: error.message || "Failed to fetch customers",
+        description: error.message || "No se pudieron cargar los clientes",
         variant: "destructive",
       });
     } finally {
@@ -363,7 +418,7 @@ export const CustomersPage: React.FC = () => {
   if (!currentStore) {
     return (
       <div className="flex items-center justify-center h-64">
-        <p className="text-muted-foreground">Please select a store to view customers</p>
+        <p className="text-muted-foreground">Selecciona una sucursal para ver los clientes</p>
       </div>
     );
   }
@@ -373,12 +428,12 @@ export const CustomersPage: React.FC = () => {
       {/* Header */}
       {isMobile ? (
         <MobilePageHeader
-          title="Customers"
+          title="Clientes"
           onBack={() => navigate('/home')}
           trailing={
             <AddCustomerDialog
               trigger={
-                <Button size="icon" variant="ghost" className="h-9 w-9" aria-label="Add Customer">
+                <Button size="icon" variant="ghost" className="h-9 w-9" aria-label="Agregar Cliente">
                   <Plus className="h-5 w-5" />
                 </Button>
               }
@@ -393,20 +448,20 @@ export const CustomersPage: React.FC = () => {
               variant="ghost"
               size="sm"
               onClick={() => navigate('/home')}
-              className="p-2"
+              className="p-2 rounded-full"
             >
               <ArrowLeft className="h-4 w-4" />
             </Button>
             <div>
-              <h1 className="text-xl sm:text-2xl font-bold text-foreground">Customers</h1>
-              <p className="text-sm sm:text-base text-muted-foreground">Manage your customer database</p>
+              <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">Clientes</h1>
+              <p className="text-sm sm:text-base text-muted-foreground">Administra tu base de datos de clientes</p>
             </div>
           </div>
           <AddCustomerDialog
             trigger={
-              <Button className="w-full sm:w-auto">
+              <Button className="w-full sm:w-auto rounded-full bg-primary text-primary-foreground hover:bg-primary/90 font-semibold px-6">
                 <Plus className="h-4 w-4 mr-2" />
-                Add Customer
+                Agregar Cliente
               </Button>
             }
             onCustomerAdded={() => fetchCustomers(pagination.currentPage, debouncedSearchQuery)}
@@ -417,83 +472,89 @@ export const CustomersPage: React.FC = () => {
       {/* Stats Cards */}
       {isMobile ? (
         <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
-          <Card className="min-w-[130px] flex-shrink-0">
+          <Card className="min-w-[130px] flex-shrink-0 rounded-2xl border-border/80">
             <CardContent className="p-3">
               <div className="mb-1 flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">Total</span>
-                <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                <Users className="h-3.5 w-3.5 text-primary" />
               </div>
-              <div className="text-xl font-bold">{pagination.totalCount}</div>
+              <div className="text-xl font-extrabold tabular-nums">{pagination.totalCount}</div>
             </CardContent>
           </Card>
-          <Card className="min-w-[130px] flex-shrink-0">
+          <Card className="min-w-[130px] flex-shrink-0 rounded-2xl border-border/80">
             <CardContent className="p-3">
               <div className="mb-1 flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">Active</span>
-                <Users className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="text-xs font-medium text-muted-foreground">Activos</span>
+                <Users className="h-3.5 w-3.5 text-emerald-500" />
               </div>
-              <div className="text-xl font-bold">{activeCustomersCount}</div>
+              <div className="text-xl font-extrabold tabular-nums">{activeCustomersCount}</div>
             </CardContent>
           </Card>
-          <Card className="min-w-[130px] flex-shrink-0">
+          <Card className="min-w-[130px] flex-shrink-0 rounded-2xl border-border/80">
             <CardContent className="p-3">
               <div className="mb-1 flex items-center justify-between">
-                <span className="text-xs font-medium text-muted-foreground">New</span>
-                <Calendar className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="text-xs font-medium text-muted-foreground">Nuevos</span>
+                <Calendar className="h-3.5 w-3.5 text-sky-400" />
               </div>
-              <div className="text-xl font-bold">{newThisMonthCount}</div>
+              <div className="text-xl font-extrabold tabular-nums">{newThisMonthCount}</div>
             </CardContent>
           </Card>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <Card>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <Card className="rounded-2xl border-border/80 bg-card shadow-soft hover:shadow-medium transition-all">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Customers</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium text-muted-foreground">Total de Clientes</CardTitle>
+              <div className="p-2 rounded-xl bg-primary/15">
+                <Users className="h-4 w-4 text-primary" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{pagination.totalCount}</div>
+              <div className="text-3xl font-extrabold tabular-nums">{pagination.totalCount}</div>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="rounded-2xl border-border/80 bg-card shadow-soft hover:shadow-medium transition-all">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Active Customers</CardTitle>
-              <Users className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium text-muted-foreground">Clientes Activos</CardTitle>
+              <div className="p-2 rounded-xl bg-emerald-500/15">
+                <Users className="h-4 w-4 text-emerald-500" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{activeCustomersCount}</div>
+              <div className="text-3xl font-extrabold tabular-nums">{activeCustomersCount}</div>
             </CardContent>
           </Card>
-          <Card>
+          <Card className="rounded-2xl border-border/80 bg-card shadow-soft hover:shadow-medium transition-all">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">New This Month</CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium text-muted-foreground">Nuevos este Mes</CardTitle>
+              <div className="p-2 rounded-xl bg-sky-500/15">
+                <Calendar className="h-4 w-4 text-sky-400" />
+              </div>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{newThisMonthCount}</div>
+              <div className="text-3xl font-extrabold tabular-nums">{newThisMonthCount}</div>
             </CardContent>
           </Card>
         </div>
       )}
 
       {/* Search and Filters */}
-      <Card>
+      <Card className="rounded-2xl border-border/80 bg-card shadow-soft">
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div className="flex flex-col sm:flex-row sm:items-center gap-3 flex-1">
               <div className="relative flex-1 sm:max-w-sm">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Search customers..."
+                  placeholder="Buscar clientes..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10"
+                  className="pl-10 rounded-full"
                 />
               </div>
-              <Button variant="outline" size="sm" className="w-full sm:w-auto">
+              <Button variant="outline" size="sm" className="w-full sm:w-auto rounded-full">
                 <Filter className="h-4 w-4 mr-2" />
-                Filter
+                Filtrar
               </Button>
             </div>
           </div>
@@ -508,9 +569,9 @@ export const CustomersPage: React.FC = () => {
           ) : customers.length === 0 ? (
             <div className="text-center py-8">
               <Users className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-              <h3 className="text-lg font-medium text-foreground mb-2">No customers found</h3>
+              <h3 className="text-lg font-medium text-foreground mb-2">No se encontraron clientes</h3>
               <p className="text-muted-foreground">
-                {searchQuery ? 'Try adjusting your search terms' : 'Get started by adding your first customer'}
+                {searchQuery ? 'Intenta con otros términos de búsqueda' : 'Comienza agregando tu primer cliente'}
               </p>
             </div>
           ) : (
