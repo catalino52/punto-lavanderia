@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
 import { offlineDb, type QueuedOfflineOrder, type OfflineOrderError, type OfflineOrderStep } from '@/lib/offlineDb';
 import { retryQueuedOrder } from '@/hooks/useOfflineOrderQueue';
 import { computePointsEarned } from '@/lib/pointsCalculation';
@@ -300,7 +300,7 @@ let syncInFlight = false;
 // strands a queued order and a flaky connection isn't hammered with
 // concurrent retries.
 export async function triggerOfflineSync(notifyOrderCreated: NotifyOrderCreated): Promise<void> {
-  if (syncInFlight || !navigator.onLine) return;
+  if (!isBackendConfigured || syncInFlight || !navigator.onLine) return;
   syncInFlight = true;
   try {
     const now = Date.now();

@@ -37,6 +37,7 @@ research/
 # Generated build archives
 *.zip
 usuario de prue.txt
+.beads/
 
 # Generated Capacitor native project - CI (.github/workflows/build-android.yml)
 # regenerates this fresh from the web build via `cap add android` on every run.

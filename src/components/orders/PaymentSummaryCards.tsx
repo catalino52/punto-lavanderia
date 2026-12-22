@@ -51,46 +51,46 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({ orders
   }, [orders]);
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('id-ID', {
+    return new Intl.NumberFormat('es-ES', {
       style: 'currency',
-      currency: 'IDR',
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 0
+      currency: 'USD',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
     }).format(amount);
   };
 
   const summaryCards = [
     {
-      title: 'Total Dibayar',
+      title: 'Total Pagado',
       value: metrics.totalPaid,
       icon: Wallet,
-      bgColor: 'bg-green-50',
-      iconColor: 'text-green-600',
-      textColor: 'text-green-700',
+      bgColor: 'bg-emerald-500/15',
+      iconColor: 'text-emerald-500',
+      textColor: 'text-emerald-500',
     },
     {
-      title: 'Total Pending',
+      title: 'Total Pendiente',
       value: metrics.totalPending,
       icon: Clock,
-      bgColor: 'bg-orange-50',
-      iconColor: 'text-orange-600',
-      textColor: 'text-orange-700',
+      bgColor: 'bg-amber-500/15',
+      iconColor: 'text-amber-500',
+      textColor: 'text-amber-500',
     },
     {
-      title: 'Dibayar QRIS',
+      title: 'Pagado por QR',
       value: metrics.totalQris,
       icon: QrCode,
-      bgColor: 'bg-blue-50',
-      iconColor: 'text-blue-600',
-      textColor: 'text-blue-700',
+      bgColor: 'bg-primary/15',
+      iconColor: 'text-primary',
+      textColor: 'text-primary',
     },
     {
-      title: 'Dibayar Tunai',
+      title: 'Pagado en Efectivo',
       value: metrics.totalCash,
       icon: Banknote,
-      bgColor: 'bg-purple-50',
-      iconColor: 'text-purple-600',
-      textColor: 'text-purple-700',
+      bgColor: 'bg-sky-500/15',
+      iconColor: 'text-sky-400',
+      textColor: 'text-sky-400',
     },
   ];
 
@@ -108,16 +108,16 @@ export const PaymentSummaryCards: React.FC<PaymentSummaryCardsProps> = ({ orders
             const IconComponent = card.icon;
             return (
               <CarouselItem key={index} className="pl-2 sm:pl-4 basis-[85%] sm:basis-1/2 lg:basis-1/4">
-                <Card className={`${card.bgColor} border-0 shadow-md hover:shadow-lg transition-shadow`}>
+                <Card className="rounded-2xl border border-border/80 bg-card shadow-soft hover:shadow-medium transition-all">
                   <CardContent className="p-4 sm:p-6">
                     <div className="flex items-start justify-between mb-2">
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs sm:text-sm font-medium text-gray-600 mb-2">{card.title}</p>
-                        <p className={`text-base sm:text-xl lg:text-2xl font-bold ${card.textColor} truncate`}>
+                        <p className="text-xs sm:text-sm font-medium text-muted-foreground mb-2">{card.title}</p>
+                        <p className={`text-base sm:text-xl lg:text-2xl font-extrabold tabular-nums ${card.textColor} truncate`}>
                           {formatCurrency(card.value)}
                         </p>
                       </div>
-                      <div className={`p-2 sm:p-3 rounded-full bg-white ring-2 ring-offset-2 ${card.bgColor.replace('bg-', 'ring-')} flex-shrink-0 ml-2`}>
+                      <div className={`p-2 sm:p-3 rounded-2xl ${card.bgColor} flex-shrink-0 ml-2`}>
                         <IconComponent className={`h-5 w-5 sm:h-6 sm:w-6 ${card.iconColor}`} />
                       </div>
                     </div>

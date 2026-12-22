@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { useStore } from '@/contexts/StoreContext';
 
@@ -93,6 +93,59 @@ export const useOrdersInfinite = (filters?: OrderFilters) => {
       try {
         if (!currentStore) {
           return { data: [], count: 0, nextCursor: null, hasNextPage: false };
+        }
+
+        if (!isBackendConfigured) {
+          const now = new Date();
+          const demoOrders: Order[] = [
+            {
+              id: '00142',
+              customer_name: 'María García',
+              customer_phone: '809-555-0142',
+              subtotal: 24,
+              tax_amount: 0,
+              total_amount: 24,
+              execution_status: 'ready_for_pickup',
+              payment_status: 'completed',
+              payment_method: 'cash',
+              payment_amount: 24,
+              store_id: currentStore.store_id,
+              created_at: now.toISOString(),
+              order_items: [
+                {
+                  service_name: 'Lavado Exprés',
+                  service_price: 10,
+                  quantity: 1,
+                  line_total: 24,
+                  service_type: 'kilo',
+                  weight_kg: 2.4,
+                },
+              ],
+            },
+            {
+              id: '00143',
+              customer_name: 'Carlos Méndez',
+              customer_phone: '809-555-0198',
+              subtotal: 36,
+              tax_amount: 0,
+              total_amount: 36,
+              execution_status: 'in_progress',
+              payment_status: 'pending',
+              store_id: currentStore.store_id,
+              created_at: new Date(now.getTime() - 3600 * 1000).toISOString(),
+              order_items: [
+                {
+                  service_name: 'Lavado y Planchado Regular',
+                  service_price: 6,
+                  quantity: 1,
+                  line_total: 36,
+                  service_type: 'kilo',
+                  weight_kg: 6,
+                },
+              ],
+            },
+          ];
+          return { data: demoOrders, count: demoOrders.length, nextCursor: null, hasNextPage: false };
         }
 
         const from = pageParam * PAGE_SIZE;
