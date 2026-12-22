@@ -64,7 +64,87 @@ class AuthService {
     return Math.random().toString(36).substring(2) + Date.now().toString(36);
   }
 
+  private getLocalUsers(): Array<User & { password: string }> {
+    try {
+      const raw = localStorage.getItem('pl_local_users');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveLocalUsers(users: Array<User & { password: string }>): void {
+    localStorage.setItem('pl_local_users', JSON.stringify(users));
+  }
+
+  private getLocalStores(): Array<Record<string, unknown>> {
+    try {
+      const raw = localStorage.getItem('pl_local_stores');
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private saveLocalStores(stores: Array<Record<string, unknown>>): void {
+    localStorage.setItem('pl_local_stores', JSON.stringify(stores));
+  }
+
   async signUp(email: string, password: string, fullName?: string, phone?: string, role: 'staff' | 'laundry_owner' = 'staff', storeData?: { name: string; address?: string; phone?: string; }, setSession: boolean = true): Promise<User> {
+    // Registro autónomo local cuando aún no hay backend conectado (sin Supabase).
+    if (!isBackendConfigured) {
+      const normalizedEmail = email.trim().toLowerCase();
+      const users = this.getLocalUsers();
+      if (users.some((u) => u.email.toLowerCase() === normalizedEmail) || normalizedEmail === 'demo@puntolavanderia.local') {
+        throw new Error('Ya existe una cuenta registrada con ese correo electrónico.');
+      }
+
+      const now = new Date().toISOString();
+      const userId = `local-user-${Date.now()}`;
+      const newStoreId = storeData?.name ? `local-store-${Date.now()}` : undefined;
+
+      const user: User = {
+        id: userId,
+        email: normalizedEmail,
+        full_name: fullName || normalizedEmail.split('@')[0],
+        phone: phone || undefined,
+        role,
+        store_id: newStoreId,
+        is_active: true,
+      };
+
+      users.push({ ...user, password });
+      this.saveLocalUsers(users);
+
+      if (role === 'laundry_owner' && storeData?.name && newStoreId) {
+        const stores = this.getLocalStores();
+        stores.push({
+          store_id: newStoreId,
+          store_name: storeData.name,
+          store_description: 'Sucursal principal',
+          store_address: storeData.address || '',
+          store_phone: storeData.phone || phone || '',
+          store_email: normalizedEmail,
+          is_active: true,
+          is_owner: true,
+          created_at: now,
+          updated_at: now,
+          owner_id: userId,
+        });
+        this.saveLocalStores(stores);
+      }
+
+      if (setSession) {
+        this.saveSession({
+          user,
+          token: this.generateToken(),
+          expires_at: Date.now() + 24 * 60 * 60 * 1000,
+        });
+      }
+
+      return user;
+    }
+
     try {
       const { data, error } = await supabase.rpc('create_user', {
         user_email: email,
@@ -138,14 +218,32 @@ class AuthService {
   }
 
   async signIn(email: string, password: string): Promise<User> {
+    const normalizedEmail = email.trim().toLowerCase();
+
     if (
       (import.meta.env.DEV || !isBackendConfigured) &&
-      email.trim().toLowerCase() === 'demo@puntolavanderia.local'
+      normalizedEmail === 'demo@puntolavanderia.local'
     ) {
       if (password !== '123456') {
         throw new Error('Contraseña incorrecta para la cuenta demo.');
       }
       return this.signInDemo();
+    }
+
+    if (!isBackendConfigured) {
+      const localUser = this.getLocalUsers().find(
+        (u) => u.email.toLowerCase() === normalizedEmail
+      );
+      if (!localUser || localUser.password !== password) {
+        throw new Error('Correo o contraseña incorrectos.');
+      }
+      const { password: _ignored, ...safeUser } = localUser;
+      this.saveSession({
+        user: safeUser,
+        token: this.generateToken(),
+        expires_at: Date.now() + 24 * 60 * 60 * 1000,
+      });
+      return safeUser;
     }
 
     try {
@@ -481,23 +579,30 @@ class AuthService {
       throw new Error('User not authenticated');
     }
 
-    // Sesión demo local (sin Supabase): devuelve una sucursal de ejemplo.
-    if ((!isBackendConfigured || import.meta.env.DEV) && this.session?.user.id === 'demo-owner-001') {
-      return [
-        {
-          store_id: 'demo-store-001',
-          store_name: 'Punto Lavandería - Centro',
-          store_description: 'Sucursal de demostración local',
-          store_address: 'Av. Principal #100',
-          store_phone: '809-555-0100',
-          store_email: 'demo@puntolavanderia.local',
-          is_active: true,
-          is_owner: true,
-          created_at: new Date().toISOString(),
-          updated_at: new Date().toISOString(),
-          owner_id: 'demo-owner-001',
-        },
-      ];
+    // Sesión local / demo (sin Supabase): devuelve sucursales del usuario desde localStorage.
+    if (!isBackendConfigured || (import.meta.env.DEV && this.session?.user.id === 'demo-owner-001')) {
+      if (this.session?.user.id === 'demo-owner-001') {
+        return [
+          {
+            store_id: 'demo-store-001',
+            store_name: 'Punto Lavandería - Centro',
+            store_description: 'Sucursal de demostración local',
+            store_address: 'Av. Principal #100',
+            store_phone: '809-555-0100',
+            store_email: 'demo@puntolavanderia.local',
+            is_active: true,
+            is_owner: true,
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+            owner_id: 'demo-owner-001',
+          },
+        ];
+      }
+
+      const stores = this.getLocalStores().filter(
+        (s) => s.owner_id === this.session?.user.id || s.store_id === this.session?.user.store_id
+      );
+      return stores;
     }
 
     const { data, error } = await supabase.rpc('get_user_stores_by_userid', {
