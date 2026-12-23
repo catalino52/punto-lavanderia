@@ -222,6 +222,30 @@ class AuthService {
 
     if (
       (import.meta.env.DEV || !isBackendConfigured) &&
+      (normalizedEmail === 'clientes' || normalizedEmail === 'clientes@puntolavanderia.local')
+    ) {
+      if (password !== '123456') {
+        throw new Error('Contraseña incorrecta.');
+      }
+      const showcaseUser: User = {
+        id: 'cliente-demo-001',
+        email: 'clientes@puntolavanderia.local',
+        full_name: 'Cliente Demo',
+        phone: '(809)-560-8940',
+        role: 'staff',
+        store_id: 'demo-store-001',
+        is_active: true,
+      };
+      this.saveSession({
+        user: showcaseUser,
+        token: 'cliente-demo-token',
+        expires_at: Date.now() + 24 * 60 * 60 * 1000,
+      });
+      return showcaseUser;
+    }
+
+    if (
+      (import.meta.env.DEV || !isBackendConfigured) &&
       normalizedEmail === 'puntolava@hotmail.com'
     ) {
       if (password !== '159123') {

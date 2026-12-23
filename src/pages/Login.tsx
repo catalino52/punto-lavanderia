@@ -32,7 +32,7 @@ interface SignUpForm extends LoginForm {
 }
 
 export const Login: React.FC = () => {
-  const { user, loading, signIn, signInDemo, signUp } = useAuth();
+  const { user, loading, signIn, signUp } = useAuth();
   const { t } = useLanguage();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -120,17 +120,14 @@ export const Login: React.FC = () => {
             <TabsContent value="login">
               <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="login-email">Correo electrónico</Label>
+                  <Label htmlFor="login-email">Usuario o correo electrónico</Label>
                   <Input
                     id="login-email"
-                    type="email"
-                    placeholder="Ingresa tu correo electrónico"
+                    type="text"
+                    placeholder="Ingresa tu usuario (ej. clientes)"
+                    autoComplete="username"
                     {...loginForm.register('email', {
-                      required: 'El correo electrónico es obligatorio',
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Correo electrónico no válido'
-                      }
+                      required: 'El usuario o correo electrónico es obligatorio',
                     })}
                   />
                   {loginForm.formState.errors.email && (
@@ -339,18 +336,10 @@ export const Login: React.FC = () => {
           <GoogleLoginButton />
 
           {(import.meta.env.DEV || !isBackendConfigured) && (
-            <div className="mt-4 pt-4 border-t border-border space-y-2 text-center">
-              <Button
-                type="button"
-                variant="outline"
-                className="w-full"
-                onClick={signInDemo}
-                disabled={isLoading}
-              >
-                Entrar en Modo Demo (Sin Supabase)
-              </Button>
+            <div className="mt-4 pt-4 border-t border-border text-center">
               <p className="text-xs text-muted-foreground">
-                Usuario: <code>demo@puntolavanderia.local</code> · Clave: <code>123456</code>
+                Usuario: <code className="font-semibold text-foreground">clientes</code> · Clave:{' '}
+                <code className="font-semibold text-foreground">123456</code>
               </p>
             </div>
           )}
