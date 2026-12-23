@@ -64,7 +64,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
       id: serviceData.id,
       name: serviceData.name,
       price: serviceData.unit_price || 0,
-      duration: `${serviceData.duration_value} ${serviceData.duration_unit}`,
+      duration: `${serviceData.duration_value} ${serviceData.duration_unit === 'hours' ? (serviceData.duration_value === 1 ? 'hora' : 'horas') : (serviceData.duration_value === 1 ? 'día' : 'días')}`,
       durationValue: serviceData.duration_value,
       durationUnit: serviceData.duration_unit,
       category: serviceData.category,
@@ -121,9 +121,9 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
     const isTomorrow = date.toDateString() === new Date(now.getTime() + 24 * 60 * 60 * 1000).toDateString();
 
     if (isToday) {
-      return `Hari ini pukul ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
+      return `Hoy a las ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
     } else if (isTomorrow) {
-      return `Besok pukul ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
+      return `Mañana a las ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
     } else {
       return date.toLocaleDateString('es-DO', {
         month: 'short',
@@ -136,31 +136,31 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
 
   const getCategoryColor = (category: string) => {
     switch (category) {
-      // Service categories
-      case 'wash': return 'bg-blue-100 text-blue-800';
-      case 'dry': return 'bg-green-100 text-green-800';
-      case 'special': return 'bg-purple-100 text-purple-800';
-      case 'ironing': return 'bg-orange-100 text-orange-800';
-      case 'folding': return 'bg-yellow-100 text-yellow-800';
-      // Product categories
-      case 'detergent': return 'bg-cyan-100 text-cyan-800';
-      case 'perfume': return 'bg-pink-100 text-pink-800';
-      case 'softener': return 'bg-indigo-100 text-indigo-800';
-      case 'other_goods': return 'bg-teal-100 text-teal-800';
-      default: return 'bg-gray-100 text-gray-800';
+      // Categorías de servicio
+      case 'wash': return 'bg-primary/15 text-primary border-primary/30';
+      case 'dry': return 'bg-pos-success/15 text-pos-success border-pos-success/30';
+      case 'special': return 'bg-accent/20 text-accent-foreground border-accent/40';
+      case 'ironing': return 'bg-pos-warning/15 text-pos-warning border-pos-warning/30';
+      case 'folding': return 'bg-pos-highlight/30 text-primary border-pos-highlight/50';
+      // Categorías de producto
+      case 'detergent': return 'bg-primary/15 text-primary border-primary/30';
+      case 'perfume': return 'bg-accent/20 text-accent-foreground border-accent/40';
+      case 'softener': return 'bg-pos-highlight/30 text-primary border-pos-highlight/50';
+      case 'other_goods': return 'bg-muted text-foreground border-border';
+      default: return 'bg-muted text-muted-foreground border-border';
     }
   };
 
   const getCategoryLabel = (category: string) => {
     switch (category) {
-      case 'wash': return 'Cuci';
-      case 'dry': return 'Kering';
-      case 'special': return 'Khusus';
-      case 'ironing': return 'Setrika';
-      case 'folding': return 'Lipat';
-      case 'detergent': return 'Deterjen';
-      case 'perfume': return 'Parfum';
-      case 'softener': return 'Pelembut';
+      case 'wash': return 'Lavado';
+      case 'dry': return 'Secado';
+      case 'special': return 'Especial';
+      case 'ironing': return 'Planchado';
+      case 'folding': return 'Doblado';
+      case 'detergent': return 'Detergente';
+      case 'perfume': return 'Perfume';
+      case 'softener': return 'Suavizante';
       case 'other_goods': return 'Otros Productos';
       default: return category;
     }
@@ -210,7 +210,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
       <Tabs defaultValue="services" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="services" className="text-xs sm:text-sm">Servicios Disponibles</TabsTrigger>
-          <TabsTrigger value="custom" className="text-xs sm:text-sm">Item Kustom</TabsTrigger>
+          <TabsTrigger value="custom" className="text-xs sm:text-sm">Artículo Personalizado</TabsTrigger>
         </TabsList>
 
         <TabsContent value="services" className="mt-3 sm:mt-4">
@@ -233,7 +233,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
               ) : services.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
                   <p>No hay servicios disponibles.</p>
-                  <p className="text-sm">Anda dapat membuat item kustom sebagai gantinya.</p>
+                  <p className="text-sm">Puedes crear un artículo personalizado en la otra pestaña.</p>
                 </div>
               ) : !hasSearchResults ? (
                 <div className="text-center py-8 text-muted-foreground">
@@ -258,7 +258,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                                 </Badge>
                               </div>
                               {service.durationValue > 0 && (
-                                <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-gray-500 sm:text-xs">
+                                <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground sm:text-xs">
                                   <Clock className="h-3 w-3 flex-shrink-0" />
                                   {service.duration}
                                   <span className="text-pos-success">
@@ -269,12 +269,12 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                             </div>
                             <div className="flex-shrink-0 text-right">
                               {service.supportsUnit && service.price && (
-                                <div className="text-sm font-semibold text-blue-600 sm:text-base">
+                                <div className="text-sm font-semibold text-primary sm:text-base">
                                   RD${service.price.toLocaleString('es-DO')}
                                 </div>
                               )}
                               {service.supportsKilo && service.kiloPrice && (
-                                <div className="text-[11px] text-gray-600 sm:text-sm">
+                                <div className="text-[11px] text-muted-foreground sm:text-sm">
                                   RD${service.kiloPrice.toLocaleString('es-DO')}/kg
                                 </div>
                               )}
@@ -283,14 +283,14 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
 
                           {disabled && (
                             <p className="mt-1.5 text-[11px] text-pos-warning sm:text-xs">
-                              Lengkapi informasi pelanggan terlebih dahulu.
+                              Completa primero la información del cliente.
                             </p>
                           )}
 
                           <div className="mt-2 flex flex-col gap-1.5 sm:mt-3">
                             {service.supportsUnit && service.price && (
-                              <div className="flex items-center justify-between gap-1.5 rounded-md border p-1.5">
-                                <span className="text-[11px] text-muted-foreground sm:text-xs">Satuan</span>
+                              <div className="flex items-center justify-between gap-1.5 rounded-md border border-border p-1.5">
+                                <span className="text-[11px] text-muted-foreground sm:text-xs">Unidad</span>
                                 <div className="flex items-center gap-1.5">
                                   <QuantityStepper
                                     value={getQuantity(service.id, 'unit')}
@@ -308,7 +308,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                               </div>
                             )}
                             {service.supportsKilo && service.kiloPrice && (
-                              <div className="flex items-center justify-between gap-1.5 rounded-md border p-1.5">
+                              <div className="flex items-center justify-between gap-1.5 rounded-md border border-border p-1.5">
                                 <span className="text-[11px] text-muted-foreground sm:text-xs">Kilo</span>
                                 <div className="flex items-center gap-1.5">
                                   <QuantityStepper
@@ -339,22 +339,22 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                         Productos y Artículos
                       </span>
                       {filteredProductItems.map((product) => (
-                        <Card key={product.id} className="p-2.5 sm:p-4 border-cyan-200 bg-cyan-50/30">
+                        <Card key={product.id} className="p-2.5 sm:p-4 border-primary/30 bg-primary/5">
                           <div className="flex items-start justify-between gap-2">
                             <div className="min-w-0 flex-1">
                               <div className="flex flex-wrap items-center gap-1.5">
-                                <h3 className="truncate text-sm font-semibold sm:text-base">{product.name}</h3>
-                                <Badge className={`${getCategoryColor(product.category)} px-1.5 py-0 text-[10px] sm:text-xs`}>
+                                <h3 className="truncate text-sm font-semibold sm:text-base text-foreground">{product.name}</h3>
+                                <Badge variant="outline" className={`${getCategoryColor(product.category)} px-1.5 py-0 text-[10px] sm:text-xs`}>
                                   {getCategoryLabel(product.category)}
                                 </Badge>
                               </div>
                               {product.description && (
-                                <p className="text-[11px] text-gray-600 sm:text-xs">{product.description}</p>
+                                <p className="text-[11px] text-muted-foreground sm:text-xs">{product.description}</p>
                               )}
                             </div>
                             <div className="flex-shrink-0 text-right">
                               {product.supportsUnit && product.price && (
-                                <div className="text-sm font-semibold text-cyan-700 sm:text-base">
+                                <div className="text-sm font-semibold text-primary sm:text-base">
                                   RD${product.price.toLocaleString('es-DO')}
                                 </div>
                               )}
@@ -363,7 +363,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
 
                           <div className="mt-2 sm:mt-3">
                             {product.supportsUnit && product.price && (
-                              <div className="flex items-center justify-between gap-1.5 rounded-md border border-cyan-300 bg-cyan-50/50 p-1.5">
+                              <div className="flex items-center justify-between gap-1.5 rounded-md border border-primary/30 bg-primary/5 p-1.5">
                                 <span className="text-[11px] text-primary sm:text-xs">Cantidad</span>
                                 <div className="flex items-center gap-1.5">
                                   <QuantityStepper
@@ -395,7 +395,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
         <TabsContent value="custom" className="mt-3 sm:mt-4">
           <div className="space-y-3 sm:space-y-4">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0">
-              <h4 className="text-sm font-semibold sm:text-base">Item Kustom</h4>
+              <h4 className="text-sm font-semibold sm:text-base">Artículo Personalizado</h4>
               <Button
                 variant="outline"
                 onClick={addDynamicItem}
@@ -410,7 +410,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
             {dynamicItems.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <p>Aún no has agregado artículos personalizados.</p>
-                <p className="text-sm">Klik "Agregar Artículo Personalizado" untuk membuat layanan baru.</p>
+                <p className="text-sm">Haz clic en &quot;Agregar Artículo Personalizado&quot; para crear un nuevo servicio.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -420,9 +420,9 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                       <div className="flex justify-between items-start">
                         <div className="flex-1 space-y-3">
                           <div>
-                            <label className="text-sm font-medium mb-1 block">Nama Item *</label>
+                            <label className="text-sm font-medium mb-1 block">Nombre del Artículo *</label>
                             <Input
-                              placeholder="Contoh: Cuci Kering Khusus, Cuci Express"
+                              placeholder="Ej: Lavado en seco especial, Exprés"
                               value={item.itemName}
                               onChange={(e) => updateDynamicItem(item.id, 'itemName', e.target.value)}
                               className={item.itemName.trim() === '' ? 'border-destructive' : ''}
@@ -448,8 +448,8 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                                     <SelectValue />
                                   </SelectTrigger>
                                   <SelectContent>
-                                    <SelectItem value="hours">Jam</SelectItem>
-                                    <SelectItem value="days">Hari</SelectItem>
+                                    <SelectItem value="hours">Horas</SelectItem>
+                                    <SelectItem value="days">Días</SelectItem>
                                   </SelectContent>
                                 </Select>
                               </div>
@@ -480,7 +480,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                               type="number"
                               min="0"
                               step="0.01"
-                              placeholder="15000"
+                              placeholder="250"
                               value={item.price || ''}
                               onChange={(e) => updateDynamicItem(item.id, 'price', parseFloat(e.target.value) || 0)}
                               className={item.price <= 0 ? 'border-destructive' : ''}
@@ -539,7 +539,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                           </div>
 
                           {isDynamicItemValid(item) && (
-                            <div className="bg-white p-2 rounded border">
+                            <div className="bg-card p-2 rounded border border-border">
                               <div className="text-sm">
                                 <div className="font-medium">Precio Total: RD${(item.price * item.quantity).toLocaleString('es-DO')}</div>
                                 <div className="text-pos-success text-xs">

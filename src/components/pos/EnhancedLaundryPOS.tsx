@@ -71,7 +71,7 @@ export const EnhancedLaundryPOS = () => {
   // no live read on.
   const queueOrderOffline = async (orderData: CreateOrderData): Promise<{ id: string; points_earned?: number }> => {
     if (!currentStore?.enable_offline_mode) {
-      toast.error('❌ Toko belum mengaktifkan mode offline. Sambungkan internet untuk membuat pesanan.', {
+      toast.error('❌ La sucursal no tiene activado el modo sin conexión. Conéctate a internet para crear el pedido.', {
         style: ORDER_ERROR_TOAST_STYLE,
       });
       throw new Error('OFFLINE_MODE_DISABLED');
@@ -91,7 +91,7 @@ export const EnhancedLaundryPOS = () => {
         })
       );
 
-      toast.success('Pesanan disimpan offline - akan sinkron otomatis saat koneksi kembali', {
+      toast.success('Pedido guardado sin conexión: se sincronizará automáticamente al recuperar internet', {
         duration: 4000,
       });
 
@@ -103,7 +103,7 @@ export const EnhancedLaundryPOS = () => {
         // Any other failure (e.g. an IndexedDB write/quota error) means the
         // order was neither queued nor created - staff must be told, not
         // just left with a dialog that quietly closes.
-        toast.error('❌ Gagal menyimpan pesanan offline. Silakan coba lagi.', {
+        toast.error('❌ No se pudo guardar el pedido sin conexión. Inténtalo de nuevo.', {
           style: ORDER_ERROR_TOAST_STYLE,
         });
       }
@@ -170,9 +170,9 @@ export const EnhancedLaundryPOS = () => {
     const isTomorrow = date.toDateString() === new Date(now.getTime() + 24 * 60 * 60 * 1000).toDateString();
     
     if (isToday) {
-      return `Hari ini pukul ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
+      return `Hoy a las ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
     } else if (isTomorrow) {
-      return `Besok pukul ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
+      return `Mañana a las ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
     } else {
       return date.toLocaleDateString('es-DO', {
         month: 'short',
@@ -309,7 +309,7 @@ export const EnhancedLaundryPOS = () => {
   // Confirm an add-to-cart with a short toast - the cart panel itself is
   // collapsed by default, so a silent state update is easy to miss.
   const notifyItemAdded = (itemName: string) => {
-    toast.success(`${itemName} ditambahkan ke pesanan`, {
+    toast.success(`${itemName} agregado al pedido`, {
       duration: 1600,
       className: 'border border-pos-success/30 bg-pos-success/10 text-foreground',
     });
@@ -579,7 +579,7 @@ export const EnhancedLaundryPOS = () => {
 
     // Show toast notification for points earned if applicable
     if (createdOrder.points_earned && createdOrder.points_earned > 0) {
-      toast.success(`🎉 Pelanggan mendapat +${createdOrder.points_earned} poin!`, {
+      toast.success(`🎉 ¡El cliente ganó +${createdOrder.points_earned} puntos!`, {
         style: {
           minWidth: '320px',
           maxWidth: '500px',
