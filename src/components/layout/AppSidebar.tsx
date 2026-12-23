@@ -19,6 +19,8 @@ import {
   KeyRound,
   Wallet,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -64,7 +66,8 @@ export const AppSidebar: React.FC = () => {
   const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
-  const { setOpenMobile, isMobile } = useSidebar();
+  const { setOpenMobile, isMobile, state, toggleSidebar } = useSidebar();
+  const isCollapsed = state === 'collapsed' && !isMobile;
 
   const handleSignOut = async () => {
     await signOut();
@@ -147,16 +150,37 @@ export const AppSidebar: React.FC = () => {
   ];
 
   return (
-    <Sidebar collapsible="offcanvas">
+    <Sidebar collapsible="icon" className="border-r border-sidebar-border transition-all duration-300">
+      {/* Botón flotante creativo para plegar / expandir el menú en desktop */}
+      {!isMobile && (
+        <button
+          type="button"
+          onClick={toggleSidebar}
+          aria-label={isCollapsed ? 'Expandir menú' : 'Plegar menú'}
+          title={isCollapsed ? 'Expandir menú' : 'Plegar menú'}
+          className="absolute -right-3.5 top-5 z-30 flex h-7 w-7 items-center justify-center rounded-full border border-border bg-card text-foreground shadow-md transition-all duration-200 hover:scale-110 hover:border-primary hover:bg-primary hover:text-primary-foreground"
+        >
+          {isCollapsed ? (
+            <ChevronRight className="h-4 w-4" />
+          ) : (
+            <ChevronLeft className="h-4 w-4" />
+          )}
+        </button>
+      )}
+
       {/* Header with Logo */}
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-2.5 px-2 py-2.5">
-          <div className="w-8 h-8 rounded-full border-[4px] border-primary bg-primary/15 flex-shrink-0 shadow-sm" />
-          <div className="flex-1 min-w-0">
-            <h1 className="text-[15px] font-extrabold tracking-tight text-sidebar-foreground truncate">Punto Lavandería</h1>
-            <p className="text-[11px] font-medium text-muted-foreground truncate">Sistema POS</p>
-          </div>
-          <LanguageSelector compact />
+        <div className={`flex items-center gap-2.5 px-2 py-2.5 ${isCollapsed ? 'justify-center px-0' : ''}`}>
+          <div className="w-8 h-8 rounded-full border-[4px] border-primary bg-primary/15 flex-shrink-0 shadow-sm transition-transform duration-200 hover:scale-105" />
+          {!isCollapsed && (
+            <>
+              <div className="flex-1 min-w-0">
+                <h1 className="text-[15px] font-extrabold tracking-tight text-sidebar-foreground truncate">Punto Lavandería</h1>
+                <p className="text-[11px] font-medium text-muted-foreground truncate">Sistema POS</p>
+              </div>
+              <LanguageSelector compact />
+            </>
+          )}
         </div>
       </SidebarHeader>
 
@@ -271,8 +295,12 @@ export const AppSidebar: React.FC = () => {
       </SidebarContent>
 
       {/* Footer with 3-Theme Switcher + User Profile */}
-      <SidebarFooter className="border-t border-sidebar-border space-y-2 p-3">
-        <ThemeToggle variant="segmented" className="w-full" />
+      <SidebarFooter className={`border-t border-sidebar-border space-y-2 ${isCollapsed ? 'p-2 items-center' : 'p-3'}`}>
+        {isCollapsed ? (
+          <ThemeToggle className="h-9 w-9 p-0 rounded-full" />
+        ) : (
+          <ThemeToggle variant="segmented" className="w-full" />
+        )}
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -322,14 +350,26 @@ export const AppSidebar: React.FC = () => {
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
-        <button
-          type="button"
-          onClick={handleSignOut}
-          className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          Cerrar sesión
-        </button>
+        {isCollapsed ? (
+          <button
+            type="button"
+            onClick={handleSignOut}
+            title="Cerrar sesión"
+            aria-label="Cerrar sesión"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-foreground transition-colors hover:border-primary hover:bg-accent"
+          >
+            <LogOut className="h-4 w-4" />
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={handleSignOut}
+            className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Cerrar sesión
+          </button>
+        )}
       </SidebarFooter>
     </Sidebar>
   );

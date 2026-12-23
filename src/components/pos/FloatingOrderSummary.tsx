@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useCustomerPoints } from '@/hooks/useCustomerPoints';
 import { useStore } from '@/contexts/StoreContext';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
+import { toast } from 'sonner';
 import { DynamicOrderItemData } from './orderTypes';
 
 interface OrderItem {
@@ -50,6 +51,7 @@ interface FloatingOrderSummaryProps {
   pointsRedeemed: number;
   onDiscountChange: (amount: number) => void;
   onPointsRedeemedChange: (points: number) => void;
+  onClearOrder?: () => void;
   layout?: 'floating' | 'sidebar';
 }
 
@@ -75,6 +77,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
   pointsRedeemed,
   onDiscountChange,
   onPointsRedeemedChange,
+  onClearOrder,
   layout = 'floating',
 }) => {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>('cash');
@@ -167,7 +170,10 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
 
   // Handle payment button click with duplicate prevention
   const handlePaymentClick = (paymentMethod: string) => {
-    // Prevent duplicate clicks - check both local state and processing state
+    if (!customerName.trim() || !customerPhone.trim()) {
+      toast.error('Completa primero el nombre y teléfono del cliente');
+      return;
+    }
     if (isPaymentStarted || isProcessing) {
       return;
     }
@@ -177,7 +183,10 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
 
   // Handle draft order button click with duplicate prevention
   const handleDraftClick = () => {
-    // Prevent duplicate clicks - check both local state and processing state
+    if (!customerName.trim() || !customerPhone.trim()) {
+      toast.error('Completa primero el nombre y teléfono del cliente');
+      return;
+    }
     if (isPaymentStarted || isProcessing) {
       return;
     }
@@ -237,10 +246,23 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
               </select>
             </div>
             <div className="flex justify-end gap-2 pt-2">
-              <Button type="button" variant="outline" disabled className="rounded-[10px]">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => {
+                  setCustomDiscount('');
+                  setPointsToRedeem('');
+                  onClearOrder?.();
+                }}
+                className="rounded-[10px]"
+              >
                 Limpiar
               </Button>
-              <Button type="button" disabled className="rounded-[10px] font-semibold">
+              <Button
+                type="button"
+                onClick={() => toast.error('Agrega al menos un artículo para crear el pedido')}
+                className="rounded-[10px] font-semibold"
+              >
                 Crear pedido
               </Button>
             </div>
@@ -587,27 +609,42 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="space-y-1 sm:space-y-2">
+          <div className="flex gap-2 pt-2">
+            {onClearOrder && (
+              <Button
+                type="button"
+                variant="outline"
+                className="rounded-[10px]"
+                onClick={() => {
+                  setCustomDiscount('');
+                  setPointsToRedeem('');
+                  onClearOrder();
+                }}
+                disabled={isProcessing || isPaymentStarted}
+              >
+                Limpiar
+              </Button>
+            )}
             <Button
-              variant="accent"
-              className="w-full py-2 sm:py-3 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
+              type="button"
+              className="flex-1 rounded-[10px] font-semibold"
               onClick={() => handlePaymentClick(selectedPaymentMethod)}
-              disabled={isProcessing || isPaymentStarted || !customerName || !customerPhone || pointsError || discountError}
+              disabled={isProcessing || isPaymentStarted || pointsError || discountError}
             >
               <CreditCard className="h-4 w-4 mr-2" />
-              {isProcessing || isPaymentStarted ? "Procesando..." : "Pagar Ahora"}
-            </Button>
-
-            <Button
-              variant="outline"
-              className="w-full text-primary border-primary/40 hover:bg-pos-highlight/20 py-1.5 sm:py-2 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
-              onClick={handleDraftClick}
-              disabled={isProcessing || isPaymentStarted || !customerName || !customerPhone || pointsError || discountError}
-            >
-              <Clock className="h-4 w-4 mr-2" />
-              Pagar Después
+              {isProcessing || isPaymentStarted ? 'Procesando...' : 'Crear pedido'}
             </Button>
           </div>
+          <Button
+            type="button"
+            variant="outline"
+            className="w-full mt-2 rounded-[10px] text-primary border-primary/40 hover:bg-pos-highlight/20 text-sm"
+            onClick={handleDraftClick}
+            disabled={isProcessing || isPaymentStarted || pointsError || discountError}
+          >
+            <Clock className="h-4 w-4 mr-2" />
+            Pagar Después
+          </Button>
         </CardContent>
         </Card>
       </div>

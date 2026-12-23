@@ -861,13 +861,13 @@ export const EnhancedLaundryPOS = () => {
         </CardContent>
       </Card>
 
-      {/* Servicios disponibles + Artículo personalizado (siempre visibles como en el diseño) */}
+      {/* Servicios disponibles + Artículo personalizado (siempre activos) */}
       <div ref={serviceSectionRef}>
         <InlineServiceSelector
           quantities={quantities}
           onQuantityChange={setServiceQuantity}
           onAddCustomItem={addCustomItemToOrder}
-          disabled={!customerName || !customerPhone}
+          disabled={false}
           dropOffDate={dropOffDate}
         />
       </div>
@@ -904,6 +904,13 @@ export const EnhancedLaundryPOS = () => {
           pointsRedeemed={pointsRedeemed}
           onDiscountChange={setDiscountAmount}
           onPointsRedeemedChange={setPointsRedeemed}
+          onClearOrder={() => {
+            setCurrentOrder([]);
+            setDynamicItems([]);
+            setDiscountAmount(0);
+            setPointsRedeemed(0);
+            clearCustomerForm();
+          }}
         />
       </div>
       </div>
@@ -938,6 +945,13 @@ export const EnhancedLaundryPOS = () => {
         pointsRedeemed={pointsRedeemed}
         onDiscountChange={setDiscountAmount}
         onPointsRedeemedChange={setPointsRedeemed}
+        onClearOrder={() => {
+          setCurrentOrder([]);
+          setDynamicItems([]);
+          setDiscountAmount(0);
+          setPointsRedeemed(0);
+          clearCustomerForm();
+        }}
       />
       </div>
 
