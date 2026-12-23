@@ -392,6 +392,19 @@ export const useUpdateService = () => {
   });
 };
 
+/**
+ * Indica si un servicio pertenece a los 4 servicios base de Punto Lavandería.
+ * Los servicios base se pueden editar, pero no eliminar.
+ */
+export const isBaseService = (id: string): boolean => {
+  return (
+    id === 'demo-service-1' ||
+    id === 'demo-service-2' ||
+    id === 'demo-service-3' ||
+    id === 'demo-service-4'
+  );
+};
+
 // Hook to delete a service
 export const useDeleteService = () => {
   const queryClient = useQueryClient();
@@ -400,6 +413,10 @@ export const useDeleteService = () => {
   
   return useMutation({
     mutationFn: async (id: string): Promise<void> => {
+      if (isBaseService(id)) {
+        throw new Error('Los 4 servicios base no se pueden eliminar, solo editar.');
+      }
+
       if (!isBackendConfigured) {
         const storeId = currentStore?.store_id;
         if (!storeId) throw new Error('No store selected');
@@ -434,11 +451,11 @@ export const useDeleteService = () => {
         description: 'Servicio eliminado correctamente',
       });
     },
-    onError: (error) => {
+    onError: (error: Error) => {
       console.error('Error deleting service:', error);
       toast({
-        title: 'Error',
-        description: 'No se pudo eliminar el servicio',
+        title: 'No permitido',
+        description: error?.message || 'No se pudo eliminar el servicio',
         variant: 'destructive',
       });
     },

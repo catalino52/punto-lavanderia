@@ -14,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { useServices, useCreateService, useUpdateService, useDeleteService, useSeedDefaultServices, ServiceFormData as ServiceFormType, ServiceData } from '@/hooks/useServices';
+import { useServices, useCreateService, useUpdateService, useDeleteService, useSeedDefaultServices, isBaseService, ServiceFormData as ServiceFormType, ServiceData } from '@/hooks/useServices';
 import { SectionLoading } from '@/components/ui/loading-spinner';
 import { MobilePageHeader } from '@/components/layout/MobilePageHeader';
 import { cn } from '@/lib/utils';
@@ -197,6 +197,15 @@ const ServiceManagement = () => {
   };
 
   const handleDelete = async (serviceId: string): Promise<boolean> => {
+    if (isBaseService(serviceId)) {
+      toast({
+        title: 'Servicio protegido',
+        description: 'Los 4 servicios base se pueden editar, pero no eliminar.',
+        variant: 'destructive',
+      });
+      return false;
+    }
+
     if (!confirm('¿Estás seguro de que deseas eliminar este servicio?')) {
       return false;
     }
@@ -403,14 +412,24 @@ const ServiceManagement = () => {
                             >
                               Editar
                             </Button>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleDelete(service.id)}
-                              className="h-8 rounded-[10px] border-border bg-card px-3 text-[13px] text-destructive hover:border-destructive"
-                            >
-                              Eliminar
-                            </Button>
+                            {isBaseService(service.id) ? (
+                              <Badge
+                                variant="outline"
+                                className="h-8 rounded-[10px] border-primary/30 bg-accent px-2.5 text-[11px] font-medium text-primary"
+                                title="Servicio base: se puede editar, pero no eliminar"
+                              >
+                                Base
+                              </Badge>
+                            ) : (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleDelete(service.id)}
+                                className="h-8 rounded-[10px] border-border bg-card px-3 text-[13px] text-destructive hover:border-destructive"
+                              >
+                                Eliminar
+                              </Button>
+                            )}
                           </div>
                         </td>
                       </tr>
