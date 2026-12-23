@@ -67,12 +67,12 @@ export const messageTemplates: MessageTemplate = {
    * Template for order creation notification
    */
   orderCreated: (data: OrderCreatedData): string => {
-    const currentDate = new Date().toLocaleDateString('id-ID', {
+    const currentDate = new Date().toLocaleDateString('es-DO', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
     });
-    const currentTime = new Date().toLocaleTimeString('id-ID', {
+    const currentTime = new Date().toLocaleTimeString('es-DO', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
@@ -90,14 +90,14 @@ export const messageTemplates: MessageTemplate = {
           if (item.service_type === 'unit' && item.quantity) {
             serviceInfo += `\nJumlah (unit) = ${item.quantity}`;
           }
-          serviceInfo += `\nHarga = Rp. ${item.service_price.toLocaleString('id-ID')},-`;
+          serviceInfo += `\nPrecio = RD$${item.service_price.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
           return serviceInfo;
         }).join('\n\n')
       : 'Tipe Laundry : Regular';
 
     // Build points redeemed message if points were used for discount
     const pointsRedeemedMessage = data.pointsRedeemed && data.pointsRedeemed > 0
-      ? `\n🎁 Poin Ditukar : ${data.pointsRedeemed} poin (-Rp. ${(data.discountAmount || data.pointsRedeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('id-ID')},-)`
+      ? `\n🎁 Puntos Canjeados: ${data.pointsRedeemed} puntos (-RD$${(data.discountAmount || data.pointsRedeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`
       : '';
 
     // Build points earned message if points were earned
@@ -112,7 +112,7 @@ export const messageTemplates: MessageTemplate = {
 
     // Build discount section for the pricing block
     const discountSection = data.pointsRedeemed && data.pointsRedeemed > 0
-      ? `\nDiskon Poin = -Rp. ${(data.discountAmount || data.pointsRedeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('id-ID')},-\nTotal = Rp. ${data.totalAmount.toLocaleString('id-ID')},-`
+      ? `\nDescuento Puntos = -RD$${(data.discountAmount || data.pointsRedeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}\nTotal = RD$${data.totalAmount.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
       : '';
 
     return `${data.storeInfo.name}
@@ -125,7 +125,7 @@ Nama : ${data.customerName}
 
 ${servicesList}
 
-Subtotal = Rp. ${data.subtotal.toLocaleString('id-ID')},-${discountSection}
+Subtotal = RD$${data.subtotal.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}${discountSection}
 
 ====================
 Perkiraan Selesai : 
@@ -144,12 +144,12 @@ ${getReceiptBaseUrl()}/receipt/${data.orderId}`;
    * Template for order completion notification
    */
   orderCompleted: (data: OrderCompletedData): string => {
-    const completedDate = new Date().toLocaleDateString('id-ID', {
+    const completedDate = new Date().toLocaleDateString('es-DO', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
     });
-    const completedTime = new Date().toLocaleTimeString('id-ID', {
+    const completedTime = new Date().toLocaleTimeString('es-DO', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
@@ -180,7 +180,7 @@ Nama : ${data.customerName}
 ===================
 
 ${servicesList}
-Total Bayar = Rp. ${data.totalAmount.toLocaleString('id-ID')},-
+Total a Pagar = RD$${data.totalAmount.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
 
 ====================
 Status : SELESAI ✅
@@ -202,12 +202,12 @@ ${getReceiptBaseUrl()}/receipt/${data.orderId}`;
    * Template for order ready for pickup notification
    */
   orderReadyForPickup: (data: OrderReadyForPickupData): string => {
-    const readyDate = new Date().toLocaleDateString('id-ID', {
+    const readyDate = new Date().toLocaleDateString('es-DO', {
       day: '2-digit',
       month: '2-digit',
       year: 'numeric'
     });
-    const readyTime = new Date().toLocaleTimeString('id-ID', {
+    const readyTime = new Date().toLocaleTimeString('es-DO', {
       hour: '2-digit',
       minute: '2-digit',
       hour12: false
@@ -232,7 +232,7 @@ Cucian anda sudah selesai, silahkan ambil di ${data.storeInfo.name}
 ====================
 No Nota : ${data.orderId.slice(-8).toUpperCase()}
 
-Total Bayar : Rp. ${data.totalAmount.toLocaleString('id-ID')},-
+Total a Pagar: RD$${data.totalAmount.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
 Status Bayar: ${getPaymentStatusIndonesian(data.paymentStatus)}
 
 Terima kasih telah menggunakan layanan kami! 🙏

@@ -146,7 +146,7 @@ export class WhatsAppDataHelper {
 
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('id-ID', {
+      return date.toLocaleDateString('es-DO', {
         weekday: 'long',
         year: 'numeric',
         month: 'long',
@@ -166,7 +166,7 @@ export class WhatsAppDataHelper {
   static formatCompletionDate(dateString: string): string {
     try {
       const date = new Date(dateString);
-      return date.toLocaleDateString('id-ID', {
+      return date.toLocaleDateString('es-DO', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -175,7 +175,7 @@ export class WhatsAppDataHelper {
       });
     } catch (error) {
       console.warn('Error formatting completion date:', error);
-      return new Date().toLocaleDateString('id-ID');
+      return new Date().toLocaleDateString('es-DO');
     }
   }
 
