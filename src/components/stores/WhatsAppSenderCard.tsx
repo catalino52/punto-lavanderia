@@ -201,7 +201,7 @@ export const WhatsAppSenderCard: React.FC = () => {
             </div>
             <p className="text-xs text-muted-foreground">
               {waLastVerified
-                ? `Terakhir diverifikasi: ${new Date(waLastVerified).toLocaleString('id-ID')}`
+                ? `Terakhir diverifikasi: ${new Date(waLastVerified).toLocaleString('es-DO')}`
                 : 'Belum pernah diverifikasi'}
             </p>
           </div>

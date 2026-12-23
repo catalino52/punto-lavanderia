@@ -289,7 +289,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-medium text-foreground truncate">{item.service.name}</h5>
                     <p className="text-xs text-muted-foreground">
-                      Rp{item.service.price.toLocaleString('id-ID')} × {item.serviceType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unit${item.quantity !== 1 ? 's' : ''}`}
+                      RD${item.service.price.toLocaleString('es-DO')} × {item.serviceType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unit${item.quantity !== 1 ? 's' : ''}`}
                     </p>
                     <p className="text-xs text-pos-success">
                       Siap: {formatDate(calculateFinishDate(item.service, dropOffDate))}
@@ -371,7 +371,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-medium text-foreground truncate">{item.itemName}</h5>
                     <p className="text-xs text-muted-foreground">
-                      Rp{item.price.toLocaleString('id-ID')} × {item.unitType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unit${item.quantity !== 1 ? 's' : ''}`}
+                      RD${item.price.toLocaleString('es-DO')} × {item.unitType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unit${item.quantity !== 1 ? 's' : ''}`}
                     </p>
                     <p className="text-xs text-pos-success">
                       Siap: {calculateDynamicItemFinishDate ? formatDate(calculateDynamicItemFinishDate(item, dropOffDate)) : '-'}
@@ -473,18 +473,18 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
           <div className="space-y-1 sm:space-y-2 mb-3 sm:mb-4">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Subtotal:</span>
-              <span className="font-medium text-foreground">Rp{subtotal.toLocaleString('id-ID')}</span>
+              <span className="font-medium text-foreground">RD${subtotal.toLocaleString('es-DO')}</span>
             </div>
             {discountAmount > 0 && (
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Diskon:</span>
-                <span className="font-medium text-pos-success">-Rp{formatCurrency(discountAmount)}</span>
+                <span className="font-medium text-pos-success">-RD${formatCurrency(discountAmount)}</span>
               </div>
             )}
             <Separator />
             <div className="flex justify-between text-lg font-bold text-foreground">
               <span>Total:</span>
-              <span className="text-primary">Rp{totalAmount.toLocaleString('id-ID')}</span>
+              <span className="text-primary">RD${totalAmount.toLocaleString('es-DO')}</span>
             </div>
           </div>
 

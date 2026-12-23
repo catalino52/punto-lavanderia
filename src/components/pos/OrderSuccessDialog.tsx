@@ -84,7 +84,7 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
             <div className="text-center">
               <p className="text-sm text-gray-600 mb-1">Total Harga</p>
               <p className="text-3xl font-bold text-gray-900">
-                Rp {totalAmount.toLocaleString('id-ID')}
+                Rp {totalAmount.toLocaleString('es-DO')}
               </p>
             </div>
           </div>
@@ -114,7 +114,7 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
                 </div>
               </div>
               <p className="text-xs text-primary/80 text-center mt-2">
-                🎁 Diskon Rp {(discountAmount || pointsRedeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('id-ID')}
+                🎁 Diskon Rp {(discountAmount || pointsRedeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('es-DO')}
               </p>
             </div>
           )}

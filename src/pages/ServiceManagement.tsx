@@ -111,10 +111,10 @@ const ServiceManagement = () => {
   const getPriceEntries = (service: ServiceData) => {
     const entries: { type: keyof typeof PRICE_STYLES; label: string }[] = [];
     if (service.supports_kilo) {
-      entries.push({ type: 'kilo', label: `$${service.kilo_price?.toLocaleString('es-ES') || '0'}/kg` });
+      entries.push({ type: 'kilo', label: `RD$${service.kilo_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}/kg` });
     }
     if (service.supports_unit) {
-      entries.push({ type: 'unit', label: `$${service.unit_price?.toLocaleString('es-ES') || '0'}/u` });
+      entries.push({ type: 'unit', label: `RD$${service.unit_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}/u` });
     }
     return entries;
   };
@@ -361,13 +361,13 @@ const ServiceManagement = () => {
                 {service.supports_unit && (
                   <div className="flex justify-between text-sm">
                     <span>Por Unidad:</span>
-                    <span className="font-semibold">${service.unit_price?.toLocaleString('es-ES') || '0'}</span>
+                    <span className="font-semibold">RD${service.unit_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}</span>
                   </div>
                 )}
                 {service.supports_kilo && (
                   <div className="flex justify-between text-sm">
                     <span>Por Kg:</span>
-                    <span className="font-semibold">${service.kilo_price?.toLocaleString('es-ES') || '0'}</span>
+                    <span className="font-semibold">RD${service.kilo_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}</span>
                   </div>
                 )}
               </div>
@@ -498,7 +498,7 @@ const ServiceManagement = () => {
 
                 {formData.supports_unit && (
                   <div>
-                    <Label htmlFor="unit_price">Precio por unidad</Label>
+                    <Label htmlFor="unit_price">Precio por unidad (RD$)</Label>
                     <Input
                       id="unit_price"
                       type="number"
@@ -524,7 +524,7 @@ const ServiceManagement = () => {
 
                 {formData.supports_kilo && (
                   <div>
-                    <Label htmlFor="kilo_price">Precio por kilogramo</Label>
+                    <Label htmlFor="kilo_price">Precio por kilogramo (RD$)</Label>
                     <Input
                       id="kilo_price"
                       type="number"

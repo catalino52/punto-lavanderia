@@ -56,13 +56,13 @@ export const useRevenueSummary = (startDate: string, endDate: string) => {
 
       if (!isBackendConfigured) {
         return {
-          grossProfit: 245,
-          totalDeductions: 45,
-          netProfit: 200,
-          paymentMethods: { cash: 145, qris: 60, transfer: 40 },
+          grossProfit: 12450,
+          totalDeductions: 2350,
+          netProfit: 10100,
+          paymentMethods: { cash: 7450, qris: 3000, transfer: 2000 },
           deductions: {
-            detergent: 25,
-            gas: 20,
+            detergent: 1350,
+            gas: 1000,
             electricity: 0,
             promo: 0,
             maintenance: 0,
@@ -173,7 +173,7 @@ export const useExpenses = (startDate?: string, endDate?: string) => {
             store_id: currentStore.store_id,
             category: 'detergent',
             description: 'Detergente líquido (demo)',
-            amount: 25,
+            amount: 1350,
             expense_date: today,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -183,7 +183,7 @@ export const useExpenses = (startDate?: string, endDate?: string) => {
             store_id: currentStore.store_id,
             category: 'gas',
             description: 'Gas secadora (demo)',
-            amount: 20,
+            amount: 1000,
             expense_date: today,
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
@@ -357,7 +357,7 @@ export const useTodayExpenses = () => {
       }
 
       if (!isBackendConfigured) {
-        return 45;
+        return 2350;
       }
 
       const today = new Date().toISOString().split('T')[0];

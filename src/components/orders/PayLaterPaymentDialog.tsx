@@ -165,7 +165,7 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
   const quickCashOptions = [50000, 100000, 150000, 200000];
 
   const formatCurrency = (amount: number) => {
-    return amount.toLocaleString('id-ID');
+    return amount.toLocaleString('es-DO');
   };
 
   // Check if submit is valid
@@ -240,7 +240,7 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
                       <>
                         <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
                           <span>Poin tersedia: {pointsAvailable}</span>
-                          <span>1 poin = Rp{POINTS_TO_CURRENCY_RATE}</span>
+                          <span>1 poin = RD${POINTS_TO_CURRENCY_RATE}</span>
                         </div>
                         <Input
                           type="number"

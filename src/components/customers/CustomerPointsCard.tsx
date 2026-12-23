@@ -168,7 +168,7 @@ export const CustomerPointsCard: React.FC<CustomerPointsCardProps> = ({
                         {transaction.transaction_type === 'earning' ? 'Dapat Poin' : 'Tukar Poin'}
                       </p>
                       <p className="text-xs text-gray-500">
-                        {new Date(transaction.transaction_date).toLocaleDateString('id-ID', {
+                        {new Date(transaction.transaction_date).toLocaleDateString('es-DO', {
                           day: 'numeric',
                           month: 'short',
                           year: 'numeric',

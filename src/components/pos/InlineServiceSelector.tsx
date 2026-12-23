@@ -121,11 +121,11 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
     const isTomorrow = date.toDateString() === new Date(now.getTime() + 24 * 60 * 60 * 1000).toDateString();
 
     if (isToday) {
-      return `Hari ini pukul ${date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+      return `Hari ini pukul ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
     } else if (isTomorrow) {
-      return `Besok pukul ${date.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}`;
+      return `Besok pukul ${date.toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' })}`;
     } else {
-      return date.toLocaleDateString('id-ID', {
+      return date.toLocaleDateString('es-DO', {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
@@ -270,12 +270,12 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                             <div className="flex-shrink-0 text-right">
                               {service.supportsUnit && service.price && (
                                 <div className="text-sm font-semibold text-blue-600 sm:text-base">
-                                  Rp{service.price.toLocaleString('id-ID')}
+                                  RD${service.price.toLocaleString('es-DO')}
                                 </div>
                               )}
                               {service.supportsKilo && service.kiloPrice && (
                                 <div className="text-[11px] text-gray-600 sm:text-sm">
-                                  Rp{service.kiloPrice.toLocaleString('id-ID')}/kg
+                                  RD${service.kiloPrice.toLocaleString('es-DO')}/kg
                                 </div>
                               )}
                             </div>
@@ -355,7 +355,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                             <div className="flex-shrink-0 text-right">
                               {product.supportsUnit && product.price && (
                                 <div className="text-sm font-semibold text-cyan-700 sm:text-base">
-                                  Rp{product.price.toLocaleString('id-ID')}
+                                  RD${product.price.toLocaleString('es-DO')}
                                 </div>
                               )}
                             </div>
@@ -541,7 +541,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                           {isDynamicItemValid(item) && (
                             <div className="bg-white p-2 rounded border">
                               <div className="text-sm">
-                                <div className="font-medium">Total Harga: Rp{(item.price * item.quantity).toLocaleString('id-ID')}</div>
+                                <div className="font-medium">Total Harga: RD${(item.price * item.quantity).toLocaleString('es-DO')}</div>
                                 <div className="text-pos-success text-xs">
                                   Siap: {formatDate(calculateFinishDate(item.durationValue, item.durationUnit))}
                                 </div>

@@ -215,7 +215,7 @@ export const LandingPage: React.FC = () => {
               <span className="pl-pill">{STATUS_LABELS[stepIndex]}</span>
             </div>
             <p className="pl-note" style={{ marginTop: 6 }}>
-              Mueva el peso (ejemplo a $10.00 por kg)
+              Mueva el peso (ejemplo a RD$150.00 por kg)
             </p>
             <input
               type="range"
@@ -233,7 +233,7 @@ export const LandingPage: React.FC = () => {
               </div>
               <div style={{ textAlign: 'right' }}>
                 <span className="pl-note">Total</span>
-                <b>${(weightKg * 10).toFixed(2)}</b>
+                <b>RD${(weightKg * 150).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
               </div>
             </div>
             <div className="pl-steps">
@@ -278,12 +278,12 @@ export const LandingPage: React.FC = () => {
                       <span>
                         Ingresos hoy
                         <br />
-                        <b>$700.00</b>
+                        <b>RD$12,450.00</b>
                       </span>
                       <span>
                         Gastos hoy
                         <br />
-                        <b>$0.00</b>
+                        <b>RD$2,350.00</b>
                       </span>
                     </div>
                     <div className="pl-fake">+ Nuevo pedido</div>
@@ -315,7 +315,7 @@ export const LandingPage: React.FC = () => {
                         <br />
                         Listo mañana
                       </span>
-                      <b>$10.00/kg</b>
+                      <b>RD$150.00/kg</b>
                     </div>
                     <div className="pl-tile">
                       <span>
@@ -323,7 +323,7 @@ export const LandingPage: React.FC = () => {
                         <br />
                         Listo mañana
                       </span>
-                      <b>$8.00/pza</b>
+                      <b>RD$250.00/pza</b>
                     </div>
                     <div className="pl-tile">
                       <span>
@@ -331,13 +331,13 @@ export const LandingPage: React.FC = () => {
                         <br />
                         Listo en 2 horas
                       </span>
-                      <b>$6.00/kg</b>
+                      <b>RD$90.00/kg</b>
                     </div>
                     <div className="pl-tile">
                       <span>
                         {weightKg.toFixed(1)} kg · exprés
                       </span>
-                      <b>${(weightKg * 10).toFixed(2)}</b>
+                      <b>RD${(weightKg * 150).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
                     </div>
                     <div className="pl-fake">Guardar e imprimir</div>
                   </div>

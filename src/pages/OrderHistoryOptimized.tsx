@@ -787,7 +787,7 @@ export const OrderHistory = () => {
                         <div className="min-w-0">
                           <p className="truncate font-medium">{order.payload.customer_name}</p>
                           <p className="text-sm text-muted-foreground">
-                            Rp{order.payload.total_amount.toLocaleString('id-ID')} · {statusLabel[order.status] || order.status}
+                            RD${order.payload.total_amount.toLocaleString('es-DO')} · {statusLabel[order.status] || order.status}
                           </p>
                           {order.status === 'error_permanent' && order.lastError && (
                             <p className="text-xs text-destructive">

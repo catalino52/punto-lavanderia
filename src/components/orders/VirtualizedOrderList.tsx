@@ -138,7 +138,7 @@ const OrderItem = memo(({ index, style, data }: {
                 <div>
                   <span className="font-medium">Total: </span>
                   <span className="font-bold text-primary text-lg">
-                    Rp{order.total_amount.toLocaleString('id-ID')}
+                    RD${order.total_amount.toLocaleString('es-DO')}
                   </span>
                 </div>
               </div>
@@ -150,13 +150,13 @@ const OrderItem = memo(({ index, style, data }: {
                     <div>
                       <span className="text-pos-warning font-medium">DP Dibayar: </span>
                       <span className="font-bold text-pos-warning">
-                        Rp{order.payment_amount.toLocaleString('id-ID')}
+                        RD${order.payment_amount.toLocaleString('es-DO')}
                       </span>
                     </div>
                     <div>
                       <span className="text-destructive/80 font-medium">Sisa: </span>
                       <span className="font-bold text-destructive">
-                        Rp{(order.total_amount - order.payment_amount).toLocaleString('id-ID')}
+                        RD${(order.total_amount - order.payment_amount).toLocaleString('es-DO')}
                       </span>
                     </div>
                   </div>

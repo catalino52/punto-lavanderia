@@ -696,7 +696,7 @@ const formatReceiptForThermal = (receiptData: any, options: ThermalPrintOptions 
       
       // Price aligned to the right
       const price = item.line_total || item.service_price || item.price || 0;
-      const priceText = `Rp ${price.toLocaleString('id-ID')}`;
+      const priceText = `Rp ${price.toLocaleString('es-DO')}`;
       const spacesToAdd = Math.max(0, paperWidth - priceText.length);
       const priceLine = ' '.repeat(spacesToAdd) + priceText;
       commands.push(textToBytes(priceLine));
@@ -705,7 +705,7 @@ const formatReceiptForThermal = (receiptData: any, options: ThermalPrintOptions 
       // Add price per kg info if applicable
       if (item.service_type === 'kilo' && item.weight_kg && item.weight_kg > 0) {
         const pricePerKg = Math.round(price / item.weight_kg);
-        commands.push(textToBytes(`  @ Rp ${pricePerKg.toLocaleString('id-ID')}/kg`));
+        commands.push(textToBytes(`  @ Rp ${pricePerKg.toLocaleString('es-DO')}/kg`));
         commands.push(ESC_POS.CRLF);
       }
       
@@ -730,7 +730,7 @@ const formatReceiptForThermal = (receiptData: any, options: ThermalPrintOptions 
       
       // Price aligned to the right
       const price = item.line_total || item.service_price || item.price || 0;
-      const priceText = `Rp ${price.toLocaleString('id-ID')}`;
+      const priceText = `Rp ${price.toLocaleString('es-DO')}`;
       const spacesToAdd = Math.max(0, paperWidth - priceText.length);
       const priceLine = ' '.repeat(spacesToAdd) + priceText;
       commands.push(textToBytes(priceLine));
@@ -747,7 +747,7 @@ const formatReceiptForThermal = (receiptData: any, options: ThermalPrintOptions 
   
   // Totals
   if (receiptData.subtotal && receiptData.subtotal > 0) {
-    const subtotalText = `Subtotal: Rp ${receiptData.subtotal.toLocaleString('id-ID')}`;
+    const subtotalText = `Subtotal: Rp ${receiptData.subtotal.toLocaleString('es-DO')}`;
     const spacesToAdd = Math.max(0, paperWidth - subtotalText.length);
     commands.push(textToBytes(' '.repeat(spacesToAdd) + subtotalText));
     commands.push(ESC_POS.CRLF);
@@ -755,7 +755,7 @@ const formatReceiptForThermal = (receiptData: any, options: ThermalPrintOptions 
 
   // Discount (if any)
   if (receiptData.discountAmount && receiptData.discountAmount > 0) {
-    const discountText = `Diskon: -Rp ${receiptData.discountAmount.toLocaleString('id-ID')}`;
+    const discountText = `Diskon: -Rp ${receiptData.discountAmount.toLocaleString('es-DO')}`;
     const spacesToAdd = Math.max(0, paperWidth - discountText.length);
     commands.push(textToBytes(' '.repeat(spacesToAdd) + discountText));
     commands.push(ESC_POS.CRLF);
@@ -769,7 +769,7 @@ const formatReceiptForThermal = (receiptData: any, options: ThermalPrintOptions 
   }
 
   if (receiptData.taxAmount && receiptData.taxAmount > 0) {
-    const taxText = `Pajak: Rp ${receiptData.taxAmount.toLocaleString('id-ID')}`;
+    const taxText = `Pajak: Rp ${receiptData.taxAmount.toLocaleString('es-DO')}`;
     const spacesToAdd = Math.max(0, paperWidth - taxText.length);
     commands.push(textToBytes(' '.repeat(spacesToAdd) + taxText));
     commands.push(ESC_POS.CRLF);
@@ -778,7 +778,7 @@ const formatReceiptForThermal = (receiptData: any, options: ThermalPrintOptions 
   // Total
   commands.push(ESC_POS.BOLD_ON);
   commands.push(ESC_POS.SIZE_DOUBLE_WIDTH);
-  const totalText = `TOTAL: Rp ${(receiptData.totalAmount || 0).toLocaleString('id-ID')}`;
+  const totalText = `TOTAL: Rp ${(receiptData.totalAmount || 0).toLocaleString('es-DO')}`;
   commands.push(textToBytes(centerText(totalText, paperWidth / 2)));
   commands.push(ESC_POS.CRLF);
   commands.push(ESC_POS.BOLD_OFF);
@@ -812,25 +812,25 @@ const formatReceiptForThermal = (receiptData: any, options: ThermalPrintOptions 
         (receiptData.paymentAmount && receiptData.paymentAmount < receiptData.totalAmount)) {
       commands.push(ESC_POS.CRLF);
       commands.push(ESC_POS.BOLD_ON);
-      commands.push(textToBytes(`Bayar DP: Rp ${(receiptData.paymentAmount || 0).toLocaleString('id-ID')}`));
+      commands.push(textToBytes(`Bayar DP: Rp ${(receiptData.paymentAmount || 0).toLocaleString('es-DO')}`));
       commands.push(ESC_POS.CRLF);
       commands.push(ESC_POS.BOLD_OFF);
       
       const remaining = receiptData.totalAmount - (receiptData.paymentAmount || 0);
-      commands.push(textToBytes(`Sisa Bayar: Rp ${remaining.toLocaleString('id-ID')}`));
+      commands.push(textToBytes(`Sisa Bayar: Rp ${remaining.toLocaleString('es-DO')}`));
       commands.push(ESC_POS.CRLF);
     }
     
     // Cash payment details (for completed payments)
     if (receiptData.paymentMethod === 'cash' && receiptData.cashReceived && receiptData.paymentStatus === 'completed') {
       commands.push(ESC_POS.CRLF);
-      commands.push(textToBytes(`Uang Diterima: Rp ${receiptData.cashReceived.toLocaleString('id-ID')}`));
+      commands.push(textToBytes(`Uang Diterima: Rp ${receiptData.cashReceived.toLocaleString('es-DO')}`));
       commands.push(ESC_POS.CRLF);
       
       const change = receiptData.cashReceived - receiptData.totalAmount;
       if (change > 0) {
         commands.push(ESC_POS.BOLD_ON);
-        commands.push(textToBytes(`Kembalian: Rp ${change.toLocaleString('id-ID')}`));
+        commands.push(textToBytes(`Kembalian: Rp ${change.toLocaleString('es-DO')}`));
         commands.push(ESC_POS.CRLF);
         commands.push(ESC_POS.BOLD_OFF);
       }

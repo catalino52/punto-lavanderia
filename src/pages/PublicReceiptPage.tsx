@@ -345,7 +345,7 @@ export const PublicReceiptPage: React.FC = () => {
                     <span className="text-gray-600 font-medium">Poin Ditukar</span>
                   </div>
                   <span className="text-blue-600 font-bold">
-                    -{order.points_redeemed} poin (Rp. {((order.points_redeemed || 0) * 100).toLocaleString('id-ID')})
+                    -{order.points_redeemed} poin (Rp. {((order.points_redeemed || 0) * 100).toLocaleString('es-DO')})
                   </span>
                 </div>
               )}
@@ -369,13 +369,13 @@ export const PublicReceiptPage: React.FC = () => {
                   <div className="flex justify-between">
                     <span className="text-gray-600">Uang Diterima</span>
                     <span className="text-emerald-600 font-medium">
-                      Rp. {order.cash_received.toLocaleString('id-ID')}
+                      Rp. {order.cash_received.toLocaleString('es-DO')}
                     </span>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-gray-600">Kembalian</span>
                     <span className="text-emerald-600 font-medium">
-                      Rp. {(order.cash_received - order.total_amount).toLocaleString('id-ID')}
+                      Rp. {(order.cash_received - order.total_amount).toLocaleString('es-DO')}
                     </span>
                   </div>
                 </>
@@ -401,11 +401,11 @@ export const PublicReceiptPage: React.FC = () => {
                             <p className="font-medium text-gray-800">
                               {item.weight_kg ? `${item.weight_kg}Kg` : `${item.quantity}x`} ({item.service_name})
                             </p>
-                            <p className="text-emerald-600 text-sm">Rp. {item.service_price.toLocaleString('id-ID')}</p>
+                            <p className="text-emerald-600 text-sm">Rp. {item.service_price.toLocaleString('es-DO')}</p>
                           </div>
                           <div className="text-right">
                             <p className="font-medium text-gray-800">
-                              Rp. {item.line_total.toLocaleString('id-ID')}
+                              Rp. {item.line_total.toLocaleString('es-DO')}
                             </p>
                           </div>
                         </div>
@@ -430,11 +430,11 @@ export const PublicReceiptPage: React.FC = () => {
                             <p className="font-medium text-gray-800">
                               {item.quantity}x {item.service_name}
                             </p>
-                            <p className="text-cyan-600 text-sm">Rp. {item.service_price.toLocaleString('id-ID')}</p>
+                            <p className="text-cyan-600 text-sm">Rp. {item.service_price.toLocaleString('es-DO')}</p>
                           </div>
                           <div className="text-right">
                             <p className="font-medium text-gray-800">
-                              Rp. {item.line_total.toLocaleString('id-ID')}
+                              Rp. {item.line_total.toLocaleString('es-DO')}
                             </p>
                           </div>
                         </div>
@@ -452,21 +452,21 @@ export const PublicReceiptPage: React.FC = () => {
                 <span className="text-gray-800">
                   {(() => {
                     const pricePerKg = calculatePricePerKg(order);
-                    return pricePerKg !== null ? `Rp. ${pricePerKg.toLocaleString('id-ID')}` : '-';
+                    return pricePerKg !== null ? `Rp. ${pricePerKg.toLocaleString('es-DO')}` : '-';
                   })()}
                 </span>
               </div> */}
               
               <div className="flex justify-between">
                 <span className="text-gray-600">Subtotal</span>
-                <span className="text-gray-800">Rp. {order.subtotal.toLocaleString('id-ID')}</span>
+                <span className="text-gray-800">Rp. {order.subtotal.toLocaleString('es-DO')}</span>
               </div>
               
               <div className="flex justify-between">
                 <span className="text-gray-600">Diskon</span>
                 <span className="text-gray-800">
                   {order.discount_amount && order.discount_amount > 0
-                    ? `-Rp. ${order.discount_amount.toLocaleString('id-ID')}`
+                    ? `-Rp. ${order.discount_amount.toLocaleString('es-DO')}`
                     : '0'}
                 </span>
               </div>
@@ -474,7 +474,7 @@ export const PublicReceiptPage: React.FC = () => {
               <div className="border-t border-dashed border-gray-300 pt-2">
                 <div className="flex justify-between font-semibold">
                   <span className="text-gray-800">Total Harga</span>
-                  <span className="text-gray-800">Rp. {order.total_amount.toLocaleString('id-ID')}</span>
+                  <span className="text-gray-800">Rp. {order.total_amount.toLocaleString('es-DO')}</span>
                 </div>
               </div>
               
@@ -484,14 +484,14 @@ export const PublicReceiptPage: React.FC = () => {
                   <div className="flex justify-between">
                     <span className="text-gray-600">Bayar DP</span>
                     <span className="text-yellow-600 font-medium">
-                      Rp. {(order.payment_amount || 0).toLocaleString('id-ID')}
+                      Rp. {(order.payment_amount || 0).toLocaleString('es-DO')}
                     </span>
                   </div>
                   
                   <div className="flex justify-between">
                     <span className="text-gray-600">Sisa Bayar</span>
                     <span className="text-orange-600 font-medium">
-                      Rp. {((order.total_amount || 0) - (order.payment_amount || 0)).toLocaleString('id-ID')}
+                      Rp. {((order.total_amount || 0) - (order.payment_amount || 0)).toLocaleString('es-DO')}
                     </span>
                   </div>
                 </>
@@ -503,7 +503,7 @@ export const PublicReceiptPage: React.FC = () => {
                   <div className="flex justify-between">
                     <span className="text-gray-600">DiBayar</span>
                     <span className="text-gray-800">
-                      Rp. {order.cash_received.toLocaleString('id-ID')}
+                      Rp. {order.cash_received.toLocaleString('es-DO')}
                     </span>
                   </div>
                   
@@ -511,7 +511,7 @@ export const PublicReceiptPage: React.FC = () => {
                     <div className="flex justify-between font-semibold text-lg">
                       <span className="text-gray-800">Kembalian</span>
                       <span className="text-emerald-600">
-                        Rp. {Math.max(0, order.cash_received - order.total_amount).toLocaleString('id-ID')}
+                        Rp. {Math.max(0, order.cash_received - order.total_amount).toLocaleString('es-DO')}
                       </span>
                     </div>
                   </div>

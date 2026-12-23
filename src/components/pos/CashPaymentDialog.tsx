@@ -83,7 +83,7 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
   const quickCashOptions = [50000, 100000, 150000, 200000];
 
   const formatCurrency = (amount: number) => {
-    return amount.toLocaleString('id-ID');
+    return amount.toLocaleString('es-DO');
   };
 
   // Calculate remaining balance for down payment

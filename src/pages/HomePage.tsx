@@ -48,9 +48,9 @@ export const HomePage: React.FC = () => {
   const { shouldShowCoachmark, hideCoachmark } = useCoachmark();
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('es-ES', {
+    return new Intl.NumberFormat('es-DO', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'DOP',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2
     }).format(amount);

@@ -113,9 +113,9 @@ export const ExpensesPage = () => {
   const totalExpenses = expenses.reduce((sum, expense) => sum + Number(expense.amount || 0), 0);
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('es-ES', {
+    return new Intl.NumberFormat('es-DO', {
       style: 'currency',
-      currency: 'USD',
+      currency: 'DOP',
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount);

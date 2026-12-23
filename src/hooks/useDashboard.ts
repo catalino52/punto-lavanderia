@@ -47,7 +47,7 @@ export const useDashboard = () => {
     if (!isBackendConfigured) {
       setMetrics({
         todayOrders: { count: 12, changeFromYesterday: 15 },
-        todayRevenue: { amount: 245, changeFromYesterday: 12 },
+        todayRevenue: { amount: 12450, changeFromYesterday: 12 },
         todayCustomers: { count: 8, changeFromYesterday: 10 },
         pendingOrders: { count: 3, needsAttention: true },
       });

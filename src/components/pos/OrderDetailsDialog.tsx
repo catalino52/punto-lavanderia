@@ -157,14 +157,14 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
                 <div>
                   <span className="text-sm font-medium text-muted-foreground">Total: </span>
                   <div className="text-lg sm:text-xl font-bold text-primary">
-                    Rp{order.total_amount.toLocaleString('id-ID')}
+                    RD${order.total_amount.toLocaleString('es-DO')}
                   </div>
                 </div>
                 {order.payment_amount && order.payment_amount !== order.total_amount && (
                   <div>
                     <span className="text-sm font-medium text-muted-foreground">Dibayar: </span>
                     <div className="text-lg sm:text-xl font-semibold text-green-600">
-                      Rp{order.payment_amount.toLocaleString('id-ID')}
+                      RD${order.payment_amount.toLocaleString('es-DO')}
                     </div>
                   </div>
                 )}
@@ -198,7 +198,7 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
                       </div>
                       <div className="text-xs sm:text-sm text-muted-foreground space-y-1">
                         {/* Basic pricing info */}
-                        <p>Rp{item.service_price.toLocaleString('id-ID')} × {item.quantity}</p>
+                        <p>RD${item.service_price.toLocaleString('es-DO')} × {item.quantity}</p>
 
                         {/* Service type specific details */}
                         {item.service_type === 'kilo' && item.weight_kg && (
@@ -214,7 +214,7 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
                                 <div className="ml-2 space-y-1">
                                   {item.unit_items.map((unitItem: any, unitIndex: number) => (
                                     <p key={unitIndex} className="text-xs">
-                                      • {unitItem.item_name}: {unitItem.quantity} × Rp{unitItem.price_per_unit.toLocaleString('id-ID')}
+                                      • {unitItem.item_name}: {unitItem.quantity} × RD${unitItem.price_per_unit.toLocaleString('es-DO')}
                                     </p>
                                   ))}
                                 </div>
@@ -229,7 +229,7 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
                             <div className="ml-2 space-y-1">
                               {item.unit_items.map((unitItem: any, unitIndex: number) => (
                                 <p key={unitIndex} className="text-xs">
-                                  • {unitItem.item_name}: {unitItem.quantity} × Rp{unitItem.price_per_unit.toLocaleString('id-ID')}
+                                  • {unitItem.item_name}: {unitItem.quantity} × RD${unitItem.price_per_unit.toLocaleString('es-DO')}
                                 </p>
                               ))}
                             </div>
@@ -244,7 +244,7 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
                       </div>
                     </div>
                     <div className="text-right sm:text-left sm:min-w-0">
-                      <p className="font-semibold text-sm sm:text-base">Rp{item.line_total.toLocaleString('id-ID')}</p>
+                      <p className="font-semibold text-sm sm:text-base">RD${item.line_total.toLocaleString('es-DO')}</p>
                     </div>
                   </div>
                 </div>
@@ -258,7 +258,7 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
           <div className="space-y-2 sm:space-y-3 bg-secondary/30 p-3 sm:p-4 rounded-lg">
             <div className="flex justify-between text-sm sm:text-base">
               <span className="text-muted-foreground">Subtotal:</span>
-              <span>Rp{(order.subtotal || order.total_amount).toLocaleString('id-ID')}</span>
+              <span>RD${(order.subtotal || order.total_amount).toLocaleString('es-DO')}</span>
             </div>
             
             {/* Points Redeemed */}
@@ -269,7 +269,7 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
                   <span className="text-blue-700 font-medium">Poin Ditukar:</span>
                 </div>
                 <span className="text-blue-600 font-semibold">
-                  -{order.points_redeemed} poin (-Rp{(order.discount_amount || order.points_redeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('id-ID')})
+                  -{order.points_redeemed} poin (-RD${(order.discount_amount || order.points_redeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('es-DO')})
                 </span>
               </div>
             )}
@@ -278,13 +278,13 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
             {order.discount_amount && order.discount_amount > 0 && !order.points_redeemed && (
               <div className="flex justify-between text-sm sm:text-base">
                 <span className="text-muted-foreground">Diskon:</span>
-                <span className="text-green-600">-Rp{order.discount_amount.toLocaleString('id-ID')}</span>
+                <span className="text-green-600">-RD${order.discount_amount.toLocaleString('es-DO')}</span>
               </div>
             )}
             
             <div className="flex justify-between text-lg sm:text-xl font-bold border-t pt-2">
               <span>Total:</span>
-              <span>Rp{order.total_amount.toLocaleString('id-ID')}</span>
+              <span>RD${order.total_amount.toLocaleString('es-DO')}</span>
             </div>
             
             {/* Points Earned */}
