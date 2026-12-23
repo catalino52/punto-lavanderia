@@ -159,11 +159,11 @@ export const StoreManagement: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-1">
                       <Package className="h-3 w-3" />
-                      <span>Order</span>
+                      <span>Pedidos</span>
                     </div>
                   </div>
                   {currentStore?.store_id === store.store_id && (
-                    <Badge variant="outline" className="w-fit">Aktif</Badge>
+                    <Badge variant="outline" className="w-fit rounded-full">Activa</Badge>
                   )}
                 </div>
               </div>
@@ -182,12 +182,12 @@ export const StoreManagement: React.FC = () => {
       )}
 
       {userStores.length === 0 && (
-        <Card>
+        <Card className="rounded-2xl border-border/80">
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Building2 className="h-12 w-12 text-muted-foreground mb-4" />
-            <h3 className="text-lg font-semibold mb-2">Belum ada toko</h3>
+            <h3 className="text-lg font-semibold mb-2">Aún no hay sucursales</h3>
             <p className="text-muted-foreground text-center mb-4">
-              Buat toko pertama Anda untuk mulai mengelola bisnis laundry.
+              Crea tu primera sucursal para empezar a gestionar tu lavandería.
             </p>
             <CreateStoreDialog onStoreCreated={handleStoreCreated} />
           </CardContent>

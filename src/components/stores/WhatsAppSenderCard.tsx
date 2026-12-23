@@ -64,12 +64,12 @@ export const WhatsAppSenderCard: React.FC = () => {
       setEditingSender(false);
       refreshStores();
       toast({
-        title: 'Nomor Pengirim Terdaftar',
-        description: 'Notifikasi WhatsApp akan dikirim dari nomor ini.',
+        title: 'Número registrado',
+        description: 'Las notificaciones de WhatsApp se enviarán desde este número.',
       });
     }
     if (phase === 'failed' && error) {
-      toast({ title: 'Pendaftaran Gagal', description: error, variant: 'destructive' });
+      toast({ title: 'Registro fallido', description: error, variant: 'destructive' });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
@@ -95,7 +95,7 @@ export const WhatsAppSenderCard: React.FC = () => {
       await refreshStores();
     } catch (err) {
       toast({
-        title: 'Gagal Menyimpan',
+        title: 'No se pudo guardar',
         description: err instanceof Error ? err.message : 'Terjadi kesalahan',
         variant: 'destructive',
       });
@@ -107,8 +107,8 @@ export const WhatsAppSenderCard: React.FC = () => {
   const handleRegister = () => {
     if (!phoneInput.trim()) {
       toast({
-        title: 'Nomor Telepon Wajib Diisi',
-        description: 'Masukkan nomor WhatsApp yang ingin didaftarkan.',
+        title: 'Número requerido',
+        description: 'Ingresa el número de WhatsApp que deseas registrar.',
         variant: 'destructive',
       });
       return;
@@ -125,11 +125,11 @@ export const WhatsAppSenderCard: React.FC = () => {
     const result = await verifySender(waSenderId);
     await refreshStores();
     if (result.registered) {
-      toast({ title: 'Terverifikasi', description: 'Nomor pengirim masih aktif di WhatsPoints.' });
+      toast({ title: 'Verificado', description: 'El número sigue activo.' });
     } else {
       toast({
         title: 'Tidak Terdaftar',
-        description: 'Nomor pengirim sudah tidak aktif. Silakan daftarkan ulang.',
+        description: 'El número ya no está activo. Regístralo nuevamente.',
         variant: 'destructive',
       });
     }
@@ -139,7 +139,7 @@ export const WhatsAppSenderCard: React.FC = () => {
     return (
       <Card>
         <CardContent className="flex items-center justify-center py-8">
-          <p className="text-muted-foreground">Tidak ada toko yang dipilih</p>
+          <p className="text-muted-foreground">No hay ninguna sucursal seleccionada</p>
         </CardContent>
       </Card>
     );
@@ -152,24 +152,24 @@ export const WhatsAppSenderCard: React.FC = () => {
   const isBusy = phase === 'checking' || togglingUseStoreNumber;
 
   return (
-    <Card>
+    <Card className="rounded-2xl border-border/80 bg-card shadow-soft">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <MessageCircle className="h-5 w-5" />
-          Nomor Pengirim WhatsApp
+        <CardTitle className="flex items-center gap-2 text-lg sm:text-xl font-bold text-foreground">
+          <MessageCircle className="h-5 w-5 text-primary" />
+          Número de WhatsApp de la Sucursal
         </CardTitle>
         <CardDescription>
-          Kirim notifikasi WhatsApp ke pelanggan menggunakan nomor toko Anda sendiri, bukan nomor default.
+          Envía notificaciones de WhatsApp a tus clientes usando el número propio de tu sucursal.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border rounded-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border border-border rounded-xl bg-background/50">
           <div className="space-y-1 flex-1">
-            <Label htmlFor="wa-use-store-number" className="font-normal">
-              Gunakan Nomor Toko Sendiri
+            <Label htmlFor="wa-use-store-number" className="font-medium text-foreground">
+              Usar número propio de la sucursal
             </Label>
             <p className="text-sm text-muted-foreground">
-              Jika nonaktif, notifikasi dikirim dari nomor default WhatsPoints.
+              Si está desactivado, se utilizará el número predeterminado del sistema.
             </p>
           </div>
           <Switch
@@ -195,7 +195,7 @@ export const WhatsAppSenderCard: React.FC = () => {
                   Verifikasi Sekarang
                 </Button>
                 <Button variant="outline" size="sm" onClick={handleStartChangeNumber} disabled={verifying}>
-                  Ganti Nomor
+                  Cambiar número
                 </Button>
               </div>
             </div>
@@ -211,9 +211,8 @@ export const WhatsAppSenderCard: React.FC = () => {
           <Alert variant="destructive">
             <AlertTriangle className="h-4 w-4" />
             <AlertDescription>
-              Nomor toko Anda belum terdaftar. Notifikasi untuk sementara masih dikirim dari nomor
-              default WhatsPoints, bukan nomor toko Anda. Daftarkan nomor Anda di bawah ini agar
-              pelanggan menerima pesan dari nomor toko Anda.
+              El número de tu sucursal aún no está registrado. Regístralo abajo para que tus
+              clientes reciban mensajes desde el número de tu negocio.
             </AlertDescription>
           </Alert>
         )}
@@ -221,7 +220,7 @@ export const WhatsAppSenderCard: React.FC = () => {
         {waUseStoreNumber && (!waSenderId || phase !== 'idle' || editingSender) && phase !== 'connected' && phase !== 'linked' && (
           <div className="space-y-4 p-4 border rounded-lg">
             <div className="space-y-2">
-              <Label htmlFor="wa-sender-phone">Nomor WhatsApp</Label>
+              <Label htmlFor="wa-sender-phone">Número de WhatsApp</Label>
               <Input
                 id="wa-sender-phone"
                 placeholder="081234567890"
@@ -255,7 +254,7 @@ export const WhatsAppSenderCard: React.FC = () => {
             {phase === 'idle' && (
               <div className="flex gap-2">
                 <Button onClick={handleRegister} className="w-full sm:w-auto">
-                  Daftarkan Nomor Ini
+                  Registrar este número
                 </Button>
                 {editingSender && waSenderId && (
                   <Button variant="ghost" onClick={handleCancelChangeNumber}>
@@ -268,7 +267,7 @@ export const WhatsAppSenderCard: React.FC = () => {
             {phase === 'checking' && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <LoadingSpinner size="sm" variant="primary" />
-                Memeriksa status nomor...
+                Verificando estado del número...
               </div>
             )}
 
@@ -306,7 +305,7 @@ export const WhatsAppSenderCard: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2 text-sm text-destructive">
                   <XCircle className="h-4 w-4" />
-                  {error || 'Pendaftaran gagal. Silakan coba lagi.'}
+                  {error || 'El registro falló. Inténtalo nuevamente.'}
                 </div>
                 <Button variant="outline" size="sm" onClick={reset}>
                   Coba Lagi

@@ -413,7 +413,28 @@ class AuthService {
     email?: string;
   }): Promise<string> {
     if (!this.isAuthenticated()) {
-      throw new Error('User not authenticated');
+      throw new Error('Usuario no autenticado');
+    }
+
+    if (!isBackendConfigured) {
+      const now = new Date().toISOString();
+      const storeId = `local-store-${Date.now()}`;
+      const stores = this.getLocalStores();
+      stores.push({
+        store_id: storeId,
+        store_name: storeData.name,
+        store_description: storeData.description || '',
+        store_address: storeData.address || '',
+        store_phone: storeData.phone || '',
+        store_email: storeData.email || '',
+        is_active: true,
+        is_owner: true,
+        created_at: now,
+        updated_at: now,
+        owner_id: this.session!.user.id,
+      });
+      this.saveLocalStores(stores);
+      return storeId;
     }
 
     const { data, error } = await supabase.rpc('create_store', {
@@ -437,7 +458,23 @@ class AuthService {
     storeData: { name: string; address?: string | null; phone?: string | null }
   ): Promise<void> {
     if (!this.isAuthenticated()) {
-      throw new Error('User not authenticated');
+      throw new Error('Usuario no autenticado');
+    }
+
+    if (!isBackendConfigured) {
+      const stores = this.getLocalStores();
+      const idx = stores.findIndex((s) => s.store_id === storeId);
+      if (idx >= 0) {
+        stores[idx] = {
+          ...stores[idx],
+          store_name: storeData.name,
+          store_address: storeData.address ?? '',
+          store_phone: storeData.phone ?? '',
+          updated_at: new Date().toISOString(),
+        };
+        this.saveLocalStores(stores);
+      }
+      return;
     }
 
     // Uses a SECURITY DEFINER RPC because RLS blocks direct stores updates under
@@ -581,12 +618,17 @@ class AuthService {
 
     // Sesión local / demo (sin Supabase): devuelve sucursales del usuario desde localStorage.
     if (!isBackendConfigured || (import.meta.env.DEV && this.session?.user.id === 'demo-owner-001')) {
+      const localStores = this.getLocalStores().filter(
+        (s) => s.owner_id === this.session?.user.id || s.store_id === this.session?.user.store_id
+      );
+
       if (this.session?.user.id === 'demo-owner-001') {
-        return [
-          {
+        const hasDefaultDemo = localStores.some((s) => s.store_id === 'demo-store-001');
+        if (!hasDefaultDemo) {
+          localStores.unshift({
             store_id: 'demo-store-001',
             store_name: 'Punto Lavandería - Centro',
-            store_description: 'Sucursal de demostración local',
+            store_description: 'Sucursal principal de demostración',
             store_address: 'Av. Principal #100',
             store_phone: '809-555-0100',
             store_email: 'demo@puntolavanderia.local',
@@ -595,14 +637,11 @@ class AuthService {
             created_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
             owner_id: 'demo-owner-001',
-          },
-        ];
+          });
+        }
       }
 
-      const stores = this.getLocalStores().filter(
-        (s) => s.owner_id === this.session?.user.id || s.store_id === this.session?.user.store_id
-      );
-      return stores;
+      return localStores;
     }
 
     const { data, error } = await supabase.rpc('get_user_stores_by_userid', {

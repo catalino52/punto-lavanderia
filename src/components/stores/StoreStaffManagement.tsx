@@ -6,8 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from '@/components/ui/drawer';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
 import { authService } from '@/services/authService';
 import { useToast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -37,6 +36,15 @@ interface CreateStaffForm {
   phone: string;
 }
 
+const getLocalUsers = (): StaffMember[] => {
+  try {
+    const raw = localStorage.getItem('pl_local_users');
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+};
+
 export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ store }) => {
   const isMobile = useIsMobile();
   const DialogRoot = isMobile ? Drawer : Dialog;
@@ -64,6 +72,14 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
   }, [store.store_id]);
 
   const loadStaff = async () => {
+    if (!isBackendConfigured) {
+      const local = getLocalUsers().filter(
+        (u) => u.role === 'staff' && u.store_id === store.store_id
+      );
+      setStaff(local);
+      return;
+    }
+
     try {
       setLoading(true);
       const { data, error } = await supabase
@@ -78,7 +94,7 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
       console.error('Error loading staff:', error);
       toast({
         title: 'Error',
-        description: 'Gagal memuat anggota staf',
+        description: 'No se pudo cargar el personal',
         variant: 'destructive',
       });
     } finally {
@@ -87,6 +103,14 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
   };
 
   const loadUnassignedStaff = async () => {
+    if (!isBackendConfigured) {
+      const local = getLocalUsers().filter(
+        (u) => u.role === 'staff' && !u.store_id
+      );
+      setUnassignedStaff(local);
+      return;
+    }
+
     try {
       const { data, error } = await supabase
         .from('users')
@@ -105,8 +129,6 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
     e.preventDefault();
     try {
       setLoading(true);
-      
-      // Use the signUp method to create a new staff user
       const newUser = await authService.signUp(
         createForm.email,
         createForm.password,
@@ -114,26 +136,34 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
         createForm.phone,
         'staff',
         undefined,
-        false // do not set session when creating staff
+        false
       );
 
-  // Assign the new user to the store, passing the current owner user ID
-  await authService.assignStaffToStore(newUser.id, store.store_id);
+      if (isBackendConfigured) {
+        await authService.assignStaffToStore(newUser.id, store.store_id);
+      } else {
+        const users = getLocalUsers();
+        const idx = users.findIndex((u) => u.id === newUser.id);
+        if (idx >= 0) {
+          users[idx].store_id = store.store_id;
+          localStorage.setItem('pl_local_users', JSON.stringify(users));
+        }
+      }
 
       toast({
-        title: 'Berhasil',
-        description: 'Anggota staf berhasil dibuat dan ditugaskan',
+        title: 'Éxito',
+        description: 'Empleado creado y asignado correctamente',
       });
 
       setCreateForm({ email: '', password: '', full_name: '', phone: '' });
-  setCreateDialogOpen(false);
-  await loadStaff();
-  await loadUnassignedStaff();
+      setCreateDialogOpen(false);
+      await loadStaff();
+      await loadUnassignedStaff();
     } catch (error) {
       console.error('Error creating staff:', error);
       toast({
         title: 'Error',
-        description: error instanceof Error ? error.message : 'Gagal membuat anggota staf',
+        description: error instanceof Error ? error.message : 'No se pudo crear el empleado',
         variant: 'destructive',
       });
     } finally {
@@ -144,12 +174,20 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
   const handleAssignStaff = async (staffId: string) => {
     try {
       setLoading(true);
-      // Always use the current session owner user ID for assignment
-      await authService.assignStaffToStore(staffId, store.store_id);
+      if (isBackendConfigured) {
+        await authService.assignStaffToStore(staffId, store.store_id);
+      } else {
+        const users = getLocalUsers();
+        const idx = users.findIndex((u) => u.id === staffId);
+        if (idx >= 0) {
+          users[idx].store_id = store.store_id;
+          localStorage.setItem('pl_local_users', JSON.stringify(users));
+        }
+      }
 
       toast({
-        title: 'Berhasil',
-        description: 'Anggota staf berhasil ditugaskan',
+        title: 'Éxito',
+        description: 'Empleado asignado correctamente',
       });
 
       loadStaff();
@@ -158,27 +196,36 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
       console.error('Error assigning staff:', error);
       toast({
         title: 'Error',
-        description: 'Gagal menugaskan anggota staf',
+        description: 'No se pudo asignar el empleado',
         variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
-  }
+  };
 
   const handleRemoveStaff = async (staffId: string) => {
     try {
       setLoading(true);
-      const { error } = await supabase
-        .from('users')
-        .update({ store_id: null })
-        .eq('id', staffId);
+      if (isBackendConfigured) {
+        const { error } = await supabase
+          .from('users')
+          .update({ store_id: null })
+          .eq('id', staffId);
 
-      if (error) throw error;
+        if (error) throw error;
+      } else {
+        const users = getLocalUsers();
+        const idx = users.findIndex((u) => u.id === staffId);
+        if (idx >= 0) {
+          users[idx].store_id = null;
+          localStorage.setItem('pl_local_users', JSON.stringify(users));
+        }
+      }
 
       toast({
-        title: 'Berhasil',
-        description: 'Anggota staf berhasil dihapus dari toko',
+        title: 'Éxito',
+        description: 'Empleado retirado de la sucursal',
       });
 
       loadStaff();
@@ -187,7 +234,7 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
       console.error('Error removing staff:', error);
       toast({
         title: 'Error',
-        description: 'Gagal menghapus anggota staf',
+        description: 'No se pudo retirar el empleado',
         variant: 'destructive',
       });
     } finally {
@@ -196,13 +243,13 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
   };
 
   return (
-    <Card>
+    <Card className="rounded-2xl border-border/80 bg-card shadow-soft">
       <CardHeader>
         <div className={cn('flex flex-col gap-3', !isMobile && 'sm:flex-row sm:items-center sm:justify-between')}>
-          <CardTitle className="flex min-w-0 items-center gap-2 text-lg sm:text-2xl">
-            <Users className="h-5 w-5 flex-shrink-0" />
+          <CardTitle className="flex min-w-0 items-center gap-2 text-lg sm:text-xl font-bold text-foreground">
+            <Users className="h-5 w-5 text-primary flex-shrink-0" />
             <span className="truncate">
-              {isMobile ? 'Anggota Staf' : `Manajemen Staf - ${store.store_name}`}
+              {isMobile ? 'Personal' : `Gestión de Personal - ${store.store_name}`}
             </span>
           </CardTitle>
           <div className={cn('grid grid-cols-2 gap-2', !isMobile && 'sm:flex sm:flex-shrink-0 sm:flex-wrap')}>
@@ -211,14 +258,14 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
                 <Button
                   variant="outline"
                   size="sm"
-                  className={cn('w-full', isMobile ? 'px-2 text-xs' : 'sm:w-auto')}
+                  className={cn('w-full rounded-full', isMobile ? 'px-2 text-xs' : 'sm:w-auto')}
                 >
-                  {isMobile ? 'Tugaskan' : 'Tugaskan yang Ada'}
+                  {isMobile ? 'Asignar' : 'Asignar Existente'}
                 </Button>
               </DialogTriggerEl>
               <DialogContentEl className={isMobile ? 'flex max-h-[85vh] flex-col' : 'max-w-lg'}>
                 <DialogHeaderEl>
-                  <DialogTitleEl>Tugaskan Staf yang Ada</DialogTitleEl>
+                  <DialogTitleEl>Asignar Personal Existente</DialogTitleEl>
                 </DialogHeaderEl>
                 <div
                   className={cn(
@@ -227,7 +274,7 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
                   )}
                 >
                   {unassignedStaff.length === 0 ? (
-                    <p className="text-muted-foreground">Tidak ada staf yang belum ditugaskan</p>
+                    <p className="text-muted-foreground">No hay empleados sin asignar</p>
                   ) : (
                     <div className="space-y-2">
                       {unassignedStaff.map((staffMember) => (
@@ -237,19 +284,20 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
                           tabIndex={0}
                           onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleAssignStaff(staffMember.id); } }}
                           onClick={() => handleAssignStaff(staffMember.id)}
-                          className="cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 border rounded-lg gap-3"
+                          className="cursor-pointer flex flex-col sm:flex-row items-start sm:items-center justify-between p-3 border border-border rounded-xl gap-3 hover:bg-muted/50"
                         >
                           <div className="flex-1">
-                            <p className="font-medium">{staffMember.full_name || 'Tanpa nama'}</p>
+                            <p className="font-medium text-foreground">{staffMember.full_name || 'Sin nombre'}</p>
                             <p className="text-sm text-muted-foreground">{staffMember.email}</p>
                           </div>
                           <div className="flex-shrink-0">
                             <Button
                               size="sm"
+                              className="rounded-full"
                               onClick={(e) => { e.stopPropagation(); handleAssignStaff(staffMember.id); }}
                               disabled={loading}
                             >
-                              Tugaskan
+                              Asignar
                             </Button>
                           </div>
                         </div>
@@ -262,14 +310,14 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
 
             <DialogRoot open={createDialogOpen} onOpenChange={setCreateDialogOpen} {...(isMobile ? { shouldScaleBackground: false } : {})}>
               <DialogTriggerEl asChild>
-                <Button size="sm" className={cn('w-full', isMobile ? 'px-2 text-xs' : 'sm:w-auto')}>
+                <Button size="sm" className={cn('w-full rounded-full', isMobile ? 'px-2 text-xs' : 'sm:w-auto')}>
                   {!isMobile && <UserPlus className="h-4 w-4 mr-2" />}
-                  {isMobile ? 'Tambah Staf' : 'Tambah Staf Baru'}
+                  {isMobile ? 'Nuevo Empleado' : 'Agregar Nuevo Empleado'}
                 </Button>
               </DialogTriggerEl>
               <DialogContentEl className={isMobile ? 'flex max-h-[85vh] flex-col' : 'max-w-lg'}>
                 <DialogHeaderEl>
-                  <DialogTitleEl>Buat Anggota Staf Baru</DialogTitleEl>
+                  <DialogTitleEl>Crear Nuevo Empleado</DialogTitleEl>
                 </DialogHeaderEl>
                 <form
                   onSubmit={handleCreateStaff}
@@ -278,55 +326,60 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
                     isMobile && 'min-h-0 flex-1 overflow-y-auto px-4 pb-[max(1rem,env(safe-area-inset-bottom))]'
                   )}
                 >
-                  <div>
-                    <Label htmlFor="email">Email</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="staff-email">Correo electrónico</Label>
                     <Input
-                      id="email"
+                      id="staff-email"
                       type="email"
                       value={createForm.email}
                       onChange={(e) => setCreateForm({ ...createForm, email: e.target.value })}
                       required
+                      className="rounded-xl"
                     />
                   </div>
-                  <div>
-                    <Label htmlFor="password">Kata Sandi</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="staff-password">Contraseña</Label>
                     <Input
-                      id="password"
+                      id="staff-password"
                       type="password"
                       value={createForm.password}
                       onChange={(e) => setCreateForm({ ...createForm, password: e.target.value })}
                       required
+                      className="rounded-xl"
                     />
                   </div>
-                  <div>
-                    <Label htmlFor="full_name">Nama Lengkap</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="staff-full-name">Nombre completo</Label>
                     <Input
-                      id="full_name"
+                      id="staff-full-name"
                       type="text"
                       value={createForm.full_name}
                       onChange={(e) => setCreateForm({ ...createForm, full_name: e.target.value })}
                       required
+                      className="rounded-xl"
                     />
                   </div>
-                  <div>
-                    <Label htmlFor="phone">Telepon</Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="staff-phone">Teléfono</Label>
                     <Input
-                      id="phone"
+                      id="staff-phone"
                       type="tel"
                       value={createForm.phone}
                       onChange={(e) => setCreateForm({ ...createForm, phone: e.target.value })}
+                      className="rounded-xl"
                     />
                   </div>
-                  <div className="flex justify-end gap-2">
+                  <div className="flex justify-end gap-2 pt-2">
                     <Button
                       type="button"
                       variant="outline"
+                      className="rounded-full"
                       onClick={() => setCreateDialogOpen(false)}
                     >
-                      Batal
+                      Cancelar
                     </Button>
-                    <Button type="submit" disabled={loading}>
-                      Buat Staf
+                    <Button type="submit" className="rounded-full" disabled={loading}>
+                      Crear Empleado
                     </Button>
                   </div>
                 </form>
@@ -337,15 +390,15 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
       </CardHeader>
       <CardContent>
         {loading && staff.length === 0 ? (
-          <p className="text-muted-foreground">Memuat staf...</p>
+          <p className="text-muted-foreground">Cargando personal...</p>
         ) : (
           <div className="space-y-4">
             {staff.length === 0 ? (
               <div className="text-center py-8">
                 <Users className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">Belum ada staf yang ditugaskan</h3>
+                <h3 className="text-lg font-semibold text-foreground mb-2">Aún no hay personal asignado</h3>
                 <p className="text-muted-foreground mb-4">
-                  Tambahkan anggota staf untuk membantu mengelola toko ini.
+                  Agrega miembros del personal para ayudarte a gestionar esta sucursal.
                 </p>
               </div>
             ) : (
@@ -353,42 +406,39 @@ export const StoreStaffManagement: React.FC<StoreStaffManagementProps> = ({ stor
                 {staff.map((staffMember) => (
                   <div
                     key={staffMember.id}
-                    className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border rounded-lg gap-3"
+                    className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border border-border rounded-xl gap-3"
                   >
                     <div className="flex-1">
-                      <div className="flex items-start sm:items-center gap-3">
-                        <div>
-                          <h4 className="font-medium">{staffMember.full_name || 'Tanpa nama'}</h4>
-                          <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <Mail className="h-3 w-3" />
-                              {staffMember.email}
-                            </div>
-                            {staffMember.phone && (
-                              <div className="flex items-center gap-1">
-                                <Phone className="h-3 w-3" />
-                                {staffMember.phone}
-                              </div>
-                            )}
-                            <div className="flex items-center gap-1">
-                              <Calendar className="h-3 w-3" />
-                              {new Date(staffMember.created_at).toLocaleDateString()}
-                            </div>
+                      <h4 className="font-medium text-foreground">{staffMember.full_name || 'Sin nombre'}</h4>
+                      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3 text-sm text-muted-foreground mt-1">
+                        <div className="flex items-center gap-1">
+                          <Mail className="h-3 w-3" />
+                          {staffMember.email}
+                        </div>
+                        {staffMember.phone && (
+                          <div className="flex items-center gap-1">
+                            <Phone className="h-3 w-3" />
+                            {staffMember.phone}
                           </div>
+                        )}
+                        <div className="flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {new Date(staffMember.created_at).toLocaleDateString('es-DO')}
                         </div>
                       </div>
                     </div>
                     <div className="flex-shrink-0 flex items-center gap-2">
-                      <Badge variant={staffMember.is_active ? 'default' : 'secondary'}>
-                        {staffMember.is_active ? 'Aktif' : 'Tidak Aktif'}
+                      <Badge variant={staffMember.is_active ? 'default' : 'secondary'} className="rounded-full">
+                        {staffMember.is_active ? 'Activo' : 'Inactivo'}
                       </Badge>
                       <Button
                         size="sm"
                         variant="outline"
+                        className="rounded-full"
                         onClick={() => handleRemoveStaff(staffMember.id)}
                         disabled={loading}
                       >
-                        Hapus
+                        Quitar
                       </Button>
                     </div>
                   </div>

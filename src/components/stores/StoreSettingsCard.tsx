@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
 import { toast } from '@/hooks/use-toast';
-import { supabase } from '@/integrations/supabase/client';
+import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
 import { useStore } from '@/contexts/StoreContext';
 import { authService } from '@/services/authService';
 import { QrCode, Settings, Save, Star, WifiOff } from 'lucide-react';
@@ -16,12 +16,14 @@ interface StoreSettings {
   enable_offline_mode: boolean;
 }
 
+const getLocalSettingsKey = (storeId: string) => `pl_store_settings_${storeId}`;
+
 export const StoreSettingsCard: React.FC = () => {
   const { currentStore, isOwner } = useStore();
   const [settings, setSettings] = useState<StoreSettings>({
     enable_qr: false,
     enable_points: false,
-    enable_offline_mode: false,
+    enable_offline_mode: true,
   });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -35,6 +37,21 @@ export const StoreSettingsCard: React.FC = () => {
   const fetchStoreSettings = async () => {
     if (!currentStore?.store_id) return;
 
+    if (!isBackendConfigured) {
+      try {
+        const raw = localStorage.getItem(getLocalSettingsKey(currentStore.store_id));
+        if (raw) {
+          setSettings(JSON.parse(raw));
+        } else {
+          setSettings({ enable_qr: false, enable_points: true, enable_offline_mode: true });
+        }
+      } catch {
+        setSettings({ enable_qr: false, enable_points: true, enable_offline_mode: true });
+      }
+      setLoading(false);
+      return;
+    }
+
     try {
       setLoading(true);
       const { data, error } = await supabase
@@ -46,9 +63,9 @@ export const StoreSettingsCard: React.FC = () => {
       if (error) {
         console.error('Error fetching store settings:', error);
         toast({
-          title: "Error",
-          description: "Gagal memuat pengaturan toko",
-          variant: "destructive",
+          title: 'Error',
+          description: 'No se pudo cargar la configuración de la sucursal',
+          variant: 'destructive',
         });
         return;
       }
@@ -63,9 +80,9 @@ export const StoreSettingsCard: React.FC = () => {
     } catch (error) {
       console.error('Error fetching store settings:', error);
       toast({
-        title: "Error",
-        description: "Gagal memuat pengaturan toko",
-        variant: "destructive",
+        title: 'Error',
+        description: 'No se pudo cargar la configuración de la sucursal',
+        variant: 'destructive',
       });
     } finally {
       setLoading(false);
@@ -77,10 +94,15 @@ export const StoreSettingsCard: React.FC = () => {
 
     try {
       setSaving(true);
-      // Uses a SECURITY DEFINER RPC because RLS blocks direct stores
-      // updates under the app's custom auth (auth.uid() is null) - a
-      // direct .update() here previously reported success while silently
-      // persisting nothing (same cause as update_store, fixed in 64cf15d).
+      if (!isBackendConfigured) {
+        localStorage.setItem(getLocalSettingsKey(currentStore.store_id), JSON.stringify(settings));
+        toast({
+          title: 'Configuración guardada',
+          description: 'Los ajustes de la sucursal se actualizaron localmente',
+        });
+        return;
+      }
+
       await authService.setStoreFeatureFlags(currentStore.store_id, {
         enableQr: settings.enable_qr,
         enablePoints: settings.enable_points,
@@ -88,47 +110,26 @@ export const StoreSettingsCard: React.FC = () => {
       });
 
       toast({
-        title: "Pengaturan Tersimpan",
-        description: "Pengaturan toko berhasil diperbarui",
+        title: 'Configuración guardada',
+        description: 'Los ajustes de la sucursal se actualizaron correctamente',
       });
     } catch (error) {
       console.error('Error saving store settings:', error);
       toast({
-        title: "Error",
-        description: "Gagal menyimpan pengaturan toko",
-        variant: "destructive",
+        title: 'Error',
+        description: 'No se pudo guardar la configuración de la sucursal',
+        variant: 'destructive',
       });
     } finally {
       setSaving(false);
     }
   };
 
-  const handleQrToggle = (checked: boolean) => {
-    setSettings(prev => ({
-      ...prev,
-      enable_qr: checked,
-    }));
-  };
-
-  const handlePointsToggle = (checked: boolean) => {
-    setSettings(prev => ({
-      ...prev,
-      enable_points: checked,
-    }));
-  };
-
-  const handleOfflineModeToggle = (checked: boolean) => {
-    setSettings(prev => ({
-      ...prev,
-      enable_offline_mode: checked,
-    }));
-  };
-
   if (!currentStore) {
     return (
-      <Card>
+      <Card className="rounded-2xl border-border/80">
         <CardContent className="flex items-center justify-center py-8">
-          <p className="text-muted-foreground">Tidak ada toko yang dipilih</p>
+          <p className="text-muted-foreground">No hay ninguna sucursal seleccionada</p>
         </CardContent>
       </Card>
     );
@@ -136,20 +137,20 @@ export const StoreSettingsCard: React.FC = () => {
 
   if (!isOwner) {
     return (
-      <Card>
+      <Card className="rounded-2xl border-border/80">
         <CardContent className="flex items-center justify-center py-8">
-          <p className="text-muted-foreground">Hanya pemilik toko yang dapat mengubah pengaturan</p>
+          <p className="text-muted-foreground">Solo el propietario puede modificar la configuración</p>
         </CardContent>
       </Card>
     );
   }
 
   return (
-    <Card>
+    <Card className="rounded-2xl border-border/80 bg-card shadow-soft">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Settings className="h-5 w-5" />
-          Pengaturan Toko
+        <CardTitle className="flex items-center gap-2 text-lg sm:text-xl font-bold text-foreground">
+          <Settings className="h-5 w-5 text-primary" />
+          Configuración de la Sucursal
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
@@ -159,44 +160,41 @@ export const StoreSettingsCard: React.FC = () => {
           </div>
         ) : (
           <>
-            {/* QR Code Settings */}
-            <div className="space-y-4">
+            {/* Código QR */}
+            <div className="space-y-3">
               <div className="flex items-center space-x-2">
-                <QrCode className="h-5 w-5 text-muted-foreground" />
-                <Label htmlFor="enable-qr" className="text-base font-medium">
-                  QR Code Struk
+                <QrCode className="h-5 w-5 text-primary" />
+                <Label htmlFor="enable-qr" className="text-base font-semibold text-foreground">
+                  Código QR en Recibos
                 </Label>
               </div>
-              
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border rounded-lg">
+
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border border-border rounded-xl bg-background/50">
                 <div className="space-y-1 flex-1">
-                  <Label htmlFor="enable-qr" className="font-normal">
-                    Tampilkan QR Code pada Struk
+                  <Label htmlFor="enable-qr" className="font-medium text-foreground">
+                    Mostrar código QR en el recibo
                   </Label>
                   <p className="text-sm text-muted-foreground">
-                    Tampilkan QR code untuk pembayaran digital pada struk pelanggan
+                    Muestra un código QR de pago digital en los recibos de tus clientes
                   </p>
                 </div>
                 <Switch
                   id="enable-qr"
                   checked={settings.enable_qr}
-                  onCheckedChange={handleQrToggle}
+                  onCheckedChange={(checked) => setSettings((prev) => ({ ...prev, enable_qr: checked }))}
                   disabled={saving}
-                  className="self-start sm:self-center"
                 />
               </div>
 
               {settings.enable_qr && (
-                <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="p-4 bg-primary/10 border border-primary/25 rounded-xl">
                   <div className="flex items-start gap-3">
-                    <QrCode className="h-5 w-5 text-blue-600 mt-0.5" />
+                    <QrCode className="h-5 w-5 text-primary mt-0.5 flex-shrink-0" />
                     <div className="space-y-1">
-                      <p className="text-sm font-medium text-blue-900">
-                        Konfigurasi QR Code
-                      </p>
-                      <p className="text-sm text-blue-700">
-                        Pastikan untuk mengunggah gambar QR code pembayaran Anda sebagai <code>/qrcode.png</code> di folder public.
-                        QR code akan ditampilkan pada semua struk digital saat diaktifkan.
+                      <p className="text-sm font-semibold text-foreground">Configuración del código QR</p>
+                      <p className="text-sm text-muted-foreground">
+                        Sube la imagen de tu código QR de pago como <code>/qrcode.png</code> en la carpeta pública.
+                        Se mostrará automáticamente en los recibos digitales.
                       </p>
                     </div>
                   </div>
@@ -204,46 +202,43 @@ export const StoreSettingsCard: React.FC = () => {
               )}
             </div>
 
-            {/* Points Rewards Settings */}
-            <div className="space-y-4">
+            {/* Puntos de Fidelidad */}
+            <div className="space-y-3">
               <div className="flex items-center space-x-2">
                 <Star className="h-5 w-5 text-amber-500" />
-                <Label htmlFor="enable-points" className="text-base font-medium">
-                  Sistem Poin Loyalitas
+                <Label htmlFor="enable-points" className="text-base font-semibold text-foreground">
+                  Sistema de Puntos de Fidelidad
                 </Label>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border rounded-lg">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border border-border rounded-xl bg-background/50">
                 <div className="space-y-1 flex-1">
-                  <Label htmlFor="enable-points" className="font-normal">
-                    Aktifkan Reward Poin
+                  <Label htmlFor="enable-points" className="font-medium text-foreground">
+                    Activar recompensas por puntos
                   </Label>
                   <p className="text-sm text-muted-foreground">
-                    Berikan poin kepada pelanggan untuk setiap pesanan yang dibayar (1 poin per kg/unit)
+                    Otorga puntos a los clientes por cada pedido pagado (1 punto por kg o unidad)
                   </p>
                 </div>
                 <Switch
                   id="enable-points"
                   checked={settings.enable_points}
-                  onCheckedChange={handlePointsToggle}
+                  onCheckedChange={(checked) => setSettings((prev) => ({ ...prev, enable_points: checked }))}
                   disabled={saving}
-                  className="self-start sm:self-center"
                 />
               </div>
 
               {settings.enable_points && (
-                <div className="p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                <div className="p-4 bg-amber-500/10 border border-amber-500/25 rounded-xl">
                   <div className="flex items-start gap-3">
-                    <Star className="h-5 w-5 text-amber-600 mt-0.5 fill-amber-500" />
+                    <Star className="h-5 w-5 text-amber-500 mt-0.5 fill-amber-500 flex-shrink-0" />
                     <div className="space-y-1">
-                      <p className="text-sm font-medium text-amber-900">
-                        Sistem Poin Aktif
-                      </p>
-                      <ul className="text-sm text-amber-700 space-y-1">
-                        <li>• Pelanggan mendapat 1 poin per kilogram untuk layanan berbasis berat</li>
-                        <li>• Pelanggan mendapat 1 poin per unit untuk layanan berbasis jumlah</li>
-                        <li>• Poin secara otomatis diberikan saat pembayaran selesai</li>
-                        <li>• Saldo poin terlihat pada struk dan profil pelanggan</li>
+                      <p className="text-sm font-semibold text-foreground">Sistema de puntos activo</p>
+                      <ul className="text-sm text-muted-foreground space-y-1">
+                        <li>• 1 punto por kilogramo en servicios por peso</li>
+                        <li>• 1 punto por unidad en servicios por pieza</li>
+                        <li>• Los puntos se acreditan al completar el pago</li>
+                        <li>• El saldo aparece en el recibo y en el perfil del cliente</li>
                       </ul>
                     </div>
                   </div>
@@ -251,46 +246,42 @@ export const StoreSettingsCard: React.FC = () => {
               )}
             </div>
 
-            {/* Offline Mode Settings */}
-            <div className="space-y-4">
+            {/* Modo Sin Conexión */}
+            <div className="space-y-3">
               <div className="flex items-center space-x-2">
                 <WifiOff className="h-5 w-5 text-muted-foreground" />
-                <Label htmlFor="enable-offline-mode" className="text-base font-medium">
-                  Mode Offline
+                <Label htmlFor="enable-offline-mode" className="text-base font-semibold text-foreground">
+                  Modo Sin Conexión (Offline)
                 </Label>
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border rounded-lg">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 border border-border rounded-xl bg-background/50">
                 <div className="space-y-1 flex-1">
-                  <Label htmlFor="enable-offline-mode" className="font-normal">
-                    Izinkan Buat Pesanan Saat Offline
+                  <Label htmlFor="enable-offline-mode" className="font-medium text-foreground">
+                    Permitir crear pedidos sin internet
                   </Label>
                   <p className="text-sm text-muted-foreground">
-                    Staf tetap bisa membuat pesanan baru saat internet toko putus - pesanan tersimpan di perangkat dan otomatis sinkron saat koneksi kembali
+                    El personal puede registrar pedidos cuando falla la conexión; se sincronizan al regresar internet
                   </p>
                 </div>
                 <Switch
                   id="enable-offline-mode"
                   checked={settings.enable_offline_mode}
-                  onCheckedChange={handleOfflineModeToggle}
+                  onCheckedChange={(checked) => setSettings((prev) => ({ ...prev, enable_offline_mode: checked }))}
                   disabled={saving}
-                  className="self-start sm:self-center"
                 />
               </div>
 
               {settings.enable_offline_mode && (
-                <div className="p-4 bg-slate-50 border border-slate-200 rounded-lg">
+                <div className="p-4 bg-muted border border-border rounded-xl">
                   <div className="flex items-start gap-3">
-                    <WifiOff className="h-5 w-5 text-slate-600 mt-0.5" />
+                    <WifiOff className="h-5 w-5 text-muted-foreground mt-0.5 flex-shrink-0" />
                     <div className="space-y-1">
-                      <p className="text-sm font-medium text-slate-900">
-                        Mode Offline Aktif
-                      </p>
-                      <ul className="text-sm text-slate-700 space-y-1">
-                        <li>• Hanya berlaku untuk pembuatan pesanan baru - status/pembayaran pesanan tetap butuh koneksi internet</li>
-                        <li>• Penukaran poin tidak tersedia untuk pesanan yang dibuat offline</li>
-                        <li>• Staf harus login ulang jika sesi mereka habis saat offline sebelum bisa membuat pesanan baru</li>
-                        <li>• Harga layanan yang dipakai offline mengikuti data terakhir saat perangkat masih online</li>
+                      <p className="text-sm font-semibold text-foreground">Modo sin conexión activo</p>
+                      <ul className="text-sm text-muted-foreground space-y-1">
+                        <li>• Aplica para creación de nuevos pedidos en el dispositivo</li>
+                        <li>• Los precios offline siguen la última sincronización disponible</li>
+                        <li>• Se recomienda sincronizar apenas vuelva la señal</li>
                       </ul>
                     </div>
                   </div>
@@ -298,22 +289,22 @@ export const StoreSettingsCard: React.FC = () => {
               )}
             </div>
 
-            {/* Save Button */}
-            <div className="flex justify-end pt-4 border-t">
+            {/* Guardar */}
+            <div className="flex justify-end pt-4 border-t border-border">
               <Button
                 onClick={saveSettings}
                 disabled={saving}
-                className="flex items-center gap-2 w-full sm:w-auto"
+                className="flex items-center gap-2 w-full sm:w-auto rounded-full px-6"
               >
                 {saving ? (
                   <>
                     <LoadingSpinner size="sm" variant="white" />
-                    Menyimpan...
+                    Guardando...
                   </>
                 ) : (
                   <>
                     <Save className="h-4 w-4" />
-                    Simpan Pengaturan
+                    Guardar Configuración
                   </>
                 )}
               </Button>

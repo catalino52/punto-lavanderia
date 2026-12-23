@@ -16,16 +16,13 @@ interface StoreDetailsForm {
 }
 
 /**
- * Lets a store owner edit the current store's name, address and phone number.
- * Writes to the `stores` table and refreshes StoreContext so the change is
- * reflected across the app (header, home, receipts).
+ * Permite al propietario editar el nombre, dirección y teléfono de la sucursal actual.
  */
 export const StoreDetailsCard: React.FC = () => {
   const { currentStore, isOwner, refreshStores } = useStore();
   const [form, setForm] = useState<StoreDetailsForm>({ name: '', address: '', phone: '' });
   const [saving, setSaving] = useState(false);
 
-  // Sync the form whenever the selected/current store changes.
   useEffect(() => {
     if (currentStore) {
       setForm({
@@ -38,9 +35,9 @@ export const StoreDetailsCard: React.FC = () => {
 
   if (!currentStore) {
     return (
-      <Card>
+      <Card className="rounded-2xl border-border/80">
         <CardContent className="flex items-center justify-center py-8">
-          <p className="text-muted-foreground">Tidak ada toko yang dipilih</p>
+          <p className="text-muted-foreground">No hay ninguna sucursal seleccionada</p>
         </CardContent>
       </Card>
     );
@@ -48,9 +45,9 @@ export const StoreDetailsCard: React.FC = () => {
 
   if (!isOwner) {
     return (
-      <Card>
+      <Card className="rounded-2xl border-border/80">
         <CardContent className="flex items-center justify-center py-8">
-          <p className="text-muted-foreground">Hanya pemilik toko yang dapat mengubah detail toko</p>
+          <p className="text-muted-foreground">Solo el propietario puede modificar los detalles de la sucursal</p>
         </CardContent>
       </Card>
     );
@@ -68,7 +65,7 @@ export const StoreDetailsCard: React.FC = () => {
     if (!form.name.trim()) {
       toast({
         title: 'Error',
-        description: 'Nama toko wajib diisi',
+        description: 'El nombre de la sucursal es obligatorio',
         variant: 'destructive',
       });
       return;
@@ -84,14 +81,14 @@ export const StoreDetailsCard: React.FC = () => {
 
       await refreshStores();
       toast({
-        title: 'Tersimpan',
-        description: 'Detail toko berhasil diperbarui',
+        title: 'Guardado',
+        description: 'Detalles de la sucursal actualizados correctamente',
       });
     } catch (error) {
       console.error('Error updating store details:', error);
       toast({
         title: 'Error',
-        description: 'Gagal menyimpan detail toko',
+        description: 'No se pudieron guardar los detalles de la sucursal',
         variant: 'destructive',
       });
     } finally {
@@ -100,46 +97,49 @@ export const StoreDetailsCard: React.FC = () => {
   };
 
   return (
-    <Card>
+    <Card className="rounded-2xl border-border/80 bg-card shadow-soft">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg sm:text-2xl">
-          <Store className="h-5 w-5 flex-shrink-0" />
-          Detail Toko
+        <CardTitle className="flex items-center gap-2 text-lg sm:text-xl font-bold text-foreground">
+          <Store className="h-5 w-5 text-primary flex-shrink-0" />
+          Detalles de la Sucursal
         </CardTitle>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSave} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="store-name">Nama Toko</Label>
+            <Label htmlFor="store-name">Nombre de la Sucursal</Label>
             <Input
               id="store-name"
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="Masukkan nama toko"
+              placeholder="Ingresa el nombre de la sucursal"
               required
+              className="rounded-xl"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="store-address">Alamat</Label>
+            <Label htmlFor="store-address">Dirección</Label>
             <Input
               id="store-address"
               type="text"
               value={form.address}
               onChange={(e) => setForm({ ...form, address: e.target.value })}
-              placeholder="Masukkan alamat toko"
+              placeholder="Ingresa la dirección de la sucursal"
+              className="rounded-xl"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="store-phone">Nomor Telepon</Label>
+            <Label htmlFor="store-phone">Teléfono</Label>
             <Input
               id="store-phone"
               type="tel"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              placeholder="Masukkan nomor telepon toko"
+              placeholder="Ej.: 809-555-0100"
+              className="rounded-xl"
             />
           </div>
 
@@ -147,17 +147,17 @@ export const StoreDetailsCard: React.FC = () => {
             <Button
               type="submit"
               disabled={saving || !isDirty}
-              className="flex items-center gap-2 w-full sm:w-auto"
+              className="flex items-center gap-2 w-full sm:w-auto rounded-full px-6"
             >
               {saving ? (
                 <>
                   <LoadingSpinner size="sm" variant="white" />
-                  Menyimpan...
+                  Guardando...
                 </>
               ) : (
                 <>
                   <Save className="h-4 w-4" />
-                  Simpan Perubahan
+                  Guardar Cambios
                 </>
               )}
             </Button>
