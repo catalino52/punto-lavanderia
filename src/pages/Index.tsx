@@ -13,7 +13,7 @@ const Index = () => {
       {/* Page Header */}
       <div className="flex items-center justify-between gap-2">
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold sm:text-2xl">Nuevo Pedido</h1>
+          <h1 className="truncate text-lg font-bold text-foreground sm:text-2xl">Nuevo Pedido</h1>
           <p className="hidden text-muted-foreground sm:block">Crea un nuevo pedido de lavandería</p>
         </div>
         <Button
