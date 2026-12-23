@@ -222,7 +222,9 @@ class AuthService {
 
     if (
       (import.meta.env.DEV || !isBackendConfigured) &&
-      (normalizedEmail === 'clientes' || normalizedEmail === 'clientes@puntolavanderia.local')
+      (normalizedEmail === 'clientes' ||
+        normalizedEmail === 'cliente' ||
+        normalizedEmail === 'clientes@puntolavanderia.local')
     ) {
       if (password !== '123456') {
         throw new Error('Contraseña incorrecta.');
@@ -670,15 +672,18 @@ class AuthService {
         (s) => s.owner_id === this.session?.user.id || s.store_id === this.session?.user.store_id
       );
 
-      if (this.session?.user.id === 'staff-puntolava-001') {
+      if (
+        this.session?.user.id === 'staff-puntolava-001' ||
+        this.session?.user.id === 'cliente-demo-001'
+      ) {
         return [
           {
             store_id: 'demo-store-001',
             store_name: 'Punto Lavandería - Centro',
             store_description: 'Sucursal principal de demostración',
             store_address: 'Av. Principal #100',
-            store_phone: '809-555-0100',
-            store_email: 'demo@puntolavanderia.local',
+            store_phone: '(809)-560-8940',
+            store_email: 'clientes@puntolavanderia.local',
             is_active: true,
             is_owner: false,
             created_at: new Date().toISOString(),
