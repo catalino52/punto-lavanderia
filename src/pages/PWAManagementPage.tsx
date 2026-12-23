@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Smartphone, Settings, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { PWAManualInstall } from '@/components/ui/PWAManualInstall';
 import { PWADiagnostics } from '@/components/ui/PWADiagnostics';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePageMeta } from '@/hooks/usePageMeta';
+import { useAuth } from '@/contexts/AuthContext';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 interface PWAManagementPageProps {
@@ -13,6 +15,20 @@ interface PWAManagementPageProps {
 
 export const PWAManagementPage: React.FC<PWAManagementPageProps> = ({ onBack }) => {
   const [activeTab, setActiveTab] = useState('install');
+  const navigate = useNavigate();
+  const { user } = useAuth();
+
+  const handleBack = () => {
+    if (onBack) {
+      onBack();
+      return;
+    }
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate(user ? '/home' : '/');
+    }
+  };
 
   usePageMeta({
     title: 'Cómo instalar Punto Lavandería - Android, iOS, Escritorio',
@@ -27,12 +43,10 @@ export const PWAManagementPage: React.FC<PWAManagementPageProps> = ({ onBack }) 
         {/* Header */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
-            {onBack ? (
-              <Button variant="ghost" onClick={onBack}>
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                Volver
-              </Button>
-            ) : <div />}
+            <Button variant="outline" onClick={handleBack} className="gap-2">
+              <ArrowLeft className="h-4 w-4" />
+              Volver
+            </Button>
             <ThemeToggle showLabel />
           </div>
           
