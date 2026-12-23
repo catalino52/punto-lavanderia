@@ -57,3 +57,25 @@ export function formatDateLong(dateString: string) {
 export function isDateOverdue(dateString: string) {
   return new Date(dateString) < new Date();
 }
+
+/**
+ * Formatea un número de teléfono dominicano al patrón (809)-560-8940.
+ * Conserva hasta 10 dígitos y aplica el formato automáticamente al escribir.
+ */
+export function formatPhoneRD(value: string): string {
+  const digits = value.replace(/\D/g, "").slice(0, 10);
+  if (!digits) return "";
+  if (digits.length <= 3) return `(${digits}`;
+  if (digits.length <= 6) return `(${digits.slice(0, 3)})-${digits.slice(3)}`;
+  return `(${digits.slice(0, 3)})-${digits.slice(3, 6)}-${digits.slice(6)}`;
+}
+
+/**
+ * Convierte a mayúscula la primera letra del texto y cada letra después de un espacio.
+ * Ejemplo: "juan pérez" -> "Juan Pérez".
+ */
+export function capitalizeWords(value: string): string {
+  return value.replace(/(^|\s)(\S)/g, (_, prefix: string, char: string) => {
+    return `${prefix}${char.toLocaleUpperCase(CURRENCY_LOCALE)}`;
+  });
+}

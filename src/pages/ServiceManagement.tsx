@@ -346,7 +346,7 @@ const ServiceManagement = () => {
                       <th className="px-4 py-3">Categoría</th>
                       <th className="px-4 py-3">Días</th>
                       <th className="px-4 py-3">Unidad</th>
-                      <th className="px-4 py-3">Kg</th>
+                      <th className="px-4 py-3">Libra (lb)</th>
                       <th className="px-4 py-3 text-right"></th>
                     </tr>
                   </thead>

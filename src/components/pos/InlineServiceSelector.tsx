@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useServices } from '@/hooks/useServices';
+import { capitalizeWords } from '@/lib/utils';
 import { QuantityStepper, AddToCartButton } from './QuantityStepper';
 
 // Service interface for compatibility with existing Enhanced POS
@@ -285,7 +286,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                   ) : null}
                   {service.supportsUnit && service.price && service.supportsKilo && service.kiloPrice ? ' · ' : ''}
                   {service.supportsKilo && service.kiloPrice ? (
-                    <>RD${service.kiloPrice.toLocaleString('es-DO')}/kg</>
+                    <>RD${service.kiloPrice.toLocaleString('es-DO')}/lb</>
                   ) : null}
                 </div>
                 <Input
@@ -318,7 +319,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                       onClick={() => handleAddService(service, 'kilo')}
                       className="h-8 rounded-[10px] border-border bg-card px-2.5 text-[13px] hover:border-primary"
                     >
-                      + Kg
+                      + Lb
                     </Button>
                   )}
                 </div>
@@ -335,9 +336,9 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
           <div>
             <label className="mb-1 block text-[13px] text-muted-foreground">Descripción</label>
             <Input
-              placeholder="Edredón king"
+              placeholder="Edredón King"
               value={customName}
-              onChange={(e) => setCustomName(e.target.value)}
+              onChange={(e) => setCustomName(capitalizeWords(e.target.value))}
               className="rounded-[10px] bg-background"
             />
           </div>

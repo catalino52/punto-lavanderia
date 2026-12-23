@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { useCustomers, type Customer } from '@/hooks/useCustomers';
 import { useToast } from '@/hooks/use-toast';
 import { useIsMobile } from '@/hooks/use-mobile';
-import { cn } from '@/lib/utils';
+import { cn, formatPhoneRD, capitalizeWords } from '@/lib/utils';
 
 interface AddCustomerDialogProps {
   onCustomerAdded?: (customer: Customer) => void;
@@ -67,7 +67,13 @@ export const AddCustomerDialog = ({ onCustomerAdded, trigger }: AddCustomerDialo
   };
 
   const handleInputChange = (field: string, value: string) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    const formatted =
+      field === 'phone'
+        ? formatPhoneRD(value)
+        : field === 'name'
+          ? capitalizeWords(value)
+          : value;
+    setFormData(prev => ({ ...prev, [field]: formatted }));
   };
 
   return (
@@ -110,7 +116,8 @@ export const AddCustomerDialog = ({ onCustomerAdded, trigger }: AddCustomerDialo
               type="tel"
               value={formData.phone}
               onChange={(e) => handleInputChange('phone', e.target.value)}
-              placeholder="Número de teléfono"
+              placeholder="(809)-560-8940"
+              maxLength={14}
               required
               className="h-11 text-base"
               autoComplete="tel"

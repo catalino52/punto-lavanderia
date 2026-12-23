@@ -222,12 +222,12 @@ export const OrderDetailsDialog: React.FC<OrderDetailsDialogProps> = ({
 
                         {/* Service type specific details */}
                         {item.service_type === 'kilo' && item.weight_kg && (
-                          <p>Peso: {item.weight_kg} kg</p>
+                          <p>Peso: {item.weight_kg} lb</p>
                         )}
 
                         {item.service_type === 'combined' && (
                           <div className="space-y-1">
-                            {item.weight_kg && <p>Peso: {item.weight_kg} kg</p>}
+                            {item.weight_kg && <p>Peso: {item.weight_kg} lb</p>}
                             {item.unit_items && item.unit_items.length > 0 && (
                               <div>
                                 <p className="font-medium">Artículos por unidad:</p>

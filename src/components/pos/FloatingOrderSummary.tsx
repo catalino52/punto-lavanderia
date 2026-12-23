@@ -388,7 +388,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-medium text-foreground truncate">{item.service.name}</h5>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                      <span>{item.serviceType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} ud.`} × RD$</span>
+                      <span>{item.serviceType === 'kilo' ? `${item.quantity.toFixed(1)} lb` : `${item.quantity} ud.`} × RD$</span>
                       {updatePrice ? (
                         <Input
                           type="number"
@@ -489,7 +489,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-medium text-foreground truncate">{item.itemName}</h5>
                     <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                      <span>{item.unitType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} ud.`} × RD$</span>
+                      <span>{item.unitType === 'kilo' ? `${item.quantity.toFixed(1)} lb` : `${item.quantity} ud.`} × RD$</span>
                       {updateDynamicPrice ? (
                         <Input
                           type="number"

@@ -89,7 +89,7 @@ export const DEFAULT_SERVICES: ServiceFormData[] = [
   },
 ];
 
-const getLocalServicesKey = (storeId: string) => `pl_local_services_${storeId}`;
+const getLocalServicesKey = (storeId: string) => `pl_local_services_v2_${storeId}`;
 
 const readLocalServices = (storeId: string): ServiceData[] => {
   try {

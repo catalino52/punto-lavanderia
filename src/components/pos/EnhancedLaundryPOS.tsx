@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Search, Plus, Clock, CreditCard, User, ShoppingCart, CheckCircle, X, CheckCircle2, ArrowDown, ChevronDown, WifiOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { formatPhoneRD, capitalizeWords } from '@/lib/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Input } from '@/components/ui/input';
@@ -790,10 +791,12 @@ export const EnhancedLaundryPOS = () => {
                   <CheckCircle className="h-4 w-4 absolute right-3 top-3 text-pos-success" />
                 )}
                 <Input
-                  placeholder="809-000-0000"
+                  placeholder="(809)-560-8940"
+                  maxLength={14}
+                  type="tel"
                   value={customerPhone}
                   onChange={(e) => {
-                    const newValue = e.target.value;
+                    const newValue = formatPhoneRD(e.target.value);
                     setCustomerPhone(newValue);
 
                     if (customerName.trim().length > 0 && newValue !== customerPhone) {
@@ -831,9 +834,9 @@ export const EnhancedLaundryPOS = () => {
                 Nombre del cliente
               </label>
               <Input
-                placeholder="Nombre y apellido"
+                placeholder="Nombre y Apellido"
                 value={customerName}
-                onChange={(e) => setCustomerName(e.target.value)}
+                onChange={(e) => setCustomerName(capitalizeWords(e.target.value))}
                 className="rounded-[10px] bg-background"
               />
             </div>
