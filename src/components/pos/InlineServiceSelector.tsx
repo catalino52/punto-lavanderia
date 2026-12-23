@@ -161,7 +161,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
       case 'detergent': return 'Deterjen';
       case 'perfume': return 'Parfum';
       case 'softener': return 'Pelembut';
-      case 'other_goods': return 'Produk Lainnya';
+      case 'other_goods': return 'Otros Productos';
       default: return category;
     }
   };
@@ -209,7 +209,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
     <div className="space-y-3 sm:space-y-4">
       <Tabs defaultValue="services" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="services" className="text-xs sm:text-sm">Layanan Tersedia</TabsTrigger>
+          <TabsTrigger value="services" className="text-xs sm:text-sm">Servicios Disponibles</TabsTrigger>
           <TabsTrigger value="custom" className="text-xs sm:text-sm">Item Kustom</TabsTrigger>
         </TabsList>
 
@@ -219,7 +219,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Cari layanan atau produk..."
+                  placeholder="Buscar servicio o producto..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9"
@@ -229,15 +229,15 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
 
             <div className="max-h-[50vh] space-y-4 overflow-y-auto pr-1 sm:max-h-[420px]">
               {isLoading ? (
-                <div className="text-center py-4">Memuat layanan...</div>
+                <div className="text-center py-4">Cargando servicios...</div>
               ) : services.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  <p>Tidak ada layanan tersedia.</p>
+                  <p>No hay servicios disponibles.</p>
                   <p className="text-sm">Anda dapat membuat item kustom sebagai gantinya.</p>
                 </div>
               ) : !hasSearchResults ? (
                 <div className="text-center py-8 text-muted-foreground">
-                  <p>Tidak ada layanan yang cocok dengan pencarian.</p>
+                  <p>No se encontraron servicios para esta búsqueda.</p>
                 </div>
               ) : (
                 <>
@@ -245,7 +245,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                   {filteredServiceItems.length > 0 && (
                     <div className="space-y-2 sm:space-y-3">
                       <span className="inline-block rounded-full bg-pos-highlight/30 px-2.5 py-1 text-xs font-semibold text-primary">
-                        Layanan Laundry
+                        Servicios de Lavandería
                       </span>
                       {filteredServiceItems.map((service) => (
                         <Card key={service.id} className="p-2.5 sm:p-4">
@@ -262,7 +262,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                                   <Clock className="h-3 w-3 flex-shrink-0" />
                                   {service.duration}
                                   <span className="text-pos-success">
-                                    · Siap {formatDate(calculateFinishDate(service.durationValue, service.durationUnit))}
+                                    · Listo {formatDate(calculateFinishDate(service.durationValue, service.durationUnit))}
                                   </span>
                                 </p>
                               )}
@@ -336,7 +336,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                   {filteredProductItems.length > 0 && (
                     <div className="space-y-2 sm:space-y-3">
                       <span className="inline-block rounded-full bg-pos-highlight/30 px-2.5 py-1 text-xs font-semibold text-primary">
-                        Produk & Barang
+                        Productos y Artículos
                       </span>
                       {filteredProductItems.map((product) => (
                         <Card key={product.id} className="p-2.5 sm:p-4 border-cyan-200 bg-cyan-50/30">
@@ -364,7 +364,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                           <div className="mt-2 sm:mt-3">
                             {product.supportsUnit && product.price && (
                               <div className="flex items-center justify-between gap-1.5 rounded-md border border-cyan-300 bg-cyan-50/50 p-1.5">
-                                <span className="text-[11px] text-cyan-700 sm:text-xs">Jumlah</span>
+                                <span className="text-[11px] text-primary sm:text-xs">Cantidad</span>
                                 <div className="flex items-center gap-1.5">
                                   <QuantityStepper
                                     value={getQuantity(product.id, 'unit')}
@@ -403,14 +403,14 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                 className="bg-accent/10 border-accent/40 text-accent-foreground hover:bg-accent/20 w-full sm:w-auto"
               >
                 <Plus className="h-4 w-4 mr-2" />
-                Tambah Item Kustom
+                Agregar Artículo Personalizado
               </Button>
             </div>
 
             {dynamicItems.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
-                <p>Belum ada item kustom yang ditambahkan.</p>
-                <p className="text-sm">Klik "Tambah Item Kustom" untuk membuat layanan baru.</p>
+                <p>Aún no has agregado artículos personalizados.</p>
+                <p className="text-sm">Klik "Agregar Artículo Personalizado" untuk membuat layanan baru.</p>
               </div>
             ) : (
               <div className="space-y-3">
@@ -431,7 +431,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
 
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="text-sm font-medium mb-1 block">Durasi Layanan *</label>
+                              <label className="text-sm font-medium mb-1 block">Duración del Servicio *</label>
                               <div className="flex gap-2">
                                 <Input
                                   type="number"
@@ -456,7 +456,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                             </div>
 
                             <div>
-                              <label className="text-sm font-medium mb-1 block">Jenis Unit *</label>
+                              <label className="text-sm font-medium mb-1 block">Tipo de Unidad *</label>
                               <Select
                                 value={item.unitType}
                                 onValueChange={(value: 'unit' | 'kilo') => updateDynamicItem(item.id, 'unitType', value)}
@@ -465,8 +465,8 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                                   <SelectValue />
                                 </SelectTrigger>
                                 <SelectContent>
-                                  <SelectItem value="unit">Satuan</SelectItem>
-                                  <SelectItem value="kilo">Kilogram</SelectItem>
+                                  <SelectItem value="unit">Unidad</SelectItem>
+                                  <SelectItem value="kilo">Kilogramo</SelectItem>
                                 </SelectContent>
                               </Select>
                             </div>
@@ -474,7 +474,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
 
                           <div>
                             <label className="text-sm font-medium mb-1 block">
-                              Harga per {item.unitType === 'kilo' ? 'Kg' : 'Satuan'} *
+                              Precio por {item.unitType === 'kilo' ? 'Kg' : 'Unidad'} *
                             </label>
                             <Input
                               type="number"
@@ -489,7 +489,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
 
                           <div>
                             <label className="text-sm font-medium mb-1 block">
-                              Jumlah ({item.unitType === 'kilo' ? 'kg' : 'satuan'}) *
+                              Cantidad ({item.unitType === 'kilo' ? 'kg' : 'unidad'}) *
                             </label>
                             <div className="flex items-center gap-2">
                               <Button
@@ -541,9 +541,9 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                           {isDynamicItemValid(item) && (
                             <div className="bg-white p-2 rounded border">
                               <div className="text-sm">
-                                <div className="font-medium">Total Harga: RD${(item.price * item.quantity).toLocaleString('es-DO')}</div>
+                                <div className="font-medium">Precio Total: RD${(item.price * item.quantity).toLocaleString('es-DO')}</div>
                                 <div className="text-pos-success text-xs">
-                                  Siap: {formatDate(calculateFinishDate(item.durationValue, item.durationUnit))}
+                                  Listo: {formatDate(calculateFinishDate(item.durationValue, item.durationUnit))}
                                 </div>
                               </div>
                             </div>
@@ -566,7 +566,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                         className="w-full"
                       >
                         <Plus className="h-4 w-4 mr-2" />
-                        Tambah ke Pesanan
+                        Agregar al Pedido
                       </Button>
                     </div>
                   </Card>

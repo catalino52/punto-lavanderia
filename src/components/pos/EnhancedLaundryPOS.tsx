@@ -640,25 +640,26 @@ export const EnhancedLaundryPOS = () => {
   };
 
   if (servicesLoading) {
-    return <SectionLoading text="Memuat layanan..." />;
+    return <SectionLoading text="Cargando servicios..." />;
   }
 
   if (servicesError) {
     return (
-      <Card className="border-destructive/30 bg-destructive/5">
+      <Card className="border-destructive/30 bg-destructive/5 rounded-2xl">
         <CardContent className="p-4">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="font-medium text-destructive">Gagal memuat layanan</h3>
+              <h3 className="font-medium text-destructive">Error al cargar servicios</h3>
               <p className="text-sm text-destructive/80">
-                Silakan coba refresh halaman atau hubungi dukungan.
+                Intenta recargar la página o contacta a soporte.
               </p>
             </div>
             <Button
               variant="destructive"
+              className="rounded-full"
               onClick={() => window.location.reload()}
             >
-              Refresh
+              Recargar
             </Button>
           </div>
         </CardContent>
@@ -675,7 +676,7 @@ export const EnhancedLaundryPOS = () => {
     <div className="space-y-4 sm:space-y-6">
       {/* Offline / Sync Status Banner */}
       {(!isOnline || pendingSyncCount > 0 || failedSyncCount > 0) && (
-        <Card className={failedSyncCount > 0 ? 'border-destructive/40 bg-destructive/5' : 'border-pos-warning/40 bg-pos-warning/10'}>
+        <Card className={failedSyncCount > 0 ? 'border-destructive/40 bg-destructive/5 rounded-2xl' : 'border-pos-warning/40 bg-pos-warning/10 rounded-2xl'}>
           <CardContent className="p-3 sm:p-4">
             <div className="flex items-start gap-2 text-sm">
               <WifiOff className={`mt-0.5 h-4 w-4 flex-shrink-0 ${failedSyncCount > 0 ? 'text-destructive' : 'text-pos-warning'}`} />
@@ -683,15 +684,15 @@ export const EnhancedLaundryPOS = () => {
                 {!isOnline && (
                   <p className={failedSyncCount > 0 ? 'text-destructive' : 'text-pos-warning'}>
                     {currentStore?.enable_offline_mode
-                      ? 'Anda sedang offline - pesanan baru disimpan di perangkat dan akan tersinkron otomatis saat koneksi kembali.'
-                      : 'Anda sedang offline - toko ini belum mengaktifkan mode offline, jadi pesanan baru belum bisa dibuat sampai koneksi kembali.'}
+                      ? 'Estás sin conexión: los nuevos pedidos se guardan en este dispositivo y se sincronizan al regresar internet.'
+                      : 'Estás sin conexión: esta sucursal no tiene activado el modo offline.'}
                   </p>
                 )}
                 {pendingSyncCount > 0 && (
-                  <p className="text-muted-foreground">{pendingSyncCount} pesanan menunggu sinkronisasi</p>
+                  <p className="text-muted-foreground">{pendingSyncCount} pedidos pendientes de sincronización</p>
                 )}
                 {failedSyncCount > 0 && (
-                  <p className="font-medium text-destructive">{failedSyncCount} pesanan gagal sinkron - perlu ditinjau di Riwayat Pesanan</p>
+                  <p className="font-medium text-destructive">{failedSyncCount} pedidos fallaron al sincronizar — revísalos en Historial de Pedidos</p>
                 )}
               </div>
             </div>
@@ -701,29 +702,29 @@ export const EnhancedLaundryPOS = () => {
 
       {/* Service Management Notice */}
       {servicesData && servicesData.length === 0 && (
-        <Card className="border-pos-warning/40 bg-pos-warning/10">
+        <Card className="border-pos-warning/40 bg-pos-warning/10 rounded-2xl">
           <CardContent className="p-3 sm:p-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="font-medium text-pos-warning">Belum ada layanan yang dikonfigurasi</h3>
+                <h3 className="font-medium text-pos-warning">Aún no hay servicios configurados</h3>
                 <p className="text-sm text-pos-warning/80">
-                  Tambahkan layanan untuk mulai menerima pesanan. Muat contoh layanan untuk langsung mulai.
+                  Agrega servicios para comenzar a recibir pedidos o carga los ejemplos.
                 </p>
               </div>
               <div className="flex flex-shrink-0 gap-2">
                 <Button
                   onClick={() => seedDefaultServices.mutate()}
                   disabled={seedDefaultServices.isPending}
-                  className="bg-pos-warning text-white hover:bg-pos-warning/90"
+                  className="bg-pos-warning text-white hover:bg-pos-warning/90 rounded-full"
                 >
-                  {seedDefaultServices.isPending ? 'Memuat...' : 'Muat Contoh Layanan'}
+                  {seedDefaultServices.isPending ? 'Cargando...' : 'Cargar Ejemplos'}
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => navigate('/services')}
-                  className="border-pos-warning/40 text-pos-warning hover:bg-pos-warning/10"
+                  className="border-pos-warning/40 text-pos-warning hover:bg-pos-warning/10 rounded-full"
                 >
-                  Kelola Layanan
+                  Gestionar Servicios
                 </Button>
               </div>
             </div>
@@ -732,11 +733,11 @@ export const EnhancedLaundryPOS = () => {
       )}
 
       {/* Customer Information */}
-      <Card className="shadow-medium animate-fade-in">
+      <Card className="shadow-medium rounded-2xl border-border/80 animate-fade-in">
         <CardHeader className="p-3 pb-2 sm:p-6 sm:pb-4">
           <CardTitle className="flex items-center gap-1.5 text-base sm:gap-2 sm:text-lg">
             <User className="h-4 w-4 flex-shrink-0 text-primary sm:h-5 sm:w-5" />
-            Informasi Pelanggan
+            Información del Cliente
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 p-3 pt-0 sm:space-y-4 sm:p-6 sm:pt-0">
@@ -744,7 +745,7 @@ export const EnhancedLaundryPOS = () => {
             <div>
               <div className="flex items-center justify-between mb-1.5 sm:mb-2">
                 <label className="text-xs font-medium text-muted-foreground sm:text-sm">
-                  Nomor Telepon
+                  Número de Teléfono
                 </label>
                 {customerPhone && customerName && (
                   <Button
@@ -754,7 +755,7 @@ export const EnhancedLaundryPOS = () => {
                     className="h-6 px-2 text-xs text-muted-foreground hover:text-foreground"
                   >
                     <X className="h-3 w-3 mr-1" />
-                    Bersihkan
+                    Limpiar
                   </Button>
                 )}
               </div>
@@ -764,7 +765,7 @@ export const EnhancedLaundryPOS = () => {
                   <CheckCircle className="h-4 w-4 absolute right-3 top-3 text-pos-success" />
                 )}
                 <Input
-                  placeholder="No. HP atau nama pelanggan"
+                  placeholder="Teléfono o nombre del cliente"
                   value={customerPhone}
                   onChange={(e) => {
                     const newValue = e.target.value;
@@ -781,18 +782,18 @@ export const EnhancedLaundryPOS = () => {
                       setShowResults(true);
                     }
                   }}
-                  className="pl-10 pr-10"
+                  className="pl-10 pr-10 rounded-xl"
                 />
                 {showResults && searchResults.length > 0 && (
-                  <div ref={dropdownRef} className="absolute z-10 w-full mt-1 bg-card border rounded-md shadow-lg max-h-60 overflow-y-auto">
+                  <div ref={dropdownRef} className="absolute z-10 w-full mt-1 bg-card border border-border rounded-xl shadow-strong max-h-60 overflow-y-auto">
                     {searchResults.map((customer) => (
                       <div
                         key={customer.id}
-                        className="p-3 hover:bg-secondary cursor-pointer border-b last:border-b-0"
+                        className="p-3 hover:bg-secondary cursor-pointer border-b border-border last:border-b-0"
                         onMouseDown={(e) => e.preventDefault()}
                         onClick={() => handleCustomerSelect(customer)}
                       >
-                        <div className="font-medium">{customer.name}</div>
+                        <div className="font-medium text-foreground">{customer.name}</div>
                         <div className="text-sm text-muted-foreground">{customer.phone}</div>
                       </div>
                     ))}
@@ -802,22 +803,22 @@ export const EnhancedLaundryPOS = () => {
             </div>
             <div>
               <label className="mb-1.5 block text-xs font-medium text-muted-foreground sm:mb-2 sm:text-sm">
-                Nama Pelanggan
+                Nombre del Cliente
               </label>
               <Input
-                placeholder="Masukkan nama pelanggan..."
+                placeholder="Ingresa el nombre del cliente..."
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
+                className="rounded-xl"
               />
             </div>
             <div className="md:col-span-2">
               <label className="mb-1.5 block text-xs font-medium text-muted-foreground sm:mb-2 sm:text-sm">
-                Tanggal & Waktu Terima
+                Fecha y Hora de Recepción
               </label>
               <Input
                 type="datetime-local"
                 value={(() => {
-                  // Format the date for datetime-local input (should be in local timezone)
                   const year = dropOffDate.getFullYear();
                   const month = String(dropOffDate.getMonth() + 1).padStart(2, '0');
                   const day = String(dropOffDate.getDate()).padStart(2, '0');
@@ -826,36 +827,34 @@ export const EnhancedLaundryPOS = () => {
                   return `${year}-${month}-${day}T${hours}:${minutes}`;
                 })()}
                 onChange={(e) => {
-                  // Parse the datetime-local value as Jakarta time
                   const inputValue = e.target.value;
                   if (inputValue) {
                     const localDate = new Date(inputValue);
-                    // Treat this as Jakarta time
                     setDropOffDate(localDate);
                   }
                 }}
-                className="w-full"
+                className="w-full rounded-xl"
               />
               <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
-                Ini mempengaruhi estimasi waktu selesai untuk semua layanan
+                Esto afecta la fecha estimada de entrega para todos los servicios
               </p>
             </div>
           </div>
 
           {customerPhone && customerName && (
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-pos-success/30 bg-pos-success/10 p-2.5 sm:p-3">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-pos-success/30 bg-pos-success/10 p-2.5 sm:p-3">
               <div className="flex items-center gap-1.5 text-xs font-medium text-pos-success sm:text-sm">
                 <CheckCircle2 className="h-4 w-4 flex-shrink-0" />
-                Pelanggan siap
+                Cliente listo
               </div>
               <Button
                 type="button"
                 variant="pos"
                 size="sm"
                 onClick={() => serviceSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                className="gap-1.5"
+                className="gap-1.5 rounded-full"
               >
-                Pilih Layanan
+                Elegir Servicios
                 <ArrowDown className="h-3.5 w-3.5" />
               </Button>
             </div>
@@ -864,7 +863,7 @@ export const EnhancedLaundryPOS = () => {
       </Card>
 
       {/* Add Service Section */}
-      <Card ref={serviceSectionRef} className="shadow-medium animate-scale-in">
+      <Card ref={serviceSectionRef} className="shadow-medium rounded-2xl border-border/80 animate-scale-in">
         <Collapsible open={isServiceSectionExpanded} onOpenChange={setIsServiceSectionExpanded}>
           <CollapsibleTrigger asChild>
             <button
@@ -872,8 +871,8 @@ export const EnhancedLaundryPOS = () => {
               className="flex w-full items-center justify-between gap-2 p-3 text-left sm:p-6"
             >
               <span className="flex items-center gap-1.5 text-sm font-semibold sm:gap-2 sm:text-base">
-                <Plus className="h-4 w-4 flex-shrink-0" />
-                Tambah Layanan & Item
+                <Plus className="h-4 w-4 flex-shrink-0 text-primary" />
+                Agregar Servicios y Artículos
               </span>
               <ChevronDown
                 className={`h-4 w-4 flex-shrink-0 text-muted-foreground transition-transform ${isServiceSectionExpanded ? 'rotate-180' : ''}`}
