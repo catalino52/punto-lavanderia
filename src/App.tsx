@@ -3,6 +3,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "next-themes";
+import { LanguageProvider } from "./contexts/LanguageContext";
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import Index from "./pages/Index";
@@ -46,6 +47,7 @@ const App = () => (
     enableSystem={false}
     storageKey="punto-lavanderia-theme"
   >
+  <LanguageProvider>
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <NativeSplashScreenHider />
@@ -190,6 +192,7 @@ const App = () => (
       )} */}
     </TooltipProvider>
   </QueryClientProvider>
+  </LanguageProvider>
   </ThemeProvider>
 );
 

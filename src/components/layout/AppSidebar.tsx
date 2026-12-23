@@ -51,6 +51,8 @@ import {
 import { AddCustomerDialog } from '@/components/pos/AddCustomerDialog';
 import { ChangePasswordDialog } from '@/components/auth/ChangePasswordDialog';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 // Constants for display truncation
 const USER_INITIALS_MAX_LENGTH = 2;
@@ -59,6 +61,7 @@ const STORE_NAME_MAX_LENGTH = 10;
 export const AppSidebar: React.FC = () => {
   const { user, signOut } = useAuth();
   const { currentStore, isOwner } = useStore();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const { setOpenMobile, isMobile } = useSidebar();
@@ -93,27 +96,27 @@ export const AppSidebar: React.FC = () => {
   // Main navigation items
   const mainMenuItems = [
     {
-      title: 'Inicio',
+      title: t('nav.home'),
       icon: Home,
       path: '/home',
     },
     {
-      title: 'Nuevo Pedido',
+      title: t('nav.newOrder'),
       icon: Plus,
       path: '/pos',
     },
     {
-      title: 'Historial de Pedidos',
+      title: t('nav.orderHistory'),
       icon: History,
       path: '/order-history',
     },
     {
-      title: 'Clientes',
+      title: t('nav.customers'),
       icon: Users,
       path: '/customers',
     },
     {
-      title: 'Gastos',
+      title: t('nav.expenses'),
       icon: Wallet,
       path: '/expenses',
     },
@@ -122,22 +125,22 @@ export const AppSidebar: React.FC = () => {
   // Owner-only menu items
   const ownerMenuItems = [
     {
-      title: 'Servicios',
+      title: t('nav.services'),
       icon: Wrench,
       path: '/services',
     },
     {
-      title: 'Sucursales',
+      title: t('nav.stores'),
       icon: Building2,
       path: '/stores',
     },
     {
-      title: 'Difusión WhatsApp',
+      title: t('nav.whatsapp'),
       icon: MessageSquare,
       path: '/whatsapp-broadcast',
     },
     {
-      title: 'Reporte de Ingresos',
+      title: t('nav.revenueReport'),
       icon: TrendingUp,
       path: '/revenue-report',
     },
@@ -147,12 +150,13 @@ export const AppSidebar: React.FC = () => {
     <Sidebar collapsible="offcanvas">
       {/* Header with Logo */}
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-3 px-2 py-2.5">
-          <div className="w-9 h-9 rounded-full border-[5px] border-primary bg-primary/15 flex-shrink-0 shadow-sm" />
+        <div className="flex items-center gap-2 px-2 py-2.5">
+          <div className="w-8 h-8 rounded-full border-[4px] border-primary bg-primary/15 flex-shrink-0 shadow-sm" />
           <div className="flex-1 min-w-0">
-            <h1 className="text-base font-extrabold tracking-tight text-sidebar-foreground truncate">Punto Lavandería</h1>
-            <p className="text-[11px] font-medium text-muted-foreground truncate">Sistema POS</p>
+            <h1 className="text-sm font-extrabold tracking-tight text-sidebar-foreground truncate">Punto Lavandería</h1>
+            <p className="text-[10px] font-medium text-muted-foreground truncate">Sistema POS</p>
           </div>
+          <LanguageSelector compact />
           <ThemeToggle className="h-8 w-8 p-0 flex-shrink-0 rounded-full" />
         </div>
       </SidebarHeader>
@@ -160,7 +164,7 @@ export const AppSidebar: React.FC = () => {
       <SidebarContent>
         {/* Main Navigation */}
         <SidebarGroup>
-          <SidebarGroupLabel>Menú Principal</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('nav.mainMenu')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainMenuItems.map((item) => (
@@ -181,15 +185,15 @@ export const AppSidebar: React.FC = () => {
 
         {/* Quick Actions */}
         <SidebarGroup>
-          <SidebarGroupLabel>Acciones Rápidas</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('nav.quickActions')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               <SidebarMenuItem>
                 <AddCustomerDialog
                   trigger={
-                    <SidebarMenuButton tooltip="Agregar Cliente">
+                    <SidebarMenuButton tooltip={t('nav.addCustomer')}>
                       <UserPlus className="h-4 w-4" />
-                      <span>Agregar Cliente</span>
+                      <span>{t('nav.addCustomer')}</span>
                     </SidebarMenuButton>
                   }
                 />
@@ -208,7 +212,7 @@ export const AppSidebar: React.FC = () => {
                 <CollapsibleTrigger className="flex w-full items-center justify-between">
                   <span className="flex items-center gap-2">
                     <Settings className="h-4 w-4" />
-                    Gestionar
+                    {t('nav.manage')}
                   </span>
                   <ChevronDown className="h-4 w-4 transition-transform group-data-[state=open]/collapsible:rotate-180" />
                 </CollapsibleTrigger>
@@ -237,7 +241,7 @@ export const AppSidebar: React.FC = () => {
 
         {/* Settings Section */}
         <SidebarGroup>
-          <SidebarGroupLabel>Configuración</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('nav.settings')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {!Capacitor.isNativePlatform() && (
@@ -245,19 +249,19 @@ export const AppSidebar: React.FC = () => {
                   <SidebarMenuButton
                     onClick={() => handleNavigation('/install')}
                     isActive={location.pathname === '/install'}
-                    tooltip="Instalar App"
+                    tooltip={t('nav.installApp')}
                   >
                     <Smartphone className="h-4 w-4" />
-                    <span>Instalar App</span>
+                    <span>{t('nav.installApp')}</span>
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               )}
               <SidebarMenuItem>
                 <ChangePasswordDialog
                   trigger={
-                    <SidebarMenuButton tooltip="Cambiar Contraseña">
+                    <SidebarMenuButton tooltip={t('nav.changePassword')}>
                       <KeyRound className="h-4 w-4" />
-                      <span>Cambiar Contraseña</span>
+                      <span>{t('nav.changePassword')}</span>
                     </SidebarMenuButton>
                   }
                 />
@@ -284,7 +288,7 @@ export const AppSidebar: React.FC = () => {
                       {user.full_name || user.email?.split('@')[0] || 'Usuario'}
                     </span>
                     <span className="text-xs text-muted-foreground truncate w-full">
-                      {user.role === 'laundry_owner' ? 'Propietario' : 'Empleado'}
+                      {user.role === 'laundry_owner' ? t('nav.owner') : t('nav.staff')}
                     </span>
                   </div>
                   {currentStore && (
@@ -312,7 +316,7 @@ export const AppSidebar: React.FC = () => {
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={handleSignOut}>
                   <LogOut className="h-4 w-4 mr-2" />
-                  Cerrar sesión
+                  {t('nav.signOut')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

@@ -2,27 +2,25 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Home as HomeIcon, Plus, TrendingUp, History, Building2 } from 'lucide-react';
 import { BottomNavItem } from '@/components/layout/MobileBottomNav';
 import { useStore } from '@/contexts/StoreContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 
-/**
- * Builds the shared bottom-nav item set used across every screen: Beranda, Buat Pesanan,
- * Laporan (owner) / Riwayat (staff), and Toko (owner-only).
- */
 export const useMobileBottomNavItems = (): BottomNavItem[] => {
   const navigate = useNavigate();
   const location = useLocation();
   const { isOwner } = useStore();
+  const { t } = useLanguage();
 
   const items: Array<BottomNavItem | null> = [
     {
       id: 'home',
-      title: 'Inicio',
+      title: t('nav.home'),
       icon: HomeIcon,
       active: location.pathname === '/home',
       onClick: () => navigate('/home'),
     },
     {
       id: 'orders',
-      title: 'Nuevo Pedido',
+      title: t('nav.newOrder'),
       icon: Plus,
       active: location.pathname === '/pos',
       onClick: () => navigate('/pos'),
@@ -31,14 +29,14 @@ export const useMobileBottomNavItems = (): BottomNavItem[] => {
     isOwner
       ? {
           id: 'reports',
-          title: 'Reportes',
+          title: t('nav.reportsShort'),
           icon: TrendingUp,
           active: location.pathname === '/revenue-report',
           onClick: () => navigate('/revenue-report'),
         }
       : {
           id: 'reports',
-          title: 'Historial',
+          title: t('nav.historyShort'),
           icon: History,
           active: location.pathname === '/order-history',
           onClick: () => navigate('/order-history'),
@@ -46,7 +44,7 @@ export const useMobileBottomNavItems = (): BottomNavItem[] => {
     isOwner
       ? {
           id: 'stores',
-          title: 'Sucursales',
+          title: t('nav.stores'),
           icon: Building2,
           active: location.pathname === '/stores',
           onClick: () => navigate('/stores'),

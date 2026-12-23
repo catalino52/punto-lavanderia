@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useTheme } from 'next-themes';
 import { Moon, Sun } from 'lucide-react';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { cn } from '@/lib/utils';
 
 interface ThemeToggleProps {
@@ -17,6 +18,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
   showLabel = false,
 }) => {
   const { resolvedTheme, setTheme } = useTheme();
+  const { t } = useLanguage();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -45,7 +47,7 @@ export const ThemeToggle: React.FC<ThemeToggleProps> = ({
       ) : (
         <Moon className="h-4 w-4 text-slate-700" />
       )}
-      {showLabel && <span>{isDark ? 'Claro' : 'Oscuro'}</span>}
+      {showLabel && <span>{isDark ? t('theme.light', 'Claro') : t('theme.dark', 'Oscuro')}</span>}
     </button>
   );
 };

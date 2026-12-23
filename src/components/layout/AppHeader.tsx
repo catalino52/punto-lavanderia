@@ -19,6 +19,7 @@ import { StoreSelector } from '@/components/stores/StoreSelector';
 import { PWAInstallButton } from '@/components/ui/PWAInstallButton';
 import { ChangePasswordDialog } from '@/components/auth/ChangePasswordDialog';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
 
 export const AppHeader: React.FC = () => {
   const { user, signOut } = useAuth();
@@ -293,6 +294,7 @@ export const AppHeader: React.FC = () => {
 
           {/* Right Section */}
           <div className="flex items-center gap-2">
+            <LanguageSelector compact />
             <ThemeToggle />
             {/* Store Selector for Owners */}
             {isOwner && (

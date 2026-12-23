@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   Dialog,
   DialogContent,
@@ -125,6 +127,7 @@ const MarkCell: React.FC<{ cell: ComparisonCell }> = ({ cell }) => {
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const { isInstallable, promptInstall } = usePWAInstall();
   const [weightKg, setWeightKg] = useState(2.4);
   const [stepIndex, setStepIndex] = useState(2);
@@ -154,11 +157,15 @@ export const LandingPage: React.FC = () => {
             <span>Punto Lavandería</span>
           </a>
           <nav className="pl-nav">
-            <a href="#vista">Vista real</a>
-            <a href="#funciones">Funciones</a>
-            <a href="#comparar">Comparativa</a>
-            <a href="#faq">Preguntas</a>
+            <a href="#vista">{t('landing.viewReal')}</a>
+            <a href="#funciones">{t('landing.features')}</a>
+            <a href="#comparar">{t('landing.compare')}</a>
+            <a href="#faq">{t('landing.faq')}</a>
           </nav>
+          <LanguageSelector
+            compact
+            className="pl-btn !border-[var(--pl-line)] !bg-[var(--pl-card)] !text-[var(--pl-txt)]"
+          />
           <ThemeToggle
             showLabel
             className="pl-btn !border-[var(--pl-line)] !bg-[var(--pl-card)] !text-[var(--pl-txt)] hover:!opacity-90"
@@ -169,14 +176,14 @@ export const LandingPage: React.FC = () => {
             data-install
             onClick={handleInstallClick}
           >
-            ⬇ Instalar App
+            ⬇ {t('nav.installApp')}
           </button>
           <button
             type="button"
             className="pl-btn pri"
             onClick={() => navigate('/login')}
           >
-            Iniciar Sesión
+            {t('auth.login')}
           </button>
         </div>
       </header>
@@ -198,10 +205,10 @@ export const LandingPage: React.FC = () => {
                 className="pl-btn pri lg"
                 onClick={() => navigate('/login?tab=signup')}
               >
-                Comenzar Ahora →
+                {t('landing.getStarted')}
               </button>
               <a className="pl-btn lg" href="#vista">
-                Ver Cómo Funciona
+                {t('landing.howItWorks')}
               </a>
             </div>
             <p className="pl-note">
