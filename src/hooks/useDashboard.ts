@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
+import { authService } from '@/services/authService';
 import { useStore } from '@/contexts/StoreContext';
 import { useToast } from '@/hooks/use-toast';
 
@@ -45,11 +46,12 @@ export const useDashboard = () => {
     }
 
     if (!isBackendConfigured) {
+      const isDemoUser = authService.getCurrentUser()?.id === 'demo-owner-001';
       setMetrics({
-        todayOrders: { count: 12, changeFromYesterday: 15 },
-        todayRevenue: { amount: 12450, changeFromYesterday: 12 },
-        todayCustomers: { count: 8, changeFromYesterday: 10 },
-        pendingOrders: { count: 3, needsAttention: true },
+        todayOrders: { count: isDemoUser ? 12 : 0, changeFromYesterday: isDemoUser ? 15 : 0 },
+        todayRevenue: { amount: isDemoUser ? 12450 : 0, changeFromYesterday: isDemoUser ? 12 : 0 },
+        todayCustomers: { count: isDemoUser ? 8 : 0, changeFromYesterday: isDemoUser ? 10 : 0 },
+        pendingOrders: { count: isDemoUser ? 3 : 0, needsAttention: isDemoUser },
       });
       setRecentOrders([]);
       setLoading(false);

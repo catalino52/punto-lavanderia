@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useStore } from '@/contexts/StoreContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
+import { authService } from '@/services/authService';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -155,6 +156,12 @@ export const CustomersPage: React.FC = () => {
 
     setLoading(true);
     if (!isBackendConfigured) {
+      if (authService.getCurrentUser()?.id !== 'demo-owner-001') {
+        setCustomers([]);
+        setPagination((prev) => ({ ...prev, currentPage: 1, totalCount: 0, totalPages: 1 }));
+        setLoading(false);
+        return;
+      }
       const now = new Date().toISOString();
       const demoCustomers: Customer[] = [
         {

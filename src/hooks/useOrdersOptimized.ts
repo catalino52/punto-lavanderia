@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient, useInfiniteQuery } from '@tanstack/react-query';
 import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
+import { authService } from '@/services/authService';
 import { useToast } from '@/hooks/use-toast';
 import { useStore } from '@/contexts/StoreContext';
 
@@ -96,6 +97,9 @@ export const useOrdersInfinite = (filters?: OrderFilters) => {
         }
 
         if (!isBackendConfigured) {
+          if (authService.getCurrentUser()?.id !== 'demo-owner-001') {
+            return { data: [], count: 0, nextCursor: null, hasNextPage: false };
+          }
           const now = new Date();
           const demoOrders: Order[] = [
             {

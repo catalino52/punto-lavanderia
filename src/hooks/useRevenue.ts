@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase, isBackendConfigured } from '@/integrations/supabase/client';
+import { authService } from '@/services/authService';
 import { useStore } from '@/contexts/StoreContext';
 import { useToast } from './use-toast';
 
@@ -55,14 +56,15 @@ export const useRevenueSummary = (startDate: string, endDate: string) => {
       }
 
       if (!isBackendConfigured) {
+        const isDemoUser = authService.getCurrentUser()?.id === 'demo-owner-001';
         return {
-          grossProfit: 12450,
-          totalDeductions: 2350,
-          netProfit: 10100,
-          paymentMethods: { cash: 7450, qris: 3000, transfer: 2000 },
+          grossProfit: isDemoUser ? 12450 : 0,
+          totalDeductions: isDemoUser ? 2350 : 0,
+          netProfit: isDemoUser ? 10100 : 0,
+          paymentMethods: { cash: isDemoUser ? 7450 : 0, qris: isDemoUser ? 3000 : 0, transfer: isDemoUser ? 2000 : 0 },
           deductions: {
-            detergent: 1350,
-            gas: 1000,
+            detergent: isDemoUser ? 1350 : 0,
+            gas: isDemoUser ? 1000 : 0,
             electricity: 0,
             promo: 0,
             maintenance: 0,
@@ -166,6 +168,9 @@ export const useExpenses = (startDate?: string, endDate?: string) => {
       }
 
       if (!isBackendConfigured) {
+        if (authService.getCurrentUser()?.id !== 'demo-owner-001') {
+          return [];
+        }
         const today = new Date().toISOString().split('T')[0];
         return [
           {
@@ -357,7 +362,7 @@ export const useTodayExpenses = () => {
       }
 
       if (!isBackendConfigured) {
-        return 2350;
+        return authService.getCurrentUser()?.id === 'demo-owner-001' ? 2350 : 0;
       }
 
       const today = new Date().toISOString().split('T')[0];
