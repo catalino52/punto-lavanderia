@@ -45,6 +45,8 @@ interface FloatingOrderSummaryProps {
   calculateFinishDate: (service: any, dropOffDate?: Date) => Date;
   calculateDynamicItemFinishDate?: (item: DynamicOrderItemData, dropOffDate?: Date) => Date;
   updateQuantity?: (serviceId: string, quantity: number, serviceType: 'unit' | 'kilo' | 'combined') => void;
+  updatePrice?: (serviceId: string, price: number, serviceType: 'unit' | 'kilo' | 'combined') => void;
+  updateDynamicPrice?: (index: number, price: number) => void;
   removeFromOrder?: (serviceId: string, serviceType: 'unit' | 'kilo' | 'combined') => void;
   removeDynamicItem?: (index: number) => void;
   discountAmount: number;
@@ -71,6 +73,8 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
   calculateFinishDate,
   calculateDynamicItemFinishDate,
   updateQuantity,
+  updatePrice,
+  updateDynamicPrice,
   removeFromOrder,
   removeDynamicItem,
   discountAmount,
@@ -383,10 +387,29 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                 <div key={`${item.service.id}-${item.serviceType}-${index}`} className="flex items-center justify-between p-1.5 sm:p-2 bg-muted/50 rounded-lg">
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-medium text-foreground truncate">{item.service.name}</h5>
-                    <p className="text-xs text-muted-foreground">
-                      RD${item.service.price.toLocaleString('es-DO')} × {item.serviceType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unidad${item.quantity !== 1 ? 'es' : ''}`}
-                    </p>
-                    <p className="text-xs text-pos-success">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                      <span>{item.serviceType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} ud.`} × RD$</span>
+                      {updatePrice ? (
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={item.service.price}
+                          onChange={(e) => {
+                            const parsed = parseFloat(e.target.value);
+                            updatePrice(item.service.id, Number.isNaN(parsed) ? 0 : Math.max(0, parsed), item.serviceType);
+                          }}
+                          aria-label={`Precio de ${item.service.name}`}
+                          className="h-7 w-24 rounded-[8px] border-primary bg-background px-2 text-xs font-medium text-foreground"
+                        />
+                      ) : (
+                        <span>{item.service.price.toLocaleString('es-DO')}</span>
+                      )}
+                      <span className="ml-auto font-semibold text-foreground">
+                        RD${(item.service.price * item.quantity).toLocaleString('es-DO')}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-pos-success mt-0.5">
                       Listo: {formatDate(calculateFinishDate(item.service, dropOffDate))}
                     </p>
                   </div>
@@ -465,10 +488,29 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                 <div key={`dynamic-${item.id}-${index}`} className="flex items-center justify-between p-1.5 sm:p-2 bg-accent/10 border border-accent/30 rounded-lg">
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-medium text-foreground truncate">{item.itemName}</h5>
-                    <p className="text-xs text-muted-foreground">
-                      RD${item.price.toLocaleString('es-DO')} × {item.unitType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unidad${item.quantity !== 1 ? 'es' : ''}`}
-                    </p>
-                    <p className="text-xs text-pos-success">
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                      <span>{item.unitType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} ud.`} × RD$</span>
+                      {updateDynamicPrice ? (
+                        <Input
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={item.price}
+                          onChange={(e) => {
+                            const parsed = parseFloat(e.target.value);
+                            updateDynamicPrice(index, Number.isNaN(parsed) ? 0 : Math.max(0, parsed));
+                          }}
+                          aria-label={`Precio de ${item.itemName}`}
+                          className="h-7 w-24 rounded-[8px] border-primary bg-background px-2 text-xs font-medium text-foreground"
+                        />
+                      ) : (
+                        <span>{item.price.toLocaleString('es-DO')}</span>
+                      )}
+                      <span className="ml-auto font-semibold text-foreground">
+                        RD${(item.price * item.quantity).toLocaleString('es-DO')}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-pos-success mt-0.5">
                       Listo: {calculateDynamicItemFinishDate ? formatDate(calculateDynamicItemFinishDate(item, dropOffDate)) : '-'}
                     </p>
                   </div>

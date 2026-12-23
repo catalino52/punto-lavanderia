@@ -407,6 +407,29 @@ export const EnhancedLaundryPOS = () => {
     }));
   };
 
+  // Update unit price directly from the order summary (cart)
+  const updateServicePrice = (serviceId: string, price: number, serviceType: 'unit' | 'kilo' | 'combined') => {
+    const safePrice = Math.max(0, Number.isFinite(price) ? price : 0);
+    setCurrentOrder(prev => prev.map(item => {
+      if (item.service.id === serviceId && item.serviceType === serviceType) {
+        return {
+          ...item,
+          service: { ...item.service, price: safePrice },
+          totalPrice: Math.round(safePrice * item.quantity * 100) / 100,
+        };
+      }
+      return item;
+    }));
+  };
+
+  // Update custom item price directly from the order summary (cart)
+  const updateDynamicItemPrice = (index: number, price: number) => {
+    const safePrice = Math.max(0, Number.isFinite(price) ? price : 0);
+    setDynamicItems(prev => prev.map((item, i) => (
+      i === index ? { ...item, price: safePrice } : item
+    )));
+  };
+
   // Remove service item from order
   const removeServiceFromOrder = (serviceId: string, serviceType: 'unit' | 'kilo' | 'combined') => {
     setCurrentOrder(prev => prev.filter(item => 
@@ -898,6 +921,8 @@ export const EnhancedLaundryPOS = () => {
           calculateFinishDate={calculateFinishDate}
           calculateDynamicItemFinishDate={calculateDynamicItemFinishDate}
           updateQuantity={updateQuantity}
+          updatePrice={updateServicePrice}
+          updateDynamicPrice={updateDynamicItemPrice}
           removeFromOrder={removeServiceFromOrder}
           removeDynamicItem={removeDynamicItem}
           discountAmount={discountAmount}
@@ -939,6 +964,8 @@ export const EnhancedLaundryPOS = () => {
         calculateFinishDate={calculateFinishDate}
         calculateDynamicItemFinishDate={calculateDynamicItemFinishDate}
         updateQuantity={updateQuantity}
+        updatePrice={updateServicePrice}
+        updateDynamicPrice={updateDynamicItemPrice}
         removeFromOrder={removeServiceFromOrder}
         removeDynamicItem={removeDynamicItem}
         discountAmount={discountAmount}
