@@ -303,12 +303,10 @@ export const AppSidebar: React.FC = () => {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Footer with 3-Theme Switcher + User Profile */}
-      <SidebarFooter className={`border-t border-sidebar-border space-y-2 ${isCollapsed ? 'p-2 items-center' : 'p-3'}`}>
-        {isCollapsed ? (
-          <ThemeToggle className="h-9 w-9 p-0 rounded-full" />
-        ) : (
-          <ThemeToggle variant="segmented" className="w-full" />
+      {/* Footer with compact theme icon + User Profile */}
+      <SidebarFooter className={`border-t border-sidebar-border space-y-2 ${isCollapsed ? 'p-2 items-center' : 'p-2.5'}`}>
+        {isCollapsed && (
+          <ThemeToggle variant="menu" className="h-9 w-9" />
         )}
         <SidebarMenu>
           <SidebarMenuItem>
@@ -370,14 +368,17 @@ export const AppSidebar: React.FC = () => {
             <LogOut className="h-4 w-4" />
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={handleSignOut}
-            className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent"
-          >
-            <LogOut className="h-3.5 w-3.5" />
-            Cerrar sesión
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="flex flex-1 items-center justify-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+              Cerrar sesión
+            </button>
+            <ThemeToggle variant="menu" className="h-9 w-9 flex-shrink-0 rounded-[10px]" />
+          </div>
         )}
       </SidebarFooter>
     </Sidebar>
