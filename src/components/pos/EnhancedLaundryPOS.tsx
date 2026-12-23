@@ -732,8 +732,10 @@ export const EnhancedLaundryPOS = () => {
         </Card>
       )}
 
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_350px] gap-4 items-start">
+      <div className="space-y-4 min-w-0">
       {/* Customer Information */}
-      <Card className="shadow-medium rounded-2xl border-border/80 animate-fade-in">
+      <Card className="rounded-[14px] border border-border bg-card animate-fade-in">
         <CardHeader className="p-3 pb-2 sm:p-6 sm:pb-4">
           <CardTitle className="flex items-center gap-1.5 text-base sm:gap-2 sm:text-lg">
             <User className="h-4 w-4 flex-shrink-0 text-primary sm:h-5 sm:w-5" />
@@ -892,8 +894,45 @@ export const EnhancedLaundryPOS = () => {
           </CollapsibleContent>
         </Collapsible>
       </Card>
+      </div>
 
-      {/* FloatingOrderSummary instead of fixed Current Order card */}
+      {/* Desktop sticky order summary column */}
+      <div className="hidden lg:block">
+        <FloatingOrderSummary
+          layout="sidebar"
+          currentOrder={currentOrder.map(item => ({
+            service: item.service,
+            quantity: item.quantity,
+            serviceType: item.serviceType,
+            weight: item.weight,
+            totalPrice: item.totalPrice,
+          }))}
+          dynamicItems={dynamicItems}
+          getTotalPrice={getTotalPrice}
+          getOrderCompletionTime={getOrderCompletionTime}
+          formatDate={formatDate}
+          dropOffDate={dropOffDate}
+          onProcessPayment={processPayment}
+          onCreateDraft={createDraftOrder}
+          onOpenServicePopup={() => serviceSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+          isProcessing={createOrderMutation.isPending || isQueuingOffline}
+          customerName={customerName}
+          customerPhone={customerPhone}
+          calculateFinishDate={calculateFinishDate}
+          calculateDynamicItemFinishDate={calculateDynamicItemFinishDate}
+          updateQuantity={updateQuantity}
+          removeFromOrder={removeServiceFromOrder}
+          removeDynamicItem={removeDynamicItem}
+          discountAmount={discountAmount}
+          pointsRedeemed={pointsRedeemed}
+          onDiscountChange={setDiscountAmount}
+          onPointsRedeemedChange={setPointsRedeemed}
+        />
+      </div>
+      </div>
+
+      {/* Mobile floating summary */}
+      <div className="lg:hidden">
       <FloatingOrderSummary
         currentOrder={currentOrder.map(item => ({
           service: item.service,
@@ -923,6 +962,7 @@ export const EnhancedLaundryPOS = () => {
         onDiscountChange={setDiscountAmount}
         onPointsRedeemedChange={setPointsRedeemed}
       />
+      </div>
 
       {/* Cash Payment Dialog */}
       <CashPaymentDialog

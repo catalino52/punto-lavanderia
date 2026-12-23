@@ -50,6 +50,7 @@ interface FloatingOrderSummaryProps {
   pointsRedeemed: number;
   onDiscountChange: (amount: number) => void;
   onPointsRedeemedChange: (points: number) => void;
+  layout?: 'floating' | 'sidebar';
 }
 
 export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
@@ -74,6 +75,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
   pointsRedeemed,
   onDiscountChange,
   onPointsRedeemedChange,
+  layout = 'floating',
 }) => {
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState<string>('cash');
   const [discountType, setDiscountType] = useState<'custom' | 'points'>('custom');
@@ -192,6 +194,21 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
   const discountError = discountAmount > getTotalPrice();
 
   if (currentOrder.length === 0 && dynamicItems.length === 0) {
+    if (layout === 'sidebar') {
+      return (
+        <Card className="sticky top-[72px] rounded-[14px] border border-border bg-card">
+          <CardContent className="p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <ShoppingCart className="h-4 w-4 text-primary" />
+              <h2 className="text-[17px] font-bold text-foreground">Resumen del pedido</h2>
+            </div>
+            <p className="text-[13px] text-muted-foreground">
+              Agrega un servicio para empezar.
+            </p>
+          </CardContent>
+        </Card>
+      );
+    }
     return null;
   }
 
@@ -203,9 +220,8 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
     return amount.toLocaleString('es-DO');
   };
 
-  // Collapsed: a compact bar that summarizes the cart without covering the
-  // page underneath - tap it to see items, discount, and payment options.
-  if (!isExpanded) {
+  // En desktop (layout="sidebar"), el resumen permanece fijo en la columna derecha.
+  if (layout === 'floating' && !isExpanded) {
     return (
       <div className="fixed bottom-1 sm:bottom-4 left-1 sm:left-4 right-1 sm:right-4 z-50 max-w-lg mx-auto">
         <div className="relative">
@@ -230,17 +246,33 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
     );
   }
 
+  const isSidebar = layout === 'sidebar';
+
   return (
-    <div className="fixed bottom-1 sm:bottom-4 left-1 sm:left-4 right-1 sm:right-4 z-50 max-w-lg mx-auto">
+    <div
+      className={
+        isSidebar
+          ? 'sticky top-[72px]'
+          : 'fixed bottom-1 sm:bottom-4 left-1 sm:left-4 right-1 sm:right-4 z-50 max-w-lg mx-auto'
+      }
+    >
       <div className="relative">
-        <div className="absolute -top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-primary/30" />
-        <Card className="rounded-t-2xl border-2 border-t-2 border-dashed border-primary/25 bg-card shadow-2xl animate-slide-up">
-        <CardContent className="p-2 sm:p-4">
+        {!isSidebar && (
+          <div className="absolute -top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-primary/30" />
+        )}
+        <Card
+          className={
+            isSidebar
+              ? 'rounded-[14px] border border-border bg-card'
+              : 'rounded-t-2xl border-2 border-t-2 border-dashed border-primary/25 bg-card shadow-2xl animate-slide-up'
+          }
+        >
+        <CardContent className="p-3 sm:p-4">
           {/* Order Count Badge */}
           <div className="flex items-center justify-between mb-2 sm:mb-3">
             <div className="flex items-center gap-2">
               <ShoppingCart className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
-              <span className="font-semibold text-foreground text-sm sm:text-base">Pedido Actual</span>
+              <span className="font-semibold text-foreground text-sm sm:text-base">Resumen del pedido</span>
               <Badge
                 variant="secondary"
                 className={`text-xs sm:text-sm transition-colors ${
@@ -250,18 +282,20 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                 {itemCount} art.
               </Badge>
             </div>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setIsExpanded(false);
-                onOpenServicePopup?.();
-              }}
-              className="h-7 w-7 p-0 text-muted-foreground hover:bg-muted flex-shrink-0"
-              title="Ocultar para agregar otro servicio"
-            >
-              <ChevronDown className="h-4 w-4" />
-            </Button>
+            {!isSidebar && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setIsExpanded(false);
+                  onOpenServicePopup?.();
+                }}
+                className="h-7 w-7 p-0 text-muted-foreground hover:bg-muted flex-shrink-0"
+                title="Ocultar para agregar otro servicio"
+              >
+                <ChevronDown className="h-4 w-4" />
+              </Button>
+            )}
           </div>
 
           {/* Estimated Completion */}

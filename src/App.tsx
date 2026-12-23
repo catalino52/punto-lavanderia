@@ -44,6 +44,7 @@ const App = () => (
   <ThemeProvider
     attribute="class"
     defaultTheme="dark"
+    themes={['light', 'dark', 'ocean']}
     enableSystem={false}
     storageKey="punto-lavanderia-theme"
   >

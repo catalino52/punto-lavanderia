@@ -150,14 +150,13 @@ export const AppSidebar: React.FC = () => {
     <Sidebar collapsible="offcanvas">
       {/* Header with Logo */}
       <SidebarHeader className="border-b border-sidebar-border">
-        <div className="flex items-center gap-2 px-2 py-2.5">
+        <div className="flex items-center gap-2.5 px-2 py-2.5">
           <div className="w-8 h-8 rounded-full border-[4px] border-primary bg-primary/15 flex-shrink-0 shadow-sm" />
           <div className="flex-1 min-w-0">
-            <h1 className="text-sm font-extrabold tracking-tight text-sidebar-foreground truncate">Punto Lavandería</h1>
-            <p className="text-[10px] font-medium text-muted-foreground truncate">Sistema POS</p>
+            <h1 className="text-[15px] font-extrabold tracking-tight text-sidebar-foreground truncate">Punto Lavandería</h1>
+            <p className="text-[11px] font-medium text-muted-foreground truncate">Sistema POS</p>
           </div>
           <LanguageSelector compact />
-          <ThemeToggle className="h-8 w-8 p-0 flex-shrink-0 rounded-full" />
         </div>
       </SidebarHeader>
 
@@ -271,8 +270,9 @@ export const AppSidebar: React.FC = () => {
         </SidebarGroup>
       </SidebarContent>
 
-      {/* Footer with User Profile */}
-      <SidebarFooter className="border-t border-sidebar-border">
+      {/* Footer with 3-Theme Switcher + User Profile */}
+      <SidebarFooter className="border-t border-sidebar-border space-y-2 p-3">
+        <ThemeToggle variant="segmented" className="w-full" />
         <SidebarMenu>
           <SidebarMenuItem>
             <DropdownMenu>
@@ -322,6 +322,14 @@ export const AppSidebar: React.FC = () => {
             </DropdownMenu>
           </SidebarMenuItem>
         </SidebarMenu>
+        <button
+          type="button"
+          onClick={handleSignOut}
+          className="flex w-full items-center justify-center gap-2 rounded-[10px] border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary hover:bg-accent"
+        >
+          <LogOut className="h-3.5 w-3.5" />
+          Cerrar sesión
+        </button>
       </SidebarFooter>
     </Sidebar>
   );
