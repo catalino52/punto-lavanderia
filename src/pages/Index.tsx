@@ -11,16 +11,15 @@ const Index = () => {
   return (
     <div className="space-y-4 sm:space-y-8">
       {/* Page Header */}
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold text-foreground sm:text-2xl">Nuevo Pedido</h1>
-          <p className="hidden text-muted-foreground sm:block">Crea un nuevo pedido de lavandería</p>
+          <h1 className="truncate text-[25px] font-bold leading-tight text-foreground">Nuevo Pedido</h1>
+          <p className="text-[13px] text-muted-foreground">Crea un pedido de lavandería</p>
         </div>
         <Button
-          variant="default"
+          variant="outline"
           onClick={() => navigate('/order-history')}
-          className="flex-shrink-0 gap-2 bg-primary text-primary-foreground hover:bg-primary/90"
-          size="sm"
+          className="flex-shrink-0 gap-2 rounded-[10px] border-border bg-card hover:border-primary"
         >
           <History className="h-4 w-4" />
           <span className="hidden sm:inline">Historial de Pedidos</span>

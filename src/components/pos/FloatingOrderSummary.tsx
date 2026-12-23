@@ -196,15 +196,54 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
   if (currentOrder.length === 0 && dynamicItems.length === 0) {
     if (layout === 'sidebar') {
       return (
-        <Card className="sticky top-[72px] rounded-[14px] border border-border bg-card">
-          <CardContent className="p-4 space-y-2">
-            <div className="flex items-center gap-2">
-              <ShoppingCart className="h-4 w-4 text-primary" />
-              <h2 className="text-[17px] font-bold text-foreground">Resumen del pedido</h2>
-            </div>
+        <Card className="sticky top-6 rounded-[14px] border border-border bg-card">
+          <CardContent className="p-[18px] space-y-3">
+            <h2 className="text-[17px] font-bold text-foreground">Resumen del pedido</h2>
             <p className="text-[13px] text-muted-foreground">
               Agrega un servicio para empezar.
             </p>
+            <div className="flex items-center justify-between border-b border-border py-2 text-sm">
+              <span className="text-muted-foreground">Subtotal</span>
+              <b className="text-foreground">RD$0</b>
+            </div>
+            <div>
+              <label className="mb-1 block text-[13px] text-muted-foreground">Descuento (RD$)</label>
+              <Input
+                type="number"
+                min="0"
+                value={customDiscount}
+                onChange={(e) => handleCustomDiscountChange(e.target.value)}
+                className="rounded-[10px] bg-background"
+              />
+            </div>
+            <div className="flex items-center justify-between border-b border-border py-2">
+              <b className="text-foreground">Total</b>
+              <b className="text-[22px] text-foreground">RD$0</b>
+            </div>
+            <div>
+              <label className="mb-1 block text-[13px] text-muted-foreground">Abono ahora (RD$)</label>
+              <Input type="number" min="0" disabled className="rounded-[10px] bg-background" />
+            </div>
+            <div>
+              <label className="mb-1 block text-[13px] text-muted-foreground">Método de pago</label>
+              <select
+                value={selectedPaymentMethod}
+                onChange={(e) => setSelectedPaymentMethod(e.target.value)}
+                className="w-full rounded-[10px] border border-border bg-background px-3 py-2.5 text-sm text-foreground"
+              >
+                <option value="cash">Efectivo</option>
+                <option value="qris">Tarjeta</option>
+                <option value="transfer">Transferencia</option>
+              </select>
+            </div>
+            <div className="flex justify-end gap-2 pt-2">
+              <Button type="button" variant="outline" disabled className="rounded-[10px]">
+                Limpiar
+              </Button>
+              <Button type="button" disabled className="rounded-[10px] font-semibold">
+                Crear pedido
+              </Button>
+            </div>
           </CardContent>
         </Card>
       );

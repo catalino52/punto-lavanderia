@@ -743,11 +743,11 @@ export const EnhancedLaundryPOS = () => {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 p-3 pt-0 sm:space-y-4 sm:p-6 sm:pt-0">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
             <div>
-              <div className="flex items-center justify-between mb-1.5 sm:mb-2">
-                <label className="text-xs font-medium text-muted-foreground sm:text-sm">
-                  Número de Teléfono
+              <div className="flex items-center justify-between mb-1.5">
+                <label className="text-[13px] font-medium text-muted-foreground">
+                  Teléfono
                 </label>
                 {customerPhone && customerName && (
                   <Button
@@ -767,7 +767,7 @@ export const EnhancedLaundryPOS = () => {
                   <CheckCircle className="h-4 w-4 absolute right-3 top-3 text-pos-success" />
                 )}
                 <Input
-                  placeholder="Teléfono o nombre del cliente"
+                  placeholder="809-000-0000"
                   value={customerPhone}
                   onChange={(e) => {
                     const newValue = e.target.value;
@@ -784,10 +784,10 @@ export const EnhancedLaundryPOS = () => {
                       setShowResults(true);
                     }
                   }}
-                  className="pl-10 pr-10 rounded-xl"
+                  className="pl-10 pr-10 rounded-[10px] bg-background"
                 />
                 {showResults && searchResults.length > 0 && (
-                  <div ref={dropdownRef} className="absolute z-10 w-full mt-1 bg-card border border-border rounded-xl shadow-strong max-h-60 overflow-y-auto">
+                  <div ref={dropdownRef} className="absolute z-10 w-full mt-1 bg-card border border-border rounded-[10px] shadow-strong max-h-60 overflow-y-auto">
                     {searchResults.map((customer) => (
                       <div
                         key={customer.id}
@@ -804,19 +804,19 @@ export const EnhancedLaundryPOS = () => {
               </div>
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-muted-foreground sm:mb-2 sm:text-sm">
-                Nombre del Cliente
+              <label className="mb-1.5 block text-[13px] font-medium text-muted-foreground">
+                Nombre del cliente
               </label>
               <Input
-                placeholder="Ingresa el nombre del cliente..."
+                placeholder="Nombre y apellido"
                 value={customerName}
                 onChange={(e) => setCustomerName(e.target.value)}
-                className="rounded-xl"
+                className="rounded-[10px] bg-background"
               />
             </div>
-            <div className="md:col-span-2">
-              <label className="mb-1.5 block text-xs font-medium text-muted-foreground sm:mb-2 sm:text-sm">
-                Fecha y Hora de Recepción
+            <div>
+              <label className="mb-1.5 block text-[13px] font-medium text-muted-foreground">
+                Fecha y hora de recepción
               </label>
               <Input
                 type="datetime-local"
@@ -835,11 +835,8 @@ export const EnhancedLaundryPOS = () => {
                     setDropOffDate(localDate);
                   }
                 }}
-                className="w-full rounded-xl"
+                className="w-full rounded-[10px] bg-background"
               />
-              <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">
-                Esto afecta la fecha estimada de entrega para todos los servicios
-              </p>
             </div>
           </div>
 
@@ -864,36 +861,16 @@ export const EnhancedLaundryPOS = () => {
         </CardContent>
       </Card>
 
-      {/* Add Service Section */}
-      <Card ref={serviceSectionRef} className="shadow-medium rounded-2xl border-border/80 animate-scale-in">
-        <Collapsible open={isServiceSectionExpanded} onOpenChange={setIsServiceSectionExpanded}>
-          <CollapsibleTrigger asChild>
-            <button
-              type="button"
-              className="flex w-full items-center justify-between gap-2 p-3 text-left sm:p-6"
-            >
-              <span className="flex items-center gap-1.5 text-sm font-semibold sm:gap-2 sm:text-base">
-                <Plus className="h-4 w-4 flex-shrink-0 text-primary" />
-                Agregar Servicios y Artículos
-              </span>
-              <ChevronDown
-                className={`h-4 w-4 flex-shrink-0 text-muted-foreground transition-transform ${isServiceSectionExpanded ? 'rotate-180' : ''}`}
-              />
-            </button>
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <CardContent className="p-3 pt-0 sm:p-6 sm:pt-0">
-              <InlineServiceSelector
-                quantities={quantities}
-                onQuantityChange={setServiceQuantity}
-                onAddCustomItem={addCustomItemToOrder}
-                disabled={!customerName || !customerPhone}
-                dropOffDate={dropOffDate}
-              />
-            </CardContent>
-          </CollapsibleContent>
-        </Collapsible>
-      </Card>
+      {/* Servicios disponibles + Artículo personalizado (siempre visibles como en el diseño) */}
+      <div ref={serviceSectionRef}>
+        <InlineServiceSelector
+          quantities={quantities}
+          onQuantityChange={setServiceQuantity}
+          onAddCustomItem={addCustomItemToOrder}
+          disabled={!customerName || !customerPhone}
+          dropOffDate={dropOffDate}
+        />
+      </div>
       </div>
 
       {/* Desktop sticky order summary column */}

@@ -20,12 +20,12 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const bottomNavItems = useMobileBottomNavItems();
 
   return (
-    <SidebarProvider defaultOpen={false}>
+    <SidebarProvider defaultOpen={true}>
       <AppSidebar />
       <SidebarInset className="w-full overflow-x-hidden bg-background text-foreground">
-        {/* Top Header Bar with trigger */}
+        {/* Top Header Bar: compacta en móvil, mínima en desktop */}
         <header
-          className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-4"
+          className="sticky top-0 z-40 flex min-h-14 shrink-0 items-center gap-2 border-b border-border bg-card px-4 md:hidden"
           style={{ paddingTop: 'env(safe-area-inset-top)' }}
         >
           <SidebarTrigger className="-ml-1" />
@@ -42,10 +42,8 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
             className="gap-1.5 shrink-0"
           >
             <Plus className="h-4 w-4" />
-            <span className="hidden sm:inline">Nuevo Pedido</span>
-            <span className="sm:hidden">Pedido</span>
+            <span>Pedido</span>
           </Button>
-          {/* Store Selector for Owners */}
           {isOwner && (
             <div className="shrink-0">
               <StoreSelector />

@@ -50,9 +50,11 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
   disabled = false,
   dropOffDate = new Date(),
 }) => {
-  // Draft custom items being composed - cleared per-item once added to the order,
-  // never a staging area for the real cart (services add straight to the order).
-  const [dynamicItems, setDynamicItems] = useState<DynamicItem[]>([]);
+  // Draft inline para artículo personalizado (siempre visible debajo de servicios).
+  const [customName, setCustomName] = useState('');
+  const [customPrice, setCustomPrice] = useState('');
+  const [customQty, setCustomQty] = useState('1');
+  const [cardQty, setCardQty] = useState<Record<string, string>>({});
   const [searchTerm, setSearchTerm] = useState('');
   const { data: servicesData = [], isLoading } = useServices();
 
@@ -205,377 +207,174 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
     setDynamicItems(prev => prev.filter(i => i.id !== id));
   };
 
+  const getInputQty = (serviceId: string) => cardQty[serviceId] ?? '1';
+
+  const handleAddService = (service: Service, type: 'unit' | 'kilo') => {
+    const raw = parseFloat(getInputQty(service.id));
+    const amount = Number.isFinite(raw) && raw > 0 ? raw : 1;
+    const current = getQuantity(service.id, type);
+    const next = type === 'kilo' ? Math.round((current + amount) * 10) / 10 : current + Math.max(1, Math.round(amount));
+    onQuantityChange(service, type, next);
+  };
+
+  const handleAddCustomInline = () => {
+    const trimmed = customName.trim();
+    const price = parseFloat(customPrice);
+    const qty = parseFloat(customQty);
+    if (!trimmed || !(price > 0) || !(qty > 0)) return;
+    onAddCustomItem({
+      id: `dynamic-${Date.now()}`,
+      itemName: trimmed,
+      durationValue: 2,
+      durationUnit: 'days',
+      price,
+      quantity: qty,
+      unitType: 'unit',
+    });
+    setCustomName('');
+    setCustomPrice('');
+    setCustomQty('1');
+  };
+
   return (
-    <div className="space-y-3 sm:space-y-4">
-      <Tabs defaultValue="services" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="services" className="text-xs sm:text-sm">Servicios Disponibles</TabsTrigger>
-          <TabsTrigger value="custom" className="text-xs sm:text-sm">Artículo Personalizado</TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="services" className="mt-3 sm:mt-4">
-          <div className="space-y-3">
-            {services.length > 3 && (
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Buscar servicio o producto..."
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-            )}
-
-            <div className="max-h-[50vh] space-y-4 overflow-y-auto pr-1 sm:max-h-[420px]">
-              {isLoading ? (
-                <div className="text-center py-4">Cargando servicios...</div>
-              ) : services.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p>No hay servicios disponibles.</p>
-                  <p className="text-sm">Puedes crear un artículo personalizado en la otra pestaña.</p>
-                </div>
-              ) : !hasSearchResults ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  <p>No se encontraron servicios para esta búsqueda.</p>
-                </div>
-              ) : (
-                <>
-                  {/* Services Section */}
-                  {filteredServiceItems.length > 0 && (
-                    <div className="space-y-2 sm:space-y-3">
-                      <span className="inline-block rounded-full bg-pos-highlight/30 px-2.5 py-1 text-xs font-semibold text-primary">
-                        Servicios de Lavandería
-                      </span>
-                      {filteredServiceItems.map((service) => (
-                        <Card key={service.id} className="p-2.5 sm:p-4">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <h3 className="truncate text-sm font-semibold sm:text-base">{service.name}</h3>
-                                <Badge className={`${getCategoryColor(service.category)} px-1.5 py-0 text-[10px] sm:text-xs`}>
-                                  {getCategoryLabel(service.category)}
-                                </Badge>
-                              </div>
-                              {service.durationValue > 0 && (
-                                <p className="mt-0.5 flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground sm:text-xs">
-                                  <Clock className="h-3 w-3 flex-shrink-0" />
-                                  {service.duration}
-                                  <span className="text-pos-success">
-                                    · Listo {formatDate(calculateFinishDate(service.durationValue, service.durationUnit))}
-                                  </span>
-                                </p>
-                              )}
-                            </div>
-                            <div className="flex-shrink-0 text-right">
-                              {service.supportsUnit && service.price && (
-                                <div className="text-sm font-semibold text-primary sm:text-base">
-                                  RD${service.price.toLocaleString('es-DO')}
-                                </div>
-                              )}
-                              {service.supportsKilo && service.kiloPrice && (
-                                <div className="text-[11px] text-muted-foreground sm:text-sm">
-                                  RD${service.kiloPrice.toLocaleString('es-DO')}/kg
-                                </div>
-                              )}
-                            </div>
-                          </div>
-
-                          {disabled && (
-                            <p className="mt-1.5 text-[11px] text-pos-warning sm:text-xs">
-                              Completa primero la información del cliente.
-                            </p>
-                          )}
-
-                          <div className="mt-2 flex flex-col gap-1.5 sm:mt-3">
-                            {service.supportsUnit && service.price && (
-                              <div className="flex items-center justify-between gap-1.5 rounded-md border border-border p-1.5">
-                                <span className="text-[11px] text-muted-foreground sm:text-xs">Unidad</span>
-                                <div className="flex items-center gap-1.5">
-                                  <QuantityStepper
-                                    value={getQuantity(service.id, 'unit')}
-                                    unitType="unit"
-                                    disabled={disabled}
-                                    onChange={(qty) => onQuantityChange(service, 'unit', qty)}
-                                  />
-                                  <AddToCartButton
-                                    value={getQuantity(service.id, 'unit')}
-                                    unitType="unit"
-                                    disabled={disabled}
-                                    onChange={(qty) => onQuantityChange(service, 'unit', qty)}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                            {service.supportsKilo && service.kiloPrice && (
-                              <div className="flex items-center justify-between gap-1.5 rounded-md border border-border p-1.5">
-                                <span className="text-[11px] text-muted-foreground sm:text-xs">Kilo</span>
-                                <div className="flex items-center gap-1.5">
-                                  <QuantityStepper
-                                    value={getQuantity(service.id, 'kilo')}
-                                    unitType="kilo"
-                                    disabled={disabled}
-                                    onChange={(qty) => onQuantityChange(service, 'kilo', qty)}
-                                  />
-                                  <AddToCartButton
-                                    value={getQuantity(service.id, 'kilo')}
-                                    unitType="kilo"
-                                    disabled={disabled}
-                                    onChange={(qty) => onQuantityChange(service, 'kilo', qty)}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
-
-                  {/* Products Section */}
-                  {filteredProductItems.length > 0 && (
-                    <div className="space-y-2 sm:space-y-3">
-                      <span className="inline-block rounded-full bg-pos-highlight/30 px-2.5 py-1 text-xs font-semibold text-primary">
-                        Productos y Artículos
-                      </span>
-                      {filteredProductItems.map((product) => (
-                        <Card key={product.id} className="p-2.5 sm:p-4 border-primary/30 bg-primary/5">
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center gap-1.5">
-                                <h3 className="truncate text-sm font-semibold sm:text-base text-foreground">{product.name}</h3>
-                                <Badge variant="outline" className={`${getCategoryColor(product.category)} px-1.5 py-0 text-[10px] sm:text-xs`}>
-                                  {getCategoryLabel(product.category)}
-                                </Badge>
-                              </div>
-                              {product.description && (
-                                <p className="text-[11px] text-muted-foreground sm:text-xs">{product.description}</p>
-                              )}
-                            </div>
-                            <div className="flex-shrink-0 text-right">
-                              {product.supportsUnit && product.price && (
-                                <div className="text-sm font-semibold text-primary sm:text-base">
-                                  RD${product.price.toLocaleString('es-DO')}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-
-                          <div className="mt-2 sm:mt-3">
-                            {product.supportsUnit && product.price && (
-                              <div className="flex items-center justify-between gap-1.5 rounded-md border border-primary/30 bg-primary/5 p-1.5">
-                                <span className="text-[11px] text-primary sm:text-xs">Cantidad</span>
-                                <div className="flex items-center gap-1.5">
-                                  <QuantityStepper
-                                    value={getQuantity(product.id, 'unit')}
-                                    unitType="unit"
-                                    disabled={disabled}
-                                    onChange={(qty) => onQuantityChange(product, 'unit', qty)}
-                                  />
-                                  <AddToCartButton
-                                    value={getQuantity(product.id, 'unit')}
-                                    unitType="unit"
-                                    disabled={disabled}
-                                    onChange={(qty) => onQuantityChange(product, 'unit', qty)}
-                                  />
-                                </div>
-                              </div>
-                            )}
-                          </div>
-                        </Card>
-                      ))}
-                    </div>
-                  )}
-                </>
-              )}
+    <div className="space-y-4">
+      {/* Tarjeta 1: Servicios disponibles (grid limpio como el diseño) */}
+      <Card className="rounded-[14px] border border-border bg-card p-[18px]">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-[17px] font-bold text-foreground">Servicios disponibles</h2>
+          {services.length > 4 && (
+            <div className="relative w-full sm:w-64">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Buscar servicio..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9 rounded-[10px] bg-background"
+              />
             </div>
-          </div>
-        </TabsContent>
+          )}
+        </div>
 
-        <TabsContent value="custom" className="mt-3 sm:mt-4">
-          <div className="space-y-3 sm:space-y-4">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-0">
-              <h4 className="text-sm font-semibold sm:text-base">Artículo Personalizado</h4>
-              <Button
-                variant="outline"
-                onClick={addDynamicItem}
-                disabled={disabled}
-                className="bg-accent/10 border-accent/40 text-accent-foreground hover:bg-accent/20 w-full sm:w-auto"
+        {isLoading ? (
+          <div className="py-6 text-center text-sm text-muted-foreground">Cargando servicios...</div>
+        ) : services.length === 0 ? (
+          <p className="py-4 text-sm text-muted-foreground">
+            No hay servicios disponibles. Agrega servicios en Configuración o usa Artículo personalizado abajo.
+          </p>
+        ) : !hasSearchResults ? (
+          <p className="py-4 text-sm text-muted-foreground">
+            No se encontraron servicios para esta búsqueda.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+            {[...filteredServiceItems, ...filteredProductItems].map((service) => (
+              <div
+                key={service.id}
+                className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-4"
               >
-                <Plus className="h-4 w-4 mr-2" />
-                Agregar Artículo Personalizado
-              </Button>
-            </div>
-
-            {dynamicItems.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
-                <p>Aún no has agregado artículos personalizados.</p>
-                <p className="text-sm">Haz clic en &quot;Agregar Artículo Personalizado&quot; para crear un nuevo servicio.</p>
+                <div>
+                  <b className="block text-[15px] font-bold text-foreground">{service.name}</b>
+                  <span className="text-[13px] text-muted-foreground">
+                    {getCategoryLabel(service.category)}
+                    {service.durationValue > 0 ? ` · ${service.duration}` : ''}
+                  </span>
+                </div>
+                <div className="text-[13px] text-foreground/90">
+                  {service.supportsUnit && service.price ? (
+                    <>RD${service.price.toLocaleString('es-DO')} por unidad</>
+                  ) : null}
+                  {service.supportsUnit && service.price && service.supportsKilo && service.kiloPrice ? ' · ' : ''}
+                  {service.supportsKilo && service.kiloPrice ? (
+                    <>RD${service.kiloPrice.toLocaleString('es-DO')}/kg</>
+                  ) : null}
+                </div>
+                <Input
+                  type="number"
+                  min="0.1"
+                  step="0.1"
+                  value={getInputQty(service.id)}
+                  onChange={(e) => setCardQty((prev) => ({ ...prev, [service.id]: e.target.value }))}
+                  aria-label={`Cantidad de ${service.name}`}
+                  className="rounded-[10px] bg-background"
+                />
+                <div className="flex flex-wrap gap-1.5 pt-0.5">
+                  {service.supportsUnit && service.price && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={disabled}
+                      onClick={() => handleAddService(service, 'unit')}
+                      className="h-8 rounded-[10px] px-2.5 text-[13px] font-semibold"
+                    >
+                      + Unidad
+                    </Button>
+                  )}
+                  {service.supportsKilo && service.kiloPrice && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      disabled={disabled}
+                      onClick={() => handleAddService(service, 'kilo')}
+                      className="h-8 rounded-[10px] border-border bg-card px-2.5 text-[13px] hover:border-primary"
+                    >
+                      + Kg
+                    </Button>
+                  )}
+                </div>
               </div>
-            ) : (
-              <div className="space-y-3">
-                {dynamicItems.map((item) => (
-                  <Card key={item.id} className="p-4 border-accent/30 bg-accent/5">
-                    <div className="space-y-3">
-                      <div className="flex justify-between items-start">
-                        <div className="flex-1 space-y-3">
-                          <div>
-                            <label className="text-sm font-medium mb-1 block">Nombre del Artículo *</label>
-                            <Input
-                              placeholder="Ej: Lavado en seco especial, Exprés"
-                              value={item.itemName}
-                              onChange={(e) => updateDynamicItem(item.id, 'itemName', e.target.value)}
-                              className={item.itemName.trim() === '' ? 'border-destructive' : ''}
-                            />
-                          </div>
-
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <div>
-                              <label className="text-sm font-medium mb-1 block">Duración del Servicio *</label>
-                              <div className="flex gap-2">
-                                <Input
-                                  type="number"
-                                  min="1"
-                                  value={item.durationValue}
-                                  onChange={(e) => updateDynamicItem(item.id, 'durationValue', parseInt(e.target.value) || 1)}
-                                  className="flex-1"
-                                />
-                                <Select
-                                  value={item.durationUnit}
-                                  onValueChange={(value: 'hours' | 'days') => updateDynamicItem(item.id, 'durationUnit', value)}
-                                >
-                                  <SelectTrigger className="w-20">
-                                    <SelectValue />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    <SelectItem value="hours">Horas</SelectItem>
-                                    <SelectItem value="days">Días</SelectItem>
-                                  </SelectContent>
-                                </Select>
-                              </div>
-                            </div>
-
-                            <div>
-                              <label className="text-sm font-medium mb-1 block">Tipo de Unidad *</label>
-                              <Select
-                                value={item.unitType}
-                                onValueChange={(value: 'unit' | 'kilo') => updateDynamicItem(item.id, 'unitType', value)}
-                              >
-                                <SelectTrigger>
-                                  <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                  <SelectItem value="unit">Unidad</SelectItem>
-                                  <SelectItem value="kilo">Kilogramo</SelectItem>
-                                </SelectContent>
-                              </Select>
-                            </div>
-                          </div>
-
-                          <div>
-                            <label className="text-sm font-medium mb-1 block">
-                              Precio por {item.unitType === 'kilo' ? 'Kg' : 'Unidad'} *
-                            </label>
-                            <Input
-                              type="number"
-                              min="0"
-                              step="0.01"
-                              placeholder="250"
-                              value={item.price || ''}
-                              onChange={(e) => updateDynamicItem(item.id, 'price', parseFloat(e.target.value) || 0)}
-                              className={item.price <= 0 ? 'border-destructive' : ''}
-                            />
-                          </div>
-
-                          <div>
-                            <label className="text-sm font-medium mb-1 block">
-                              Cantidad ({item.unitType === 'kilo' ? 'kg' : 'unidad'}) *
-                            </label>
-                            <div className="flex items-center gap-2">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  const minValue = item.unitType === 'kilo' ? 0.1 : 1;
-                                  const decrement = item.unitType === 'kilo' ? 0.1 : 1;
-                                  const newValue = Math.max(minValue, item.quantity - decrement);
-                                  const roundedValue = item.unitType === 'kilo' ? Math.round(newValue * 10) / 10 : newValue;
-                                  updateDynamicItem(item.id, 'quantity', roundedValue);
-                                }}
-                                className="h-8 w-8 p-0"
-                              >
-                                <Minus className="h-3 w-3" />
-                              </Button>
-                              <Input
-                                type="number"
-                                min={item.unitType === 'kilo' ? "0.1" : "1"}
-                                step={item.unitType === 'kilo' ? "0.1" : "1"}
-                                value={item.quantity}
-                                onChange={(e) => {
-                                  const inputValue = parseFloat(e.target.value);
-                                  if (!isNaN(inputValue)) {
-                                    const minValue = item.unitType === 'kilo' ? 0.1 : 1;
-                                    const value = Math.max(minValue, inputValue);
-                                    const roundedValue = item.unitType === 'kilo' ? Math.round(value * 10) / 10 : Math.round(value);
-                                    updateDynamicItem(item.id, 'quantity', roundedValue);
-                                  }
-                                }}
-                                className="w-20 text-center"
-                              />
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                onClick={() => {
-                                  const increment = item.unitType === 'kilo' ? 0.1 : 1;
-                                  const newValue = item.quantity + increment;
-                                  const roundedValue = item.unitType === 'kilo' ? Math.round(newValue * 10) / 10 : newValue;
-                                  updateDynamicItem(item.id, 'quantity', roundedValue);
-                                }}
-                                className="h-8 w-8 p-0"
-                              >
-                                <Plus className="h-3 w-3" />
-                              </Button>
-                            </div>
-                          </div>
-
-                          {isDynamicItemValid(item) && (
-                            <div className="bg-card p-2 rounded border border-border">
-                              <div className="text-sm">
-                                <div className="font-medium">Precio Total: RD${(item.price * item.quantity).toLocaleString('es-DO')}</div>
-                                <div className="text-pos-success text-xs">
-                                  Listo: {formatDate(calculateFinishDate(item.durationValue, item.durationUnit))}
-                                </div>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => removeDynamicItem(item.id)}
-                          className="text-destructive hover:text-destructive hover:bg-destructive/10"
-                        >
-                          <X className="h-4 w-4" />
-                        </Button>
-                      </div>
-
-                      <Button
-                        onClick={() => confirmDynamicItem(item.id)}
-                        disabled={disabled || !isDynamicItemValid(item)}
-                        className="w-full"
-                      >
-                        <Plus className="h-4 w-4 mr-2" />
-                        Agregar al Pedido
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            )}
+            ))}
           </div>
-        </TabsContent>
-      </Tabs>
+        )}
+      </Card>
+
+      {/* Tarjeta 2: Artículo personalizado (siempre visible debajo) */}
+      <Card className="rounded-[14px] border border-border bg-card p-[18px]">
+        <h2 className="mb-3 text-[17px] font-bold text-foreground">Artículo personalizado</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
+          <div>
+            <label className="mb-1 block text-[13px] text-muted-foreground">Descripción</label>
+            <Input
+              placeholder="Edredón king"
+              value={customName}
+              onChange={(e) => setCustomName(e.target.value)}
+              className="rounded-[10px] bg-background"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13px] text-muted-foreground">Precio (RD$)</label>
+            <Input
+              type="number"
+              min="0"
+              placeholder="0"
+              value={customPrice}
+              onChange={(e) => setCustomPrice(e.target.value)}
+              className="rounded-[10px] bg-background"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-[13px] text-muted-foreground">Cantidad</label>
+            <Input
+              type="number"
+              min="1"
+              value={customQty}
+              onChange={(e) => setCustomQty(e.target.value)}
+              className="rounded-[10px] bg-background"
+            />
+          </div>
+          <div className="flex items-end">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={disabled || !customName.trim() || !(parseFloat(customPrice) > 0)}
+              onClick={handleAddCustomInline}
+              className="w-full rounded-[10px] border-border bg-card hover:border-primary sm:w-auto"
+            >
+              Agregar
+            </Button>
+          </div>
+        </div>
+      </Card>
     </div>
   );
 };
