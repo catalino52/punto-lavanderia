@@ -128,7 +128,7 @@ const MarkCell: React.FC<{ cell: ComparisonCell }> = ({ cell }) => {
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { t } = useLanguage();
-  const { isInstallable, promptInstall } = usePWAInstall();
+  const { isInstallable, installPWA } = usePWAInstall();
   const [weightKg, setWeightKg] = useState(2.4);
   const [stepIndex, setStepIndex] = useState(2);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
@@ -142,7 +142,10 @@ export const LandingPage: React.FC = () => {
 
   const handleInstallClick = async () => {
     if (isInstallable) {
-      await promptInstall();
+      const triggered = await installPWA();
+      if (!triggered) {
+        setShowInstallHelp(true);
+      }
     } else {
       setShowInstallHelp(true);
     }

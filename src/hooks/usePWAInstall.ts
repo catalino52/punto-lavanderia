@@ -64,33 +64,30 @@ export const usePWAInstall = () => {
     };
   }, []);
 
-  const installPWA = async () => {
+  const installPWA = async (): Promise<boolean> => {
     if (Capacitor.isNativePlatform()) {
-      return;
+      return false;
     }
 
     if (!deferredPrompt) {
-      // For iOS Safari, show instructions
+      // En iOS Safari no existe el evento automático; mostrar guía en español.
       const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
       if (isIOS) {
-        alert('To install this app on your iOS device, tap the Share button and then "Add to Home Screen".');
-        return;
+        alert('Para instalar Punto Lavandería en iPhone o iPad, toca el botón Compartir y luego "Agregar a inicio".');
+        return true;
       }
-      return;
+      return false;
     }
 
-    // Show the install prompt
-    deferredPrompt.prompt();
-    
-    // Wait for the user to respond to the prompt
+    // Lanzar el diálogo nativo de instalación del navegador.
+    await deferredPrompt.prompt();
     const { outcome } = await deferredPrompt.userChoice;
-    
-    
+
     if (outcome === 'accepted') {
       setIsInstallable(false);
       setDeferredPrompt(null);
-    } else {
     }
+    return true;
   };
 
   return {

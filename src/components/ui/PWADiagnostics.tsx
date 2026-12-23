@@ -74,9 +74,9 @@ export const PWADiagnostics: React.FC<PWADiagnosticsProps> = ({ onClose }) => {
   };
 
   const StatusIcon = ({ status }: { status: boolean | undefined }) => {
-    if (status === true) return <CheckCircle className="h-5 w-5 text-green-600" />;
-    if (status === false) return <XCircle className="h-5 w-5 text-red-600" />;
-    return <AlertTriangle className="h-5 w-5 text-yellow-600" />;
+    if (status === true) return <CheckCircle className="h-5 w-5 text-pos-success" />;
+    if (status === false) return <XCircle className="h-5 w-5 text-destructive" />;
+    return <AlertTriangle className="h-5 w-5 text-pos-warning" />;
   };
 
   const forceServiceWorkerUpdate = async () => {
@@ -97,78 +97,78 @@ export const PWADiagnostics: React.FC<PWADiagnosticsProps> = ({ onClose }) => {
     <Card className="w-full max-w-2xl mx-auto">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Info className="h-5 w-5" />
-          PWA Diagnostics
+          <Info className="h-5 w-5 text-primary" />
+          Diagnóstico PWA
         </CardTitle>
         <CardDescription>
-          Status dan troubleshooting untuk Progressive Web App
+          Estado y solución de problemas para la aplicación web instalable (PWA)
         </CardDescription>
       </CardHeader>
       
       <CardContent className="space-y-4">
-        {/* PWA Requirements */}
+        {/* Requisitos PWA */}
         <div>
-          <h4 className="font-semibold mb-3">Persyaratan PWA:</h4>
+          <h4 className="font-semibold mb-3 text-foreground">Requisitos PWA:</h4>
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               <StatusIcon status={diagnostics.https} />
-              <span>HTTPS atau localhost</span>
+              <span>HTTPS o localhost</span>
             </div>
             <div className="flex items-center gap-3">
               <StatusIcon status={diagnostics.swSupport} />
-              <span>Service Worker support</span>
+              <span>Soporte de Service Worker</span>
             </div>
             <div className="flex items-center gap-3">
               <StatusIcon status={diagnostics.swRegistered} />
-              <span>Service Worker terdaftar</span>
+              <span>Service Worker registrado</span>
             </div>
             <div className="flex items-center gap-3">
               <StatusIcon status={diagnostics.swActive} />
-              <span>Service Worker aktif</span>
+              <span>Service Worker activo</span>
             </div>
             <div className="flex items-center gap-3">
               <StatusIcon status={diagnostics.manifestLinked} />
-              <span>Web App Manifest tertaut</span>
+              <span>Manifiesto web enlazado</span>
             </div>
             <div className="flex items-center gap-3">
               <StatusIcon status={diagnostics.manifestValid} />
-              <span>Web App Manifest valid</span>
+              <span>Manifiesto web válido</span>
             </div>
           </div>
         </div>
 
-        {/* Install Status */}
+        {/* Estado de instalación */}
         <div>
-          <h4 className="font-semibold mb-3">Status Install:</h4>
+          <h4 className="font-semibold mb-3 text-foreground">Estado de instalación:</h4>
           <div className="space-y-2">
             <div className="flex items-center gap-3">
               <StatusIcon status={diagnostics.installPromptSupported} />
-              <span>Install prompt didukung</span>
+              <span>Aviso de instalación compatible</span>
             </div>
             <div className="flex items-center gap-3">
               <StatusIcon status={diagnostics.isInstalled} />
-              <span>Aplikasi sudah terinstall</span>
+              <span>Aplicación ya instalada</span>
             </div>
           </div>
         </div>
 
-        {/* Browser Info */}
+        {/* Información del navegador */}
         {diagnostics.browser && (
           <div>
-            <h4 className="font-semibold mb-3">Informasi Browser:</h4>
-            <div className="text-sm space-y-1 bg-gray-50 p-3 rounded">
-              <p><strong>Chrome:</strong> {diagnostics.browser.isChrome ? 'Ya' : 'Tidak'}</p>
-              <p><strong>Safari:</strong> {diagnostics.browser.isSafari ? 'Ya' : 'Tidak'}</p>
-              <p><strong>Firefox:</strong> {diagnostics.browser.isFirefox ? 'Ya' : 'Tidak'}</p>
-              <p><strong>Edge:</strong> {diagnostics.browser.isEdge ? 'Ya' : 'Tidak'}</p>
-              <p><strong>Mobile:</strong> {diagnostics.browser.isMobile ? 'Ya' : 'Tidak'}</p>
+            <h4 className="font-semibold mb-3 text-foreground">Información del navegador:</h4>
+            <div className="text-sm space-y-1 bg-muted/60 border border-border p-3 rounded">
+              <p><strong>Chrome:</strong> {diagnostics.browser.isChrome ? 'Sí' : 'No'}</p>
+              <p><strong>Safari:</strong> {diagnostics.browser.isSafari ? 'Sí' : 'No'}</p>
+              <p><strong>Firefox:</strong> {diagnostics.browser.isFirefox ? 'Sí' : 'No'}</p>
+              <p><strong>Edge:</strong> {diagnostics.browser.isEdge ? 'Sí' : 'No'}</p>
+              <p><strong>Móvil:</strong> {diagnostics.browser.isMobile ? 'Sí' : 'No'}</p>
             </div>
           </div>
         )}
 
-        {/* Troubleshooting Actions */}
+        {/* Acciones de solución */}
         <div>
-          <h4 className="font-semibold mb-3">Troubleshooting:</h4>
+          <h4 className="font-semibold mb-3 text-foreground">Acciones rápidas:</h4>
           <div className="space-y-2">
             <Button
               onClick={forceServiceWorkerUpdate}
@@ -176,7 +176,7 @@ export const PWADiagnostics: React.FC<PWADiagnosticsProps> = ({ onClose }) => {
               className="w-full"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
-              Update Service Worker
+              Actualizar Service Worker
             </Button>
             
             <Button
@@ -185,35 +185,35 @@ export const PWADiagnostics: React.FC<PWADiagnosticsProps> = ({ onClose }) => {
               className="w-full"
             >
               <RefreshCw className="h-4 w-4 mr-2" />
-              Reload Halaman
+              Recargar página
             </Button>
           </div>
         </div>
 
-        {/* Common Issues */}
+        {/* Soluciones comunes */}
         <div>
-          <h4 className="font-semibold mb-3">Solusi Umum:</h4>
-          <div className="text-sm space-y-2 bg-blue-50 p-3 rounded">
-            <p><strong>Install button tidak muncul:</strong></p>
-            <ul className="ml-4 space-y-1">
-              <li>• Pastikan menggunakan HTTPS atau localhost</li>
-              <li>• Coba di Chrome atau Edge untuk hasil terbaik</li>
-              <li>• Clear cache browser dan reload</li>
-              <li>• Tunggu beberapa detik setelah halaman load</li>
+          <h4 className="font-semibold mb-3 text-foreground">Soluciones comunes:</h4>
+          <div className="text-sm space-y-2 bg-pos-highlight/20 border border-pos-highlight/40 p-3 rounded">
+            <p><strong className="text-foreground">Si no aparece el botón automático de instalar:</strong></p>
+            <ul className="ml-4 space-y-1 text-muted-foreground">
+              <li>• Asegúrate de entrar por HTTPS o localhost</li>
+              <li>• Usa Chrome o Edge para mejor compatibilidad</li>
+              <li>• Borra la caché del navegador y recarga la página</li>
+              <li>• Espera unos segundos después de cargar la página</li>
             </ul>
             
-            <p className="mt-3"><strong>Safari iOS:</strong></p>
-            <ul className="ml-4 space-y-1">
-              <li>• Gunakan Share button → "Add to Home Screen"</li>
-              <li>• Install otomatis tidak didukung Safari</li>
+            <p className="mt-3"><strong className="text-foreground">Safari en iOS (iPhone / iPad):</strong></p>
+            <ul className="ml-4 space-y-1 text-muted-foreground">
+              <li>• Toca el botón Compartir → &quot;Agregar a inicio&quot;</li>
+              <li>• La instalación automática no es compatible con Safari</li>
             </ul>
           </div>
         </div>
 
-        {/* Close Button */}
+        {/* Botón cerrar */}
         {onClose && (
           <Button onClick={onClose} className="w-full">
-            Tutup Diagnostics
+            Cerrar diagnóstico
           </Button>
         )}
       </CardContent>

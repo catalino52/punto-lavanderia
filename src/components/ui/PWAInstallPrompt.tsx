@@ -18,31 +18,31 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ onDismiss })
   };
 
   return (
-    <div className="mb-3 p-3 bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg">
+    <div className="mb-3 p-3 bg-pos-highlight/20 border border-pos-highlight/50 rounded-lg">
       <div className="flex items-start justify-between">
         <div className="flex-1">
           <div className="flex items-center gap-2 mb-1">
-            <Download className="h-4 w-4 text-blue-600" />
-            <h4 className="text-sm font-semibold text-blue-900">Instalar Punto Lavandería</h4>
+            <Download className="h-4 w-4 text-primary" />
+            <h4 className="text-sm font-semibold text-foreground">Instalar Punto Lavandería</h4>
           </div>
-          <p className="text-xs text-blue-700 mb-2">
-            Install our app for faster access and offline support
+          <p className="text-xs text-muted-foreground mb-2">
+            Instala la aplicación para un acceso más rápido y soporte sin conexión
           </p>
           <div className="flex gap-2">
             <Button
               onClick={handleInstall}
               size="sm"
-              className="h-6 text-xs bg-blue-600 hover:bg-blue-700 text-white"
+              className="h-6 text-xs"
             >
-              Install Now
+              Instalar ahora
             </Button>
             <Button
               onClick={onDismiss}
               variant="ghost"
               size="sm"
-              className="h-6 text-xs text-blue-600 hover:text-blue-700"
+              className="h-6 text-xs text-muted-foreground hover:text-foreground"
             >
-              Not Now
+              Ahora no
             </Button>
           </div>
         </div>
@@ -50,7 +50,7 @@ export const PWAInstallPrompt: React.FC<PWAInstallPromptProps> = ({ onDismiss })
           onClick={onDismiss}
           variant="ghost"
           size="sm"
-          className="h-6 w-6 p-0 text-blue-400 hover:text-blue-600 ml-2"
+          className="h-6 w-6 p-0 text-muted-foreground hover:text-foreground ml-2"
         >
           <X className="h-3 w-3" />
         </Button>

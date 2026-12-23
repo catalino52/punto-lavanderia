@@ -9,22 +9,32 @@ interface PWAManualInstallProps {
 }
 
 export const PWAManualInstall: React.FC<PWAManualInstallProps> = ({ onClose }) => {
-  const { isInstallable, isInstalled, installPWA, canInstall } = usePWAInstall();
-  const [showInstructions, setShowInstructions] = useState(false);
+  const { isInstalled, installPWA, canInstall } = usePWAInstall();
+  const [showInstructions, setShowInstructions] = useState(true);
+  const [installFeedback, setInstallFeedback] = useState<string | null>(null);
 
   const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
   const isAndroid = /Android/.test(navigator.userAgent);
-  const isSafari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
-  const isChrome = /Chrome/.test(navigator.userAgent) && /Google Inc/.test(navigator.vendor);
+
+  const handleInstallClick = async () => {
+    setInstallFeedback(null);
+    const triggered = await installPWA();
+    if (!triggered) {
+      setShowInstructions(true);
+      setInstallFeedback(
+        'Tu navegador aún no mostró el cuadro automático. Sigue los pasos manuales de abajo para instalarla.'
+      );
+    }
+  };
 
   if (isInstalled) {
     return (
       <Card className="w-full max-w-md mx-auto">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-2">
-            <Check className="h-12 w-12 text-green-600" />
+            <Check className="h-12 w-12 text-pos-success" />
           </div>
-          <CardTitle className="text-green-600">Aplikasi Sudah Terpasang</CardTitle>
+          <CardTitle className="text-pos-success">Aplicación ya instalada</CardTitle>
           <CardDescription>
             Punto Lavandería ya está instalado en tu dispositivo
           </CardDescription>
@@ -38,8 +48,8 @@ export const PWAManualInstall: React.FC<PWAManualInstallProps> = ({ onClose }) =
       <CardHeader>
         <div className="flex justify-between items-start">
           <div className="flex items-center gap-2">
-            <Smartphone className="h-6 w-6 text-blue-600" />
-            <CardTitle>Install Aplikasi</CardTitle>
+            <Smartphone className="h-6 w-6 text-primary" />
+            <CardTitle>Instalar Aplicación</CardTitle>
           </div>
           {onClose && (
             <Button variant="ghost" size="sm" onClick={onClose}>
@@ -48,52 +58,54 @@ export const PWAManualInstall: React.FC<PWAManualInstallProps> = ({ onClose }) =
           )}
         </div>
         <CardDescription>
-          Instala Punto Lavandería como aplicación para una mejor experiencia
+          Instala Punto Lavandería como aplicación para una mejor experiencia y acceso sin conexión
         </CardDescription>
       </CardHeader>
       
       <CardContent className="space-y-4">
-        {/* Auto Install Button (for supported browsers) */}
-        {canInstall && (
-          <div className="space-y-2">
-            <Button
-              onClick={installPWA}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white"
-              size="lg"
-            >
-              <Download className="h-5 w-5 mr-2" />
-              Install Aplikasi Otomatis
-            </Button>
-            <p className="text-sm text-gray-600 text-center">
-              atau ikuti petunjuk manual di bawah
+        {/* Botón de instalación directa */}
+        <div className="space-y-2">
+          <Button
+            onClick={handleInstallClick}
+            className="w-full"
+            size="lg"
+          >
+            <Download className="h-5 w-5 mr-2" />
+            {canInstall ? 'Instalar Aplicación Ahora' : 'Instalar en este Dispositivo'}
+          </Button>
+          {installFeedback ? (
+            <p className="text-xs text-pos-warning text-center">{installFeedback}</p>
+          ) : (
+            <p className="text-sm text-muted-foreground text-center">
+              o sigue las instrucciones manuales de abajo
             </p>
-          </div>
-        )}
+          )}
+        </div>
 
-        {/* Manual Instructions Toggle */}
+        {/* Mostrar / ocultar instrucciones manuales */}
         <Button
           variant="outline"
           onClick={() => setShowInstructions(!showInstructions)}
           className="w-full"
         >
           <Info className="h-4 w-4 mr-2" />
-          Petunjuk Install Manual
+          {showInstructions ? 'Ocultar instrucciones manuales' : 'Ver instrucciones manuales'}
         </Button>
 
-        {/* Manual Installation Instructions */}
+        {/* Instrucciones de instalación manual */}
         {showInstructions && (
-          <div className="space-y-4 p-4 bg-gray-50 rounded-lg">
+          <div className="space-y-4 p-4 bg-muted/60 border border-border rounded-lg text-foreground">
             {isIOS && (
               <div>
                 <h4 className="font-semibold text-sm mb-2 flex items-center">
-                  <Smartphone className="h-4 w-4 mr-1" />
-                  iPhone/iPad (Safari):
+                  <Smartphone className="h-4 w-4 mr-1 text-primary" />
+                  iPhone / iPad (Safari):
                 </h4>
-                <ol className="text-sm space-y-1 ml-4">
-                  <li>1. Buka halaman ini di Safari</li>
-                  <li>2. Tap ikon <strong>Share</strong> (kotak dengan panah ke atas)</li>
-                  <li>3. Scroll ke bawah dan pilih <strong>"Add to Home Screen"</strong></li>
-                  <li>4. Tap <strong>"Add"</strong> untuk konfirmasi</li>
+                <ol className="text-sm space-y-1 ml-4 text-muted-foreground">
+                  <li>1. Abre esta página en Safari</li>
+                  <li>2. Toca el botón <strong className="text-foreground">Compartir</strong> (cuadro con flecha hacia arriba)</li>
+                  <li>3. Desliza hacia abajo y elige <strong className="text-foreground">&quot;Agregar a inicio&quot;</strong></li>
+                  <li>4. Toca <strong className="text-foreground">&quot;Agregar&quot;</strong> para confirmar</li>
                 </ol>
               </div>
             )}
@@ -101,14 +113,14 @@ export const PWAManualInstall: React.FC<PWAManualInstallProps> = ({ onClose }) =
             {isAndroid && (
               <div>
                 <h4 className="font-semibold text-sm mb-2 flex items-center">
-                  <Smartphone className="h-4 w-4 mr-1" />
-                  Android:
+                  <Smartphone className="h-4 w-4 mr-1 text-primary" />
+                  Android (Chrome / Edge):
                 </h4>
-                <ol className="text-sm space-y-1 ml-4">
-                  <li>1. Buka di Chrome atau browser yang mendukung PWA</li>
-                  <li>2. Tap menu <strong>⋮</strong> (tiga titik)</li>
-                  <li>3. Pilih <strong>"Add to Home screen"</strong> atau <strong>"Install app"</strong></li>
-                  <li>4. Tap <strong>"Add"</strong> atau <strong>"Install"</strong></li>
+                <ol className="text-sm space-y-1 ml-4 text-muted-foreground">
+                  <li>1. Abre en Chrome o un navegador compatible con PWA</li>
+                  <li>2. Toca el menú <strong className="text-foreground">⋮</strong> (tres puntos arriba a la derecha)</li>
+                  <li>3. Elige <strong className="text-foreground">&quot;Instalar aplicación&quot;</strong> o <strong className="text-foreground">&quot;Agregar a pantalla de inicio&quot;</strong></li>
+                  <li>4. Toca <strong className="text-foreground">&quot;Instalar&quot;</strong> o <strong className="text-foreground">&quot;Agregar&quot;</strong></li>
                 </ol>
               </div>
             )}
@@ -116,34 +128,33 @@ export const PWAManualInstall: React.FC<PWAManualInstallProps> = ({ onClose }) =
             {!isIOS && !isAndroid && (
               <div>
                 <h4 className="font-semibold text-sm mb-2 flex items-center">
-                  <Download className="h-4 w-4 mr-1" />
-                  Desktop (Chrome/Edge):
+                  <Download className="h-4 w-4 mr-1 text-primary" />
+                  Computadora (Chrome / Edge):
                 </h4>
-                <ol className="text-sm space-y-1 ml-4">
-                  <li>1. Buka di Chrome atau Microsoft Edge</li>
-                  <li>2. Cari ikon <strong>Install</strong> di address bar</li>
-                  <li>3. Haz clic en el icono o en el menú ⋮ → "Instalar Punto Lavandería"</li>
-                  <li>4. Klik <strong>"Install"</strong> untuk konfirmasi</li>
+                <ol className="text-sm space-y-1 ml-4 text-muted-foreground">
+                  <li>1. Abre esta página en Chrome o Microsoft Edge</li>
+                  <li>2. Busca el ícono <strong className="text-foreground">Instalar</strong> en la barra de direcciones</li>
+                  <li>3. O abre el menú ⋮ → <strong className="text-foreground">&quot;Instalar Punto Lavandería&quot;</strong></li>
+                  <li>4. Haz clic en <strong className="text-foreground">&quot;Instalar&quot;</strong> para confirmar</li>
                 </ol>
               </div>
             )}
 
-            <div className="border-t pt-3">
-              <h4 className="font-semibold text-sm mb-2">Keuntungan Install App:</h4>
-              <ul className="text-sm space-y-1 ml-4">
-                <li>• Akses lebih cepat dari home screen</li>
-                <li>• Bisa berfungsi offline</li>
-                <li>• Pengalaman seperti aplikasi native</li>
-                <li>• Notifikasi push (jika didukung)</li>
+            <div className="border-t border-border pt-3">
+              <h4 className="font-semibold text-sm mb-2">Ventajas de instalar la App:</h4>
+              <ul className="text-sm space-y-1 ml-4 text-muted-foreground">
+                <li>• Acceso rápido desde tu pantalla de inicio</li>
+                <li>• Funciona incluso con conexión limitada</li>
+                <li>• Experiencia fluida como aplicación nativa</li>
+                <li>• Ocupa muy poco espacio en tu dispositivo</li>
               </ul>
             </div>
           </div>
         )}
 
-        {/* Browser Compatibility Notice */}
-        <div className="text-xs text-gray-500 bg-yellow-50 p-3 rounded">
-          <strong>Catatan:</strong> Fitur install otomatis tersedia di Chrome, Edge, dan browser modern lainnya. 
-          Untuk Safari iOS, gunakan petunjuk manual di atas.
+        {/* Aviso de compatibilidad */}
+        <div className="text-xs text-muted-foreground bg-pos-warning/10 border border-pos-warning/30 p-3 rounded">
+          <strong className="text-foreground">Nota:</strong> La instalación automática está disponible en Chrome, Edge y otros navegadores modernos bajo HTTPS. En Safari (iOS), usa las instrucciones manuales de arriba.
         </div>
       </CardContent>
     </Card>

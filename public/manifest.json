@@ -4,8 +4,8 @@
   "description": "Sistema de punto de venta (POS) moderno para negocios de lavandería. Gestiona pedidos, clientes y pagos fácilmente.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#2563eb",
+  "background_color": "#07141d",
+  "theme_color": "#0a6f8f",
   "orientation": "portrait",
   "scope": "/",
   "icons": [
