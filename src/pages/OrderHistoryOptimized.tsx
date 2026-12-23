@@ -502,7 +502,7 @@ export const OrderHistory = () => {
 
   const handleRetryOfflineOrder = useCallback(async (id: string) => {
     if (!navigator.onLine) {
-      toast.error('Tidak ada koneksi internet. Sinkronisasi akan berjalan otomatis saat koneksi kembali.');
+      toast.error('No hay conexión a internet. La sincronización se ejecutará automáticamente al recuperar conexión.');
       return;
     }
     setRetryingOrderId(id);
@@ -510,36 +510,36 @@ export const OrderHistory = () => {
       await retryOfflineOrderNow(id, notifyOrderCreated);
     } catch (error) {
       console.error('Error retrying offline order:', id, error);
-      toast.error('Gagal menyinkronkan pesanan. Silakan coba lagi.');
+      toast.error('No se pudo sincronizar el pedido. Inténtalo de nuevo.');
     } finally {
       setRetryingOrderId(null);
     }
   }, [notifyOrderCreated]);
 
   return (
-    <div className="min-h-screen bg-gray-50 -mx-4 sm:-mx-6 lg:-mx-8 -my-8">
-      <div className="space-y-2 sm:space-y-6 lg:space-y-8">
-        {/* Mobile-First Page Header */}
-        <div className="bg-white border-b px-2 py-2 sm:px-6 sm:py-3 lg:px-8 sm:bg-transparent sm:border-0">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2 sm:space-x-4">
+    <div className="min-h-screen bg-background text-foreground -mx-4 sm:-mx-6 lg:-mx-8 -my-8">
+      <div className="space-y-4 sm:space-y-6">
+        {/* Encabezado */}
+        <div className="bg-card border-b border-border px-4 py-3 sm:px-6 lg:px-8 sm:bg-transparent sm:border-0">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center space-x-2 sm:space-x-3">
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={() => navigate('/')}
+                onClick={() => navigate('/home')}
                 className="p-2"
               >
                 <ArrowLeft className="h-4 w-4" />
               </Button>
               <div>
-                <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold">Riwayat Pesanan</h1>
+                <h1 className="text-xl sm:text-2xl font-bold text-foreground">Historial de Pedidos</h1>
                 <p className="text-sm text-muted-foreground hidden sm:block">
-                  Kelola dan lacak semua pesanan pelanggan
+                  Gestiona y sigue el estado de todos los pedidos
                 </p>
               </div>
             </div>
             
-            {/* Mobile Actions */}
+            {/* Acciones móvil */}
             <div className="flex items-center space-x-2 sm:hidden">
               <Button
                 variant="outline"
@@ -552,25 +552,25 @@ export const OrderHistory = () => {
               </Button>
             </div>
             
-            {/* Desktop Actions */}
+            {/* Acciones escritorio */}
             <div className="hidden sm:flex items-center space-x-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => refresh()}
                 disabled={loading || isRefreshing}
-                className="flex items-center space-x-2"
+                className="flex items-center space-x-2 rounded-[10px]"
               >
                 <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
-                <span>Muat Ulang</span>
+                <span>Actualizar</span>
               </Button>
               <Button
                 variant="default"
-                onClick={() => navigate('/')}
-                className="flex items-center space-x-2"
+                onClick={() => navigate('/pos')}
+                className="flex items-center space-x-2 rounded-[10px] font-semibold"
               >
                 <Home className="h-4 w-4" />
-                <span>Pesanan Baru</span>
+                <span>Nuevo Pedido</span>
               </Button>
             </div>
           </div>
@@ -584,10 +584,10 @@ export const OrderHistory = () => {
               <div className="relative order-2 sm:order-1">
                 <Search className="h-4 w-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Cari berdasarkan nama pelanggan, telepon, atau ID pesanan (min 2 karakter)..."
+                  placeholder="Buscar por cliente, teléfono o número de pedido (mín. 2 caracteres)..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-10 w-full sm:w-80"
+                  className="pl-10 w-full sm:w-80 rounded-[10px] bg-card"
                 />
                 {searchTerm && (
                   <Button
@@ -604,7 +604,7 @@ export const OrderHistory = () => {
                 )}
                 {searchTerm !== debouncedSearchTerm && (
                   <div className="absolute -bottom-6 left-0 text-xs text-muted-foreground">
-                    Mencari...
+                    Buscando...
                   </div>
                 )}
               </div>
@@ -615,10 +615,10 @@ export const OrderHistory = () => {
                   <PopoverTrigger asChild>
                     <Button 
                       variant="outline" 
-                      className={`w-full sm:w-auto ${hasActiveFilters ? 'bg-muted border-primary/30' : ''}`}
+                      className={`w-full sm:w-auto rounded-[10px] ${hasActiveFilters ? 'bg-accent border-primary/40' : ''}`}
                     >
                       <Filter className="h-4 w-4 mr-2" />
-                      Filter
+                      Filtros
                       {hasActiveFilters && (
                         <Badge variant="secondary" className="ml-2 h-5 w-5 p-0 text-xs">
                           {Object.values(filters).filter(Boolean).length + (debouncedSearchTerm ? 1 : 0)}
@@ -630,17 +630,17 @@ export const OrderHistory = () => {
                   <PopoverContent className="w-screen max-w-sm sm:w-80" align="end" side="bottom">
                     <div className="space-y-4">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-medium">Filter</h4>
+                        <h4 className="font-medium text-foreground">Filtros</h4>
                         {hasActiveFilters && (
                           <Button variant="ghost" size="sm" onClick={clearFilters}>
-                            Hapus Semua
+                            Limpiar todo
                           </Button>
                         )}
                       </div>
 
                       <div className="space-y-3 max-h-96 overflow-y-auto">
                     <div>
-                      <label className="text-sm font-medium mb-2 block">Status Eksekusi</label>
+                      <label className="text-sm font-medium mb-2 block text-foreground">Estado del Pedido</label>
                       <Select
                         value={pendingFilters.executionStatus}
                         onValueChange={(value) => setPendingFilters(prev => ({ ...prev, executionStatus: value }))}
@@ -649,18 +649,18 @@ export const OrderHistory = () => {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">Semua Status</SelectItem>
-                          <SelectItem value="in_queue">Dalam Antrian</SelectItem>
-                          <SelectItem value="in_progress">Sedang Diproses</SelectItem>
-                          <SelectItem value="ready_for_pickup">Siap Diambil</SelectItem>
-                          <SelectItem value="completed">Selesai</SelectItem>
-                          <SelectItem value="cancelled">Dibatalkan</SelectItem>
+                          <SelectItem value="all">Todos los estados</SelectItem>
+                          <SelectItem value="in_queue">En cola</SelectItem>
+                          <SelectItem value="in_progress">En proceso</SelectItem>
+                          <SelectItem value="ready_for_pickup">Listo para entregar</SelectItem>
+                          <SelectItem value="completed">Completado</SelectItem>
+                          <SelectItem value="cancelled">Cancelado</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium mb-2 block">Status Pembayaran</label>
+                      <label className="text-sm font-medium mb-2 block text-foreground">Estado de Pago</label>
                       <Select
                         value={pendingFilters.paymentStatus}
                         onValueChange={(value) => setPendingFilters(prev => ({ ...prev, paymentStatus: value }))}
@@ -669,17 +669,17 @@ export const OrderHistory = () => {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">Semua Status</SelectItem>
-                          <SelectItem value="pending">Menunggu</SelectItem>
-                          <SelectItem value="down_payment">DP</SelectItem>
-                          <SelectItem value="completed">Lunas</SelectItem>
-                          <SelectItem value="refunded">Dikembalikan</SelectItem>
+                          <SelectItem value="all">Todos los estados</SelectItem>
+                          <SelectItem value="pending">Pendiente</SelectItem>
+                          <SelectItem value="down_payment">Abono</SelectItem>
+                          <SelectItem value="completed">Pagado</SelectItem>
+                          <SelectItem value="refunded">Reembolsado</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium mb-2 block">Metode Pembayaran</label>
+                      <label className="text-sm font-medium mb-2 block text-foreground">Método de Pago</label>
                       <Select
                         value={pendingFilters.paymentMethod}
                         onValueChange={(value) => setPendingFilters(prev => ({ ...prev, paymentMethod: value }))}
@@ -688,21 +688,20 @@ export const OrderHistory = () => {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">Semua Metode</SelectItem>
-                          <SelectItem value="cash">Tunai</SelectItem>
-                          <SelectItem value="qris">QRIS</SelectItem>
-                          <SelectItem value="transfer">Transfer</SelectItem>
+                          <SelectItem value="all">Todos los métodos</SelectItem>
+                          <SelectItem value="cash">Efectivo</SelectItem>
+                          <SelectItem value="qris">Tarjeta / QR</SelectItem>
+                          <SelectItem value="transfer">Transferencia</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
                     <div>
-                      <label className="text-sm font-medium mb-2 block">Rentang Tanggal</label>
+                      <label className="text-sm font-medium mb-2 block text-foreground">Rango de Fechas</label>
                       <Select
                         value={pendingFilters.dateRange}
                         onValueChange={(value) => {
                           setPendingFilters(prev => ({ ...prev, dateRange: value }));
-                          // Clear custom date range when switching to predefined option
                           if (value !== 'custom') {
                             setPendingCustomDateRange(undefined);
                           }
@@ -712,20 +711,19 @@ export const OrderHistory = () => {
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="all">Semua Waktu</SelectItem>
-                          <SelectItem value="today">Hari Ini</SelectItem>
-                          <SelectItem value="yesterday">Kemarin</SelectItem>
-                          <SelectItem value="week">Minggu Ini</SelectItem>
-                          <SelectItem value="month">Bulan Ini</SelectItem>
-                          <SelectItem value="custom">Rentang Khusus</SelectItem>
+                          <SelectItem value="all">Todo el tiempo</SelectItem>
+                          <SelectItem value="today">Hoy</SelectItem>
+                          <SelectItem value="yesterday">Ayer</SelectItem>
+                          <SelectItem value="week">Esta semana</SelectItem>
+                          <SelectItem value="month">Este mes</SelectItem>
+                          <SelectItem value="custom">Rango personalizado</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
-                    {/* Custom Date Range Picker - shown when custom is selected */}
                     {pendingFilters.dateRange === 'custom' && (
                       <div>
-                        <label className="text-sm font-medium mb-2 block">Pilih Rentang Tanggal</label>
+                        <label className="text-sm font-medium mb-2 block text-foreground">Seleccionar fechas</label>
                         <DateRangePicker
                           date={pendingCustomDateRange}
                           onDateChange={setPendingCustomDateRange}
@@ -741,19 +739,19 @@ export const OrderHistory = () => {
                         onChange={(e) => setPendingFilters(prev => ({ ...prev, isOverdue: e.target.checked }))}
                         className="rounded"
                       />
-                      <label htmlFor="overdue" className="text-sm font-medium">
-                        Tampilkan hanya pesanan terlambat
+                      <label htmlFor="overdue" className="text-sm font-medium text-foreground">
+                        Mostrar solo pedidos atrasados
                       </label>
                     </div>
                   </div>
                       
                       {/* Apply Button */}
-                      <div className="pt-3 border-t">
+                      <div className="pt-3 border-t border-border">
                         <Button
                           onClick={applyFilters}
                           className="w-full"
                         >
-                          Terapkan Filter
+                          Aplicar Filtros
                         </Button>
                       </div>
                     </div>
@@ -762,36 +760,32 @@ export const OrderHistory = () => {
               </div>
             </div>
 
-            {/* Pending Offline Sync - queued orders not yet in Supabase.
-                Sourced independently from Dexie, not the React Query cache,
-                since there's no optimistic-cache precedent in this codebase
-                to inject synthetic pages into the paginated order list. */}
             {pendingOfflineOrders.length > 0 && (
               <Card className="border-pos-warning/40 bg-pos-warning/5">
                 <CardHeader className="pb-3">
                   <CardTitle className="flex items-center gap-2 text-base">
                     <Clock className="h-4 w-4" />
-                    Menunggu Sinkronisasi ({pendingOfflineOrders.length})
+                    Pendientes de sincronización ({pendingOfflineOrders.length})
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2">
                   {pendingOfflineOrders.map((order) => {
                     const statusLabel: Record<string, string> = {
-                      queued: 'Menunggu sinkronisasi',
-                      syncing: 'Sedang sinkron...',
-                      error_retryable: 'Mencoba lagi otomatis',
-                      error_permanent: 'Gagal - perlu tindakan',
+                      queued: 'Esperando sincronización',
+                      syncing: 'Sincronizando...',
+                      error_retryable: 'Reintentando automáticamente',
+                      error_permanent: 'Error - requiere atención',
                     };
                     return (
-                      <div key={order.id} className="flex items-center justify-between gap-3 rounded-lg border p-3">
+                      <div key={order.id} className="flex items-center justify-between gap-3 rounded-lg border border-border p-3">
                         <div className="min-w-0">
-                          <p className="truncate font-medium">{order.payload.customer_name}</p>
+                          <p className="truncate font-medium text-foreground">{order.payload.customer_name}</p>
                           <p className="text-sm text-muted-foreground">
                             RD${order.payload.total_amount.toLocaleString('es-DO')} · {statusLabel[order.status] || order.status}
                           </p>
                           {order.status === 'error_permanent' && order.lastError && (
                             <p className="text-xs text-destructive">
-                              Sinkronisasi gagal pada tahap {order.lastError.step}. Hubungi admin jika berulang.
+                              Falló la sincronización en el paso {order.lastError.step}. Contacta al administrador si se repite.
                             </p>
                           )}
                         </div>
@@ -802,7 +796,7 @@ export const OrderHistory = () => {
                             disabled={retryingOrderId === order.id}
                             onClick={() => handleRetryOfflineOrder(order.id)}
                           >
-                            {retryingOrderId === order.id ? 'Mencoba...' : 'Coba Lagi'}
+                            {retryingOrderId === order.id ? 'Reintentando...' : 'Reintentar'}
                           </Button>
                         )}
                       </div>
@@ -815,37 +809,28 @@ export const OrderHistory = () => {
             {/* Payment Summary Cards - Owner Only */}
             {isOwner && <PaymentSummaryCards orders={filteredOrders} />}
 
-            {/* Mobile-Optimized Orders List */}
-            <Card>
-              {/* <CardHeader className="pb-3 sm:pb-6">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="flex items-center space-x-2">
-                    <Clock className="h-5 w-5" />
-                    <span className="text-lg sm:text-xl">Order History ({totalCount} total)</span>
-                  </CardTitle>
-                </div>
-              </CardHeader> */}
+            {/* Orders List */}
+            <Card className="rounded-[14px] border border-border bg-card">
               <CardContent className="p-2 sm:p-6">
                 {loading && filteredOrders.length === 0 ? (
-                  <SectionLoading text="Memuat pesanan..." />
+                  <SectionLoading text="Cargando pedidos..." />
                 ) : filteredOrders.length === 0 ? (
                   <div className="text-center py-8">
                     <AlertTriangle className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                    <h3 className="text-lg font-medium mb-2">Tidak ada pesanan ditemukan</h3>
+                    <h3 className="text-lg font-medium text-foreground mb-2">No se encontraron pedidos</h3>
                     <p className="text-muted-foreground mb-4">
                       {hasActiveFilters
-                        ? "Coba sesuaikan filter atau kata kunci pencarian"
-                        : "Belum ada pesanan yang dibuat"}
+                        ? "Intenta ajustar los filtros o el texto de búsqueda"
+                        : "Aún no hay pedidos creados"}
                     </p>
                     {hasActiveFilters && (
-                      <Button variant="outline" onClick={clearFilters}>
-                        Hapus Filter
+                      <Button variant="outline" onClick={clearFilters} className="rounded-[10px]">
+                        Limpiar filtros
                       </Button>
                     )}
                   </div>
                 ) : (
                   <div className="space-y-2 sm:space-y-4">
-                    {/* Use Virtualized List for better performance with responsive height */}
                     <VirtualizedOrderList
                       orders={filteredOrders}
                       onOrderClick={handleViewOrder}
@@ -860,7 +845,7 @@ export const OrderHistory = () => {
                       onDeleteOrder={isOwner ? handleDeleteOrder : undefined}
                       processingOrderId={processingOrderId}
                       processingAction={processingAction}
-                      height={500} // Fixed responsive height
+                      height={500}
                     />
                   </div>
                 )}
@@ -872,12 +857,12 @@ export const OrderHistory = () => {
                       variant="outline" 
                       onClick={handleLoadMore}
                       disabled={loading}
-                      className="px-8 py-2"
+                      className="px-8 py-2 rounded-[10px]"
                     >
                       {loading ? (
-                        <InlineLoading text="Memuat..." />
+                        <InlineLoading text="Cargando..." />
                       ) : (
-                        'Muat Lebih Banyak Pesanan'
+                        'Cargar más pedidos'
                       )}
                     </Button>
                   </div>
@@ -886,7 +871,7 @@ export const OrderHistory = () => {
                 {/* Summary */}
                 {filteredOrders.length > 0 && (
                   <div className="text-center text-sm text-muted-foreground mt-4 mb-4">
-                    Menampilkan {filteredOrders.length} dari {totalCount} pesanan
+                    Mostrando {filteredOrders.length} de {totalCount} pedidos
                   </div>
                 )}
               </CardContent>
@@ -899,18 +884,18 @@ export const OrderHistory = () => {
           <AlertDialog open={!!orderToDelete} onOpenChange={(open) => !open && setOrderToDelete(null)}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Hapus Pesanan?</AlertDialogTitle>
+                <AlertDialogTitle>¿Eliminar pedido?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Pesanan atas nama <strong>{orderToDelete?.customer_name}</strong> beserta seluruh item di dalamnya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+                  El pedido de <strong>{orderToDelete?.customer_name}</strong> y todos sus artículos se eliminarán permanentemente. Esta acción no se puede deshacer.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Batal</AlertDialogCancel>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleConfirmDelete}
                   className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  Hapus
+                  Eliminar
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
