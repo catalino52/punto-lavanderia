@@ -126,11 +126,9 @@ const App = () => (
                   path="/services" 
                   element={
                     <ProtectedRoute>
-                      <OwnerRoute>
-                        <AppLayout>
-                          <ServiceManagement />
-                        </AppLayout>
-                      </OwnerRoute>
+                      <AppLayout>
+                        <ServiceManagement />
+                      </AppLayout>
                     </ProtectedRoute>
                   } 
                 />

@@ -129,11 +129,6 @@ export const AppSidebar: React.FC = () => {
   // Owner-only menu items
   const ownerMenuItems = [
     {
-      title: t('nav.services'),
-      icon: Sparkles,
-      path: '/services',
-    },
-    {
       title: t('nav.stores'),
       icon: Store,
       path: '/stores',
@@ -270,6 +265,16 @@ export const AppSidebar: React.FC = () => {
           <SidebarGroupLabel>{t('nav.settings')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton
+                  onClick={() => handleNavigation('/services')}
+                  isActive={location.pathname === '/services'}
+                  tooltip="Servicios y precios"
+                >
+                  <Sparkles className="h-4 w-4" />
+                  <span>Servicios y precios</span>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
               {!Capacitor.isNativePlatform() && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
