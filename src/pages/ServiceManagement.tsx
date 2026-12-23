@@ -221,20 +221,20 @@ const ServiceManagement = () => {
     <div className="space-y-6">
       {/* Page Header */}
       {isMobile ? (
-        <MobilePageHeader title="Gestión de Servicios" onBack={() => navigate('/home')} />
+        <MobilePageHeader title="Servicios y precios" onBack={() => navigate('/home')} />
       ) : (
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold">Gestión de Servicios</h1>
-            <p className="text-muted-foreground">Administra los servicios y precios de tu lavandería</p>
+            <h1 className="text-[25px] font-bold leading-tight text-foreground">Servicios y precios</h1>
+            <p className="text-[13px] text-muted-foreground">Lo que aparece en Nuevo Pedido</p>
           </div>
           <Button
             onClick={openCreateDialog}
-            className="flex items-center space-x-2 rounded-full"
+            className="gap-1.5 rounded-[10px] font-semibold"
             disabled={isProcessing}
           >
             <Plus className="h-4 w-4" />
-            <span>Agregar Servicio</span>
+            <span>Nuevo servicio</span>
           </Button>
         </div>
       )}
@@ -337,72 +337,69 @@ const ServiceManagement = () => {
               ))}
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {services.map((service) => (
-          <Card key={service.id} className="hover:shadow-medium transition-all rounded-2xl border-border/80">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="min-w-0 truncate text-lg">{service.name}</CardTitle>
-                <Badge className={cn('flex-shrink-0', getCategoryColor(service.category))}>
-                  {getCategoryLabel(service.category)}
-                </Badge>
+            <Card className="rounded-[14px] border border-border bg-card overflow-hidden">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-sm">
+                  <thead>
+                    <tr className="border-b border-border text-left text-xs font-semibold text-muted-foreground">
+                      <th className="px-4 py-3">Servicio</th>
+                      <th className="px-4 py-3">Categoría</th>
+                      <th className="px-4 py-3">Días</th>
+                      <th className="px-4 py-3">Unidad</th>
+                      <th className="px-4 py-3">Kg</th>
+                      <th className="px-4 py-3 text-right"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {services.map((service) => (
+                      <tr key={service.id} className="border-b border-border last:border-b-0">
+                        <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">
+                          {service.name}
+                        </td>
+                        <td className="px-4 py-3 text-foreground/90 whitespace-nowrap">
+                          {getCategoryLabel(service.category)}
+                        </td>
+                        <td className="px-4 py-3 text-foreground/90 whitespace-nowrap">
+                          {service.duration_unit === 'hours'
+                            ? `${service.duration_value} h`
+                            : service.duration_value}
+                        </td>
+                        <td className="px-4 py-3 text-foreground whitespace-nowrap tabular-nums">
+                          {service.supports_unit && service.unit_price
+                            ? `RD$${service.unit_price.toLocaleString('es-DO', { maximumFractionDigits: 2 })}`
+                            : '—'}
+                        </td>
+                        <td className="px-4 py-3 text-foreground whitespace-nowrap tabular-nums">
+                          {service.supports_kilo && service.kilo_price
+                            ? `RD$${service.kilo_price.toLocaleString('es-DO', { maximumFractionDigits: 2 })}`
+                            : '—'}
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleEdit(service)}
+                              className="h-8 rounded-[10px] border-border bg-card px-3 text-[13px] hover:border-primary"
+                            >
+                              Editar
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleDelete(service.id)}
+                              className="h-8 rounded-[10px] border-border bg-card px-3 text-[13px] text-destructive hover:border-destructive"
+                            >
+                              Eliminar
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
               </div>
-              {service.description && (
-                <p className="text-sm text-muted-foreground">{service.description}</p>
-              )}
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Pricing Information */}
-              <div className="space-y-2">
-                <h4 className="font-medium flex items-center">
-                  <DollarSign className="h-4 w-4 mr-1" />
-                  Opciones de Precio
-                </h4>
-                {service.supports_unit && (
-                  <div className="flex justify-between text-sm">
-                    <span>Por Unidad:</span>
-                    <span className="font-semibold">RD${service.unit_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}</span>
-                  </div>
-                )}
-                {service.supports_kilo && (
-                  <div className="flex justify-between text-sm">
-                    <span>Por Kg:</span>
-                    <span className="font-semibold">RD${service.kilo_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Duration */}
-              <div className="flex justify-between text-sm">
-                <span>Duración:</span>
-                <span>{service.duration_value} {service.duration_unit === 'hours' ? 'horas' : 'días'}</span>
-              </div>
-
-              {/* Actions */}
-              <div className="flex space-x-2 pt-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => handleEdit(service)}
-                  className="flex-1"
-                >
-                  <Edit2 className="h-4 w-4 mr-1" />
-                  Editar
-                </Button>
-                <Button
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => handleDelete(service.id)}
-                  className="flex-1"
-                >
-                  <Trash2 className="h-4 w-4 mr-1" />
-                  Eliminar
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-            </div>
+            </Card>
           )}
         </>
       )}

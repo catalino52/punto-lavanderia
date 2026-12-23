@@ -89,6 +89,43 @@ export const DEFAULT_SERVICES: ServiceFormData[] = [
   },
 ];
 
+const getLocalServicesKey = (storeId: string) => `pl_local_services_${storeId}`;
+
+const readLocalServices = (storeId: string): ServiceData[] => {
+  try {
+    const raw = localStorage.getItem(getLocalServicesKey(storeId));
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // ignorar error de lectura local
+  }
+  const now = new Date().toISOString();
+  const initial: ServiceData[] = DEFAULT_SERVICES.map((svc, i) => ({
+    ...svc,
+    id: `demo-service-${i + 1}`,
+    store_id: storeId,
+    is_active: true,
+    created_at: now,
+    updated_at: now,
+  }));
+  try {
+    localStorage.setItem(getLocalServicesKey(storeId), JSON.stringify(initial));
+  } catch {
+    // ignorar error de escritura local
+  }
+  return initial;
+};
+
+const writeLocalServices = (storeId: string, services: ServiceData[]) => {
+  try {
+    localStorage.setItem(getLocalServicesKey(storeId), JSON.stringify(services));
+  } catch {
+    // ignorar error de escritura local
+  }
+};
+
 // Hook to fetch services for the current store
 export const useServices = (category?: string) => {
   const { currentStore } = useStore();
@@ -102,16 +139,8 @@ export const useServices = (category?: string) => {
       }
 
       if (!isBackendConfigured) {
-        const now = new Date().toISOString();
-        const demoServices: ServiceData[] = DEFAULT_SERVICES.map((svc, i) => ({
-          ...svc,
-          id: `demo-service-${i + 1}`,
-          store_id: storeId,
-          is_active: true,
-          created_at: now,
-          updated_at: now,
-        }));
-        return category ? demoServices.filter((s) => s.category === category) : demoServices;
+        const localServices = readLocalServices(storeId).filter((s) => s.is_active !== false);
+        return category ? localServices.filter((s) => s.category === category) : localServices;
       }
 
       const readCachedServices = async (): Promise<ServiceData[]> => {
@@ -193,6 +222,21 @@ export const useCreateService = () => {
         throw new Error('No store selected');
       }
 
+      if (!isBackendConfigured) {
+        const now = new Date().toISOString();
+        const newService: ServiceData = {
+          ...serviceData,
+          id: `local-service-${Date.now()}`,
+          store_id: currentStore.store_id,
+          is_active: serviceData.is_active ?? true,
+          created_at: now,
+          updated_at: now,
+        };
+        const current = readLocalServices(currentStore.store_id);
+        writeLocalServices(currentStore.store_id, [...current, newService]);
+        return newService;
+      }
+
       const { data, error } = await supabase
         .from('services')
         .insert([{
@@ -213,16 +257,16 @@ export const useCreateService = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['services'] });
       toast({
-        title: "Success",
-        description: "Service created successfully",
+        title: 'Listo',
+        description: 'Servicio creado correctamente',
       });
     },
     onError: (error) => {
       console.error('Error creating service:', error);
       toast({
-        title: "Error",
-        description: "Failed to create service",
-        variant: "destructive",
+        title: 'Error',
+        description: 'No se pudo crear el servicio',
+        variant: 'destructive',
       });
     },
   });
@@ -240,6 +284,20 @@ export const useSeedDefaultServices = () => {
     mutationFn: async (): Promise<void> => {
       if (!currentStore?.store_id) {
         throw new Error('No store selected');
+      }
+
+      if (!isBackendConfigured) {
+        const now = new Date().toISOString();
+        const seeded: ServiceData[] = DEFAULT_SERVICES.map((service, i) => ({
+          ...service,
+          id: `demo-service-${i + 1}`,
+          store_id: currentStore.store_id,
+          is_active: true,
+          created_at: now,
+          updated_at: now,
+        }));
+        writeLocalServices(currentStore.store_id, seeded);
+        return;
       }
 
       const { error } = await supabase
@@ -260,14 +318,14 @@ export const useSeedDefaultServices = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['services'] });
       toast({
-        title: 'Berhasil',
-        description: 'Contoh layanan berhasil dibuat',
+        title: 'Listo',
+        description: 'Servicios iniciales cargados correctamente',
       });
     },
     onError: () => {
       toast({
         title: 'Error',
-        description: 'Gagal memuat contoh layanan',
+        description: 'No se pudieron cargar los servicios iniciales',
         variant: 'destructive',
       });
     },
@@ -277,10 +335,28 @@ export const useSeedDefaultServices = () => {
 // Hook to update a service
 export const useUpdateService = () => {
   const queryClient = useQueryClient();
+  const { currentStore } = useStore();
   const { toast } = useToast();
   
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: Partial<ServiceFormData> }): Promise<ServiceData> => {
+      if (!isBackendConfigured) {
+        const storeId = currentStore?.store_id;
+        if (!storeId) throw new Error('No store selected');
+        const current = readLocalServices(storeId);
+        let updated: ServiceData | null = null;
+        const next = current.map((svc) => {
+          if (svc.id === id) {
+            updated = { ...svc, ...data, updated_at: new Date().toISOString() };
+            return updated;
+          }
+          return svc;
+        });
+        writeLocalServices(storeId, next);
+        if (!updated) throw new Error('Service not found');
+        return updated;
+      }
+
       const { data: updatedService, error } = await supabase
         .from('services')
         .update({
@@ -301,16 +377,16 @@ export const useUpdateService = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['services'] });
       toast({
-        title: "Success",
-        description: "Service updated successfully",
+        title: 'Listo',
+        description: 'Servicio actualizado correctamente',
       });
     },
     onError: (error) => {
       console.error('Error updating service:', error);
       toast({
-        title: "Error",
-        description: "Failed to update service",
-        variant: "destructive",
+        title: 'Error',
+        description: 'No se pudo actualizar el servicio',
+        variant: 'destructive',
       });
     },
   });
@@ -319,10 +395,24 @@ export const useUpdateService = () => {
 // Hook to delete a service
 export const useDeleteService = () => {
   const queryClient = useQueryClient();
+  const { currentStore } = useStore();
   const { toast } = useToast();
   
   return useMutation({
     mutationFn: async (id: string): Promise<void> => {
+      if (!isBackendConfigured) {
+        const storeId = currentStore?.store_id;
+        if (!storeId) throw new Error('No store selected');
+        const current = readLocalServices(storeId);
+        writeLocalServices(
+          storeId,
+          current.map((svc) =>
+            svc.id === id ? { ...svc, is_active: false, updated_at: new Date().toISOString() } : svc
+          )
+        );
+        return;
+      }
+
       // Soft delete by setting is_active to false
       const { error } = await supabase
         .from('services')
@@ -340,16 +430,16 @@ export const useDeleteService = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['services'] });
       toast({
-        title: "Success",
-        description: "Service deleted successfully",
+        title: 'Listo',
+        description: 'Servicio eliminado correctamente',
       });
     },
     onError: (error) => {
       console.error('Error deleting service:', error);
       toast({
-        title: "Error",
-        description: "Failed to delete service",
-        variant: "destructive",
+        title: 'Error',
+        description: 'No se pudo eliminar el servicio',
+        variant: 'destructive',
       });
     },
   });
