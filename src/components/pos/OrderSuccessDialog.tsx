@@ -41,13 +41,13 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
 }) => {
   const formatPaymentMethod = (method: string) => {
     const methodMap: Record<string, string> = {
-      'cash': 'TUNAI',
-      'cash_dp': 'TUNAI (DP)',
-      'qris': 'QRIS',
-      'transfer': 'TRANSFER',
-      'debit': 'DEBIT',
-      'credit': 'CREDIT',
-      'pending': 'BAYAR NANTI',
+      'cash': 'EFECTIVO',
+      'cash_dp': 'EFECTIVO (ABONO)',
+      'qris': 'QR',
+      'transfer': 'TRANSFERENCIA',
+      'debit': 'DÉBITO',
+      'credit': 'CRÉDITO',
+      'pending': 'PAGAR DESPUÉS',
     };
     return methodMap[method.toLowerCase()] || method.toUpperCase();
   };
@@ -65,7 +65,7 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
 
           {/* Payment Method */}
           <div className="text-center mb-6">
-            <h2 className="text-3xl font-bold text-gray-900">
+            <h2 className="text-3xl font-bold text-foreground">
               {formatPaymentMethod(paymentMethod)}
             </h2>
           </div>
@@ -74,17 +74,17 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
           <div className="space-y-4">
             {/* Invoice Number */}
             <div className="text-center">
-              <p className="text-sm text-gray-600 mb-1">Nomor Invoice</p>
-              <p className="text-2xl font-bold text-gray-900 break-all">
+              <p className="text-sm text-muted-foreground mb-1">Número de Comprobante</p>
+              <p className="text-2xl font-bold text-foreground break-all">
                 {orderNumber}
               </p>
             </div>
 
             {/* Total Amount */}
             <div className="text-center">
-              <p className="text-sm text-gray-600 mb-1">Total Harga</p>
-              <p className="text-3xl font-bold text-gray-900">
-                Rp {totalAmount.toLocaleString('es-DO')}
+              <p className="text-sm text-muted-foreground mb-1">Total</p>
+              <p className="text-3xl font-bold text-foreground">
+                RD${totalAmount.toLocaleString('es-DO')}
               </p>
             </div>
           </div>
@@ -95,7 +95,7 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
               <div className="flex items-center justify-center text-pos-success">
                 <CheckCircle className="h-5 w-5 mr-2" />
                 <span className="text-sm font-medium">
-                  Struk terkirim ke pelanggan via WhatsApp
+                  Comprobante enviado al cliente por WhatsApp
                 </span>
               </div>
             </div>
@@ -109,12 +109,12 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
                   <Star className="h-5 w-5 text-white fill-white" />
                 </div>
                 <div className="text-center">
-                  <p className="text-sm text-primary font-medium">Poin Ditukar</p>
-                  <p className="text-2xl font-bold text-primary">-{pointsRedeemed} Poin</p>
+                  <p className="text-sm text-primary font-medium">Puntos Canjeados</p>
+                  <p className="text-2xl font-bold text-primary">-{pointsRedeemed} Puntos</p>
                 </div>
               </div>
               <p className="text-xs text-primary/80 text-center mt-2">
-                🎁 Diskon Rp {(discountAmount || pointsRedeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('es-DO')}
+                Descuento RD${(discountAmount || pointsRedeemed * POINTS_TO_CURRENCY_RATE).toLocaleString('es-DO')}
               </p>
             </div>
           )}
@@ -127,12 +127,12 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
                   <Star className="h-5 w-5 text-accent-foreground fill-accent-foreground" />
                 </div>
                 <div className="text-center">
-                  <p className="text-sm text-accent-foreground font-medium">Pelanggan mendapat</p>
-                  <p className="text-2xl font-bold text-accent-foreground">+{pointsEarned} Poin</p>
+                  <p className="text-sm text-accent-foreground font-medium">El cliente ganó</p>
+                  <p className="text-2xl font-bold text-accent-foreground">+{pointsEarned} Puntos</p>
                 </div>
               </div>
               <p className="text-xs text-accent-foreground/80 text-center mt-2">
-                🎉 Poin dapat digunakan untuk diskon pada transaksi berikutnya
+                Los puntos pueden usarse para descuentos en futuras transacciones
               </p>
             </div>
           )}
@@ -148,7 +148,7 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
             size="lg"
           >
             <Printer className="h-5 w-5 mr-2" />
-            Cetak faktur
+            Imprimir comprobante
           </Button>
 
           {/* New Transaction Button */}
@@ -158,7 +158,7 @@ export const OrderSuccessDialog: React.FC<OrderSuccessDialogProps> = ({
             className="w-full py-6 text-lg font-semibold border-2"
             size="lg"
           >
-            Transaksi baru
+            Nueva transacción
           </Button>
         </div>
       </DialogContent>

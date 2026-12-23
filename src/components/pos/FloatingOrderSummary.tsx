@@ -200,7 +200,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
   const completionTime = getOrderCompletionTime();
 
   const formatCurrency = (amount: number) => {
-    return amount.toLocaleString('es-ES');
+    return amount.toLocaleString('es-DO');
   };
 
   // Collapsed: a compact bar that summarizes the cart without covering the
@@ -220,7 +220,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
             <div className="flex min-w-0 items-center gap-2.5">
               <ShoppingCart className="h-6 w-6 flex-shrink-0 text-primary-foreground sm:h-7 sm:w-7" />
               <span className="truncate text-base font-semibold text-primary-foreground sm:text-lg">
-                {itemCount} art. · <span className="font-bold text-primary-foreground">${formatCurrency(totalAmount)}</span>
+                {itemCount} art. · <span className="font-bold text-primary-foreground">RD${formatCurrency(totalAmount)}</span>
               </span>
             </div>
             <ChevronUp className="h-6 w-6 flex-shrink-0 text-primary-foreground sm:h-7 sm:w-7" />
@@ -258,7 +258,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                 onOpenServicePopup?.();
               }}
               className="h-7 w-7 p-0 text-muted-foreground hover:bg-muted flex-shrink-0"
-              title="Sembunyikan untuk menambah layanan lain"
+              title="Ocultar para agregar otro servicio"
             >
               <ChevronDown className="h-4 w-4" />
             </Button>
@@ -269,30 +269,30 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
             <div className="mb-2 sm:mb-3 p-2 bg-pos-highlight/20 border border-pos-highlight/60 rounded-lg">
               <div className="flex items-center gap-2 mb-1">
                 <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-primary" />
-                <span className="text-xs sm:text-sm font-medium text-primary">Estimasi Selesai</span>
+                <span className="text-xs sm:text-sm font-medium text-primary">Entrega Estimada</span>
               </div>
               <p className="text-xs sm:text-sm text-primary/90 font-semibold">
                 {formatDate(completionTime)}
               </p>
               <p className="text-xs text-primary/70">
-                Diterima: {formatDate(dropOffDate)}
+                Recibido: {formatDate(dropOffDate)}
               </p>
             </div>
           )}
 
           {/* Order Items List */}
           <div className="mb-2 sm:mb-3">
-            <h4 className="text-sm font-medium text-foreground mb-1 sm:mb-2">Item Pesanan</h4>
+            <h4 className="text-sm font-medium text-foreground mb-1 sm:mb-2">Artículos del Pedido</h4>
             <div className="space-y-1 sm:space-y-2 max-h-40 overflow-y-auto">
               {currentOrder.map((item, index) => (
                 <div key={`${item.service.id}-${item.serviceType}-${index}`} className="flex items-center justify-between p-1.5 sm:p-2 bg-muted/50 rounded-lg">
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-medium text-foreground truncate">{item.service.name}</h5>
                     <p className="text-xs text-muted-foreground">
-                      RD${item.service.price.toLocaleString('es-DO')} × {item.serviceType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unit${item.quantity !== 1 ? 's' : ''}`}
+                      RD${item.service.price.toLocaleString('es-DO')} × {item.serviceType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unidad${item.quantity !== 1 ? 'es' : ''}`}
                     </p>
                     <p className="text-xs text-pos-success">
-                      Siap: {formatDate(calculateFinishDate(item.service, dropOffDate))}
+                      Listo: {formatDate(calculateFinishDate(item.service, dropOffDate))}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 ml-2">
@@ -371,15 +371,15 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                   <div className="flex-1 min-w-0">
                     <h5 className="text-sm font-medium text-foreground truncate">{item.itemName}</h5>
                     <p className="text-xs text-muted-foreground">
-                      RD${item.price.toLocaleString('es-DO')} × {item.unitType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unit${item.quantity !== 1 ? 's' : ''}`}
+                      RD${item.price.toLocaleString('es-DO')} × {item.unitType === 'kilo' ? `${item.quantity.toFixed(1)} kg` : `${item.quantity} unidad${item.quantity !== 1 ? 'es' : ''}`}
                     </p>
                     <p className="text-xs text-pos-success">
-                      Siap: {calculateDynamicItemFinishDate ? formatDate(calculateDynamicItemFinishDate(item, dropOffDate)) : '-'}
+                      Listo: {calculateDynamicItemFinishDate ? formatDate(calculateDynamicItemFinishDate(item, dropOffDate)) : '-'}
                     </p>
                   </div>
                   <div className="flex items-center gap-1 ml-2">
                     <Badge variant="outline" className="text-xs bg-accent/20 text-accent-foreground border-accent/40">
-                      Kustom
+                      Personalizado
                     </Badge>
                     <Button
                       variant="ghost"
@@ -404,63 +404,63 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
           {/* Discount Section */}
           {currentStore?.enable_points && (
             <div className="space-y-2 mb-3">
-              <Label className="text-xs sm:text-sm font-medium">Diskon (Opsional)</Label>
+              <Label className="text-xs sm:text-sm font-medium">Descuento (Opcional)</Label>
               <Tabs value={discountType} onValueChange={(v) => handleDiscountTypeChange(v as 'custom' | 'points')}>
                 <TabsList className="grid w-full grid-cols-2 h-8">
                   <TabsTrigger value="custom" className="flex items-center gap-1 text-xs">
                     <Percent className="h-3 w-3" />
-                    Kustom
+                    Personalizado
                   </TabsTrigger>
                   <TabsTrigger value="points" className="flex items-center gap-1 text-xs" disabled={!hasPoints || !isOnline}>
                     <Gift className="h-3 w-3" />
-                    Poin {hasPoints && `(${pointsAvailable})`}
+                    Puntos {hasPoints && `(${pointsAvailable})`}
                   </TabsTrigger>
                 </TabsList>
                 {!isOnline && (
-                  <p className="mt-1 text-xs text-muted-foreground">Penukaran poin tidak tersedia saat offline</p>
+                  <p className="mt-1 text-xs text-muted-foreground">El canje de puntos no está disponible sin conexión</p>
                 )}
                 <TabsContent value="custom" className="space-y-1 mt-2">
                   <Input
                     type="number"
                     value={customDiscount}
                     onChange={(e) => handleCustomDiscountChange(e.target.value)}
-                    placeholder="Masukkan diskon (Rp)"
+                    placeholder="Ingresa el descuento (RD$)"
                     className="text-center h-8 text-sm"
                     min={0}
                     max={subtotal}
                   />
                   {discountError && (
-                    <p className="text-xs text-destructive">Diskon tidak boleh melebihi total pembayaran</p>
+                    <p className="text-xs text-destructive">El descuento no puede superar el total a pagar</p>
                   )}
                 </TabsContent>
                 <TabsContent value="points" className="space-y-1 mt-2">
                   {hasPoints ? (
                     <>
                       <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                        <span>Poin tersedia: {pointsAvailable}</span>
-                        <span>1 poin = Rp100</span>
+                        <span>Puntos disponibles: {pointsAvailable}</span>
+                        <span>1 punto = RD$100</span>
                       </div>
                       <Input
                         type="number"
                         value={pointsToRedeem}
                         onChange={(e) => handlePointsToRedeemChange(e.target.value)}
-                        placeholder="Masukkan jumlah poin"
+                        placeholder="Cantidad de puntos"
                         className="text-center h-8 text-sm"
                         min={0}
                         max={pointsAvailable}
                       />
                       {pointsError && (
-                        <p className="text-xs text-destructive">Poin tidak mencukupi! Maksimal: {pointsAvailable} poin</p>
+                        <p className="text-xs text-destructive">¡Puntos insuficientes! Máximo: {pointsAvailable} puntos</p>
                       )}
                       {parseFloat(pointsToRedeem) > 0 && !pointsError && (
                         <p className="text-xs text-pos-success text-center">
-                          Diskon: Rp {formatCurrency(parseFloat(pointsToRedeem) * 100)}
+                          Descuento: RD${formatCurrency(parseFloat(pointsToRedeem) * 100)}
                         </p>
                       )}
                     </>
                   ) : (
                     <p className="text-xs sm:text-sm text-muted-foreground text-center py-2">
-                      Pelanggan belum memiliki poin
+                      El cliente aún no tiene puntos
                     </p>
                   )}
                 </TabsContent>
@@ -477,7 +477,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
             </div>
             {discountAmount > 0 && (
               <div className="flex justify-between text-sm">
-                <span className="text-muted-foreground">Diskon:</span>
+                <span className="text-muted-foreground">Descuento:</span>
                 <span className="font-medium text-pos-success">-RD${formatCurrency(discountAmount)}</span>
               </div>
             )}
@@ -490,7 +490,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
 
           {/* Payment Method Selection */}
           <div className="space-y-1 sm:space-y-2">
-            <label className="text-sm font-medium text-foreground">Metode Pembayaran</label>
+            <label className="text-sm font-medium text-foreground">Método de Pago</label>
             <div className="grid grid-cols-3 gap-1 sm:gap-2">
               {paymentMethods.map((method) => {
                 const IconComponent = method.icon;
@@ -522,7 +522,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
               disabled={isProcessing || isPaymentStarted || !customerName || !customerPhone || pointsError || discountError}
             >
               <CreditCard className="h-4 w-4 mr-2" />
-              {isProcessing || isPaymentStarted ? "Memproses..." : "Bayar Sekarang"}
+              {isProcessing || isPaymentStarted ? "Procesando..." : "Pagar Ahora"}
             </Button>
 
             <Button
@@ -532,7 +532,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
               disabled={isProcessing || isPaymentStarted || !customerName || !customerPhone || pointsError || discountError}
             >
               <Clock className="h-4 w-4 mr-2" />
-              Bayar Nanti
+              Pagar Después
             </Button>
           </div>
         </CardContent>

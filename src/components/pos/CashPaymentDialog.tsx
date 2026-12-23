@@ -80,7 +80,7 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
     }
   };
 
-  const quickCashOptions = [50000, 100000, 150000, 200000];
+  const quickCashOptions = [200, 500, 1000, 2000];
 
   const formatCurrency = (amount: number) => {
     return amount.toLocaleString('es-DO');
@@ -109,17 +109,17 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px]" aria-describedby="cash-payment-description">
         <DialogHeader>
-          <DialogTitle>Pembayaran Tunai</DialogTitle>
+          <DialogTitle>Pago en Efectivo</DialogTitle>
           <DialogDescription id="cash-payment-description">
-            Pilih jenis pembayaran dan masukkan jumlah uang tunai yang diterima.
+            Selecciona el tipo de pago e ingresa el monto en efectivo recibido.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleFormSubmit}>
           <div className="grid gap-4 py-4">
             <div className="text-center">
-              <p className="text-sm text-muted-foreground">Total Pembayaran</p>
+              <p className="text-sm text-muted-foreground">Total a Pagar</p>
               <p className="text-3xl font-bold text-primary">
-                Rp {formatCurrency(totalAmount)}
+                RD${formatCurrency(totalAmount)}
               </p>
             </div>
 
@@ -127,23 +127,23 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
 
             {/* Payment Type Selection */}
             <div className="space-y-3">
-              <Label>Jenis Pembayaran</Label>
+              <Label>Tipo de Pago</Label>
               <RadioGroup value={paymentType} onValueChange={(value) => setPaymentType(value as 'full' | 'down_payment')}>
-                <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-muted cursor-pointer">
+                <div className="flex items-center space-x-2 p-3 border border-border rounded-lg hover:bg-muted cursor-pointer">
                   <RadioGroupItem value="full" id="full" />
                   <Label htmlFor="full" className="flex-1 cursor-pointer">
                     <div>
-                      <p className="font-medium">Bayar Penuh</p>
-                      <p className="text-xs text-muted-foreground">Bayar seluruh tagihan sekarang</p>
+                      <p className="font-medium">Pago Completo</p>
+                      <p className="text-xs text-muted-foreground">Pagar el monto total ahora</p>
                     </div>
                   </Label>
                 </div>
-                <div className="flex items-center space-x-2 p-3 border rounded-lg hover:bg-muted cursor-pointer">
+                <div className="flex items-center space-x-2 p-3 border border-border rounded-lg hover:bg-muted cursor-pointer">
                   <RadioGroupItem value="down_payment" id="down_payment" />
                   <Label htmlFor="down_payment" className="flex-1 cursor-pointer">
                     <div>
-                      <p className="font-medium">Uang Muka (DP)</p>
-                      <p className="text-xs text-muted-foreground">Bayar sebagian, sisanya nanti</p>
+                      <p className="font-medium">Abono / Inicial</p>
+                      <p className="text-xs text-muted-foreground">Pagar una parte y el resto al retirar</p>
                     </div>
                   </Label>
                 </div>
@@ -154,7 +154,7 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
 
             <div className="space-y-2">
               <Label htmlFor="cash-received">
-                {paymentType === 'full' ? 'Uang Diterima' : 'Jumlah Uang Muka (DP)'}
+                {paymentType === 'full' ? 'Efectivo Recibido' : 'Monto del Abono'}
               </Label>
               <Input
                 id="cash-received"
@@ -163,7 +163,7 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
                 value={cashReceived}
                 onChange={(e) => setCashReceived(e.target.value)}
                 className="text-lg h-12 text-center"
-                placeholder={paymentType === 'full' ? "Contoh: 50000" : "Masukkan jumlah DP"}
+                placeholder={paymentType === 'full' ? "Ejemplo: 1000" : "Ingresa el monto del abono"}
                 min={paymentType === 'full' ? totalAmount : 1}
                 max={paymentType === 'down_payment' ? totalAmount : undefined}
               />
@@ -179,7 +179,7 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
                   onClick={() => setCashReceived(String(amount))}
                   disabled={paymentType === 'full' ? amount < totalAmount : amount > totalAmount}
                 >
-                  {amount >= 1000000 ? `${amount / 1000000}jt` : `${amount / 1000}rb`}
+                  RD${formatCurrency(amount)}
                 </Button>
               ))}
             </div>
@@ -187,27 +187,27 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
             {/* Full Payment - Show change */}
             {paymentType === 'full' && cashValue >= totalAmount && change > 0 && (
               <div className="text-center p-4 bg-pos-success/10 rounded-lg border border-pos-success/30">
-                <p className="text-sm text-pos-success font-medium">Kembalian</p>
+                <p className="text-sm text-pos-success font-medium">Cambio / Devuelta</p>
                 <p className="text-2xl font-bold text-pos-success">
-                  Rp {formatCurrency(change)}
+                  RD${formatCurrency(change)}
                 </p>
               </div>
             )}
 
             {paymentType === 'full' && cashValue >= totalAmount && change === 0 && (
               <div className="text-center p-4 bg-pos-highlight/20 rounded-lg border border-pos-highlight/60">
-                <p className="text-sm text-primary font-medium">Uang Pas</p>
+                <p className="text-sm text-primary font-medium">Monto Exacto</p>
                 <p className="text-lg font-semibold text-primary">
-                  Tidak ada kembalian
+                  No hay devuelta
                 </p>
               </div>
             )}
 
             {paymentType === 'full' && cashValue > 0 && cashValue < totalAmount && (
               <div className="text-center p-3 bg-destructive/10 rounded-lg border border-destructive/30">
-                <p className="text-sm text-destructive font-medium">Uang Kurang</p>
+                <p className="text-sm text-destructive font-medium">Monto Insuficiente</p>
                 <p className="text-lg font-semibold text-destructive">
-                  Kurang Rp {formatCurrency(totalAmount - cashValue)}
+                  Faltan RD${formatCurrency(totalAmount - cashValue)}
                 </p>
               </div>
             )}
@@ -216,18 +216,18 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
             {paymentType === 'down_payment' && cashValue > 0 && cashValue <= totalAmount && (
               <div className="space-y-2">
                 <div className="text-center p-4 bg-pos-warning/10 rounded-lg border border-pos-warning/30">
-                  <p className="text-sm text-pos-warning font-medium">Uang Muka (DP)</p>
+                  <p className="text-sm text-pos-warning font-medium">Abono Inicial</p>
                   <p className="text-2xl font-bold text-pos-warning">
-                    Rp {formatCurrency(cashValue)}
+                    RD${formatCurrency(cashValue)}
                   </p>
                 </div>
                 <div className="text-center p-4 bg-primary/5 rounded-lg border border-primary/20">
-                  <p className="text-sm text-primary font-medium">Sisa Pembayaran</p>
+                  <p className="text-sm text-primary font-medium">Saldo Pendiente</p>
                   <p className="text-2xl font-bold text-primary">
-                    Rp {formatCurrency(remainingBalance)}
+                    RD${formatCurrency(remainingBalance)}
                   </p>
                   <p className="text-xs text-primary/70 mt-1">
-                    Akan dibayar saat pengambilan
+                    Se pagará al retirar el pedido
                   </p>
                 </div>
               </div>
@@ -235,9 +235,9 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
 
             {paymentType === 'down_payment' && cashValue > totalAmount && (
               <div className="text-center p-3 bg-destructive/10 rounded-lg border border-destructive/30">
-                <p className="text-sm text-destructive font-medium">Jumlah Melebihi Total</p>
+                <p className="text-sm text-destructive font-medium">El monto supera el total</p>
                 <p className="text-sm text-destructive/80">
-                  DP tidak boleh melebihi total pembayaran
+                  El abono no puede ser mayor que el total a pagar
                 </p>
               </div>
             )}
@@ -245,14 +245,14 @@ export const CashPaymentDialog: React.FC<CashPaymentDialogProps> = ({
 
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
-              Batal
+              Cancelar
             </Button>
             <Button
               type="submit"
               variant="success"
               disabled={!isSubmitEnabled}
             >
-              {isSubmitting ? 'Memproses...' : paymentType === 'full' ? 'Konfirmasi Pembayaran' : 'Konfirmasi DP'}
+              {isSubmitting ? 'Procesando...' : paymentType === 'full' ? 'Confirmar Pago' : 'Confirmar Abono'}
             </Button>
           </DialogFooter>
         </form>

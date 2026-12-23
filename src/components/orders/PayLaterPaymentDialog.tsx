@@ -16,7 +16,7 @@ import { Banknote, QrCode, Smartphone, Gift, Percent } from 'lucide-react';
 import { useCustomerPoints } from '@/hooks/useCustomerPoints';
 import { useStore } from '@/contexts/StoreContext';
 
-// Points to currency conversion rate (1 point = 100 Rupiah)
+// Tasa de conversión de puntos a moneda (1 punto = RD$100)
 export const POINTS_TO_CURRENCY_RATE = 100;
 
 interface PayLaterPaymentDialogProps {
@@ -58,9 +58,9 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
   const { data: customerPoints } = useCustomerPoints(customerPhone);
 
   const paymentMethods = [
-    { id: 'cash', name: 'Tunai', icon: Banknote, color: 'bg-green-500' },
-    { id: 'qris', name: 'QRIS', icon: QrCode, color: 'bg-blue-500' },
-    { id: 'transfer', name: 'Transfer', icon: Smartphone, color: 'bg-purple-500' },
+    { id: 'cash', name: 'Efectivo', icon: Banknote, color: 'bg-green-500' },
+    { id: 'qris', name: 'QR', icon: QrCode, color: 'bg-blue-500' },
+    { id: 'transfer', name: 'Transferencia', icon: Smartphone, color: 'bg-purple-500' },
   ];
 
   // Points available check
@@ -162,7 +162,7 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
     });
   };
 
-  const quickCashOptions = [50000, 100000, 150000, 200000];
+  const quickCashOptions = [200, 500, 1000, 2000];
 
   const formatCurrency = (amount: number) => {
     return amount.toLocaleString('es-DO');
@@ -182,25 +182,25 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[500px] max-h-[90vh] overflow-y-auto" aria-describedby="pay-later-payment-description">
         <DialogHeader>
-          <DialogTitle>Pembayaran Pesanan</DialogTitle>
+          <DialogTitle>Pago de Pedido</DialogTitle>
           <DialogDescription id="pay-later-payment-description">
-            Proses pembayaran untuk pesanan {customerName}
+            Procesar el pago para el pedido de {customerName}
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleFormSubmit}>
           <div className="grid gap-4 py-4">
             {/* Order Info */}
-            <div className="text-center p-3 bg-gray-50 rounded-lg">
-              <p className="text-sm text-muted-foreground">Pelanggan</p>
-              <p className="font-semibold">{customerName}</p>
+            <div className="text-center p-3 bg-muted rounded-lg">
+              <p className="text-sm text-muted-foreground">Cliente</p>
+              <p className="font-semibold text-foreground">{customerName}</p>
               <p className="text-xs text-muted-foreground">{customerPhone}</p>
             </div>
 
             {/* Total Amount */}
             <div className="text-center">
-              <p className="text-sm text-muted-foreground">Total Pembayaran</p>
-              <p className="text-3xl font-bold text-blue-600">
-                Rp {formatCurrency(totalAmount)}
+              <p className="text-sm text-muted-foreground">Total a Pagar</p>
+              <p className="text-3xl font-bold text-primary">
+                RD${formatCurrency(totalAmount)}
               </p>
             </div>
 
@@ -209,16 +209,16 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
             {/* Discount Section */}
             {currentStore?.enable_points && (
               <div className="space-y-2">
-                <Label className="text-sm font-medium">Diskon (Opsional)</Label>
+                <Label className="text-sm font-medium">Descuento (Opcional)</Label>
                 <Tabs value={discountType} onValueChange={(v) => handleDiscountTypeChange(v as 'custom' | 'points')}>
                   <TabsList className="grid w-full grid-cols-2 h-8">
                     <TabsTrigger value="custom" className="flex items-center gap-1 text-xs">
                       <Percent className="h-3 w-3" />
-                      Custom
+                      Personalizado
                     </TabsTrigger>
                     <TabsTrigger value="points" className="flex items-center gap-1 text-xs" disabled={!hasPoints}>
                       <Gift className="h-3 w-3" />
-                      Poin {hasPoints && `(${pointsAvailable})`}
+                      Puntos {hasPoints && `(${pointsAvailable})`}
                     </TabsTrigger>
                   </TabsList>
                   <TabsContent value="custom" className="space-y-1 mt-2">
@@ -226,43 +226,43 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
                       type="number"
                       value={customDiscount}
                       onChange={(e) => handleCustomDiscountChange(e.target.value)}
-                      placeholder="Masukkan diskon (Rp)"
+                      placeholder="Ingresa el descuento (RD$)"
                       className="text-center h-8 text-sm"
                       min={0}
                       max={totalAmount}
                     />
                     {discountError && (
-                      <p className="text-xs text-red-600">Diskon tidak boleh melebihi total pembayaran</p>
+                      <p className="text-xs text-destructive">El descuento no puede superar el total a pagar</p>
                     )}
                   </TabsContent>
                   <TabsContent value="points" className="space-y-1 mt-2">
                     {hasPoints ? (
                       <>
                         <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
-                          <span>Poin tersedia: {pointsAvailable}</span>
-                          <span>1 poin = RD${POINTS_TO_CURRENCY_RATE}</span>
+                          <span>Puntos disponibles: {pointsAvailable}</span>
+                          <span>1 punto = RD${POINTS_TO_CURRENCY_RATE}</span>
                         </div>
                         <Input
                           type="number"
                           value={pointsToRedeem}
                           onChange={(e) => handlePointsToRedeemChange(e.target.value)}
-                          placeholder="Masukkan jumlah poin"
+                          placeholder="Cantidad de puntos"
                           className="text-center h-8 text-sm"
                           min={0}
                           max={pointsAvailable}
                         />
                         {pointsError && (
-                          <p className="text-xs text-red-600">Poin tidak mencukupi! Maksimal: {pointsAvailable} poin</p>
+                          <p className="text-xs text-destructive">¡Puntos insuficientes! Máximo: {pointsAvailable} puntos</p>
                         )}
                         {parseFloat(pointsToRedeem) > 0 && !pointsError && (
-                          <p className="text-xs text-green-600 text-center">
-                            Diskon: Rp {formatCurrency(parseFloat(pointsToRedeem) * POINTS_TO_CURRENCY_RATE)}
+                          <p className="text-xs text-pos-success text-center">
+                            Descuento: RD${formatCurrency(parseFloat(pointsToRedeem) * POINTS_TO_CURRENCY_RATE)}
                           </p>
                         )}
                       </>
                     ) : (
                       <p className="text-xs text-muted-foreground text-center py-2">
-                        Pelanggan belum memiliki poin
+                        El cliente aún no tiene puntos
                       </p>
                     )}
                   </TabsContent>
@@ -274,17 +274,17 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
             {discountAmount > 0 && (
               <div className="space-y-1">
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Subtotal:</span>
-                  <span>Rp {formatCurrency(totalAmount)}</span>
+                  <span className="text-muted-foreground">Subtotal:</span>
+                  <span>RD${formatCurrency(totalAmount)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-gray-600">Diskon:</span>
-                  <span className="text-green-600">-Rp {formatCurrency(discountAmount)}</span>
+                  <span className="text-muted-foreground">Descuento:</span>
+                  <span className="text-pos-success">-RD${formatCurrency(discountAmount)}</span>
                 </div>
                 <Separator />
-                <div className="flex justify-between text-lg font-bold">
-                  <span>Total Bayar:</span>
-                  <span className="text-blue-600">Rp {formatCurrency(finalAmount)}</span>
+                <div className="flex justify-between text-lg font-bold text-foreground">
+                  <span>Total a Pagar:</span>
+                  <span className="text-primary">RD${formatCurrency(finalAmount)}</span>
                 </div>
               </div>
             )}
@@ -293,7 +293,7 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
 
             {/* Payment Method Selection */}
             <div className="space-y-2">
-              <Label className="text-sm font-medium">Metode Pembayaran</Label>
+              <Label className="text-sm font-medium">Método de Pago</Label>
               <div className="grid grid-cols-3 gap-2">
                 {paymentMethods.map((method) => {
                   const IconComponent = method.icon;
@@ -304,8 +304,8 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
                       onClick={() => setSelectedPaymentMethod(method.id)}
                       className={`flex flex-col items-center p-3 rounded-lg border-2 transition-all ${
                         selectedPaymentMethod === method.id
-                          ? `border-blue-500 ${method.color} text-white`
-                          : 'border-gray-200 bg-white text-gray-700 hover:border-gray-300'
+                          ? `border-primary ${method.color} text-white`
+                          : 'border-border bg-card text-foreground hover:border-primary/40'
                       }`}
                     >
                       <IconComponent className="h-5 w-5 mb-1" />
@@ -320,7 +320,7 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
             {selectedPaymentMethod === 'cash' && (
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label htmlFor="cash-received">Uang Diterima</Label>
+                  <Label htmlFor="cash-received">Efectivo Recibido</Label>
                   <Input
                     id="cash-received"
                     ref={inputRef}
@@ -328,7 +328,7 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
                     value={cashReceived}
                     onChange={(e) => setCashReceived(e.target.value)}
                     className="text-lg h-12 text-center"
-                    placeholder="Contoh: 50000"
+                    placeholder="Ejemplo: 1000"
                     min={finalAmount}
                   />
                 </div>
@@ -343,34 +343,34 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
                       onClick={() => setCashReceived(String(amount))}
                       disabled={amount < finalAmount}
                     >
-                      {amount >= 1000000 ? `${amount / 1000000}jt` : `${amount / 1000}rb`}
+                      RD${formatCurrency(amount)}
                     </Button>
                   ))}
                 </div>
 
                 {parseFloat(cashReceived) >= finalAmount && change > 0 && (
-                  <div className="text-center p-4 bg-green-50 rounded-lg border border-green-200">
-                    <p className="text-sm text-green-700 font-medium">Kembalian</p>
-                    <p className="text-2xl font-bold text-green-600">
-                      Rp {formatCurrency(change)}
+                  <div className="text-center p-4 bg-pos-success/10 rounded-lg border border-pos-success/30">
+                    <p className="text-sm text-pos-success font-medium">Cambio / Devuelta</p>
+                    <p className="text-2xl font-bold text-pos-success">
+                      RD${formatCurrency(change)}
                     </p>
                   </div>
                 )}
 
                 {parseFloat(cashReceived) >= finalAmount && change === 0 && (
-                  <div className="text-center p-4 bg-blue-50 rounded-lg border border-blue-200">
-                    <p className="text-sm text-blue-700 font-medium">Uang Pas</p>
-                    <p className="text-lg font-semibold text-blue-600">
-                      Tidak ada kembalian
+                  <div className="text-center p-4 bg-pos-highlight/20 rounded-lg border border-pos-highlight/60">
+                    <p className="text-sm text-primary font-medium">Monto Exacto</p>
+                    <p className="text-lg font-semibold text-primary">
+                      No hay devuelta
                     </p>
                   </div>
                 )}
 
                 {parseFloat(cashReceived) > 0 && parseFloat(cashReceived) < finalAmount && (
-                  <div className="text-center p-3 bg-red-50 rounded-lg border border-red-200">
-                    <p className="text-sm text-red-700 font-medium">Uang Kurang</p>
-                    <p className="text-lg font-semibold text-red-600">
-                      Kurang Rp {formatCurrency(finalAmount - parseFloat(cashReceived))}
+                  <div className="text-center p-3 bg-destructive/10 rounded-lg border border-destructive/30">
+                    <p className="text-sm text-destructive font-medium">Monto Insuficiente</p>
+                    <p className="text-lg font-semibold text-destructive">
+                      Faltan RD${formatCurrency(finalAmount - parseFloat(cashReceived))}
                     </p>
                   </div>
                 )}
@@ -380,14 +380,14 @@ export const PayLaterPaymentDialog: React.FC<PayLaterPaymentDialogProps> = ({
 
           <DialogFooter className="gap-2">
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
-              Batal
+              Cancelar
             </Button>
             <Button
               type="submit"
+              variant="success"
               disabled={!isSubmitValid() || isSubmitting}
-              className="bg-green-600 hover:bg-green-700"
             >
-              {isSubmitting ? 'Memproses...' : 'Konfirmasi Pembayaran'}
+              {isSubmitting ? 'Procesando...' : 'Confirmar Pago'}
             </Button>
           </DialogFooter>
         </form>
