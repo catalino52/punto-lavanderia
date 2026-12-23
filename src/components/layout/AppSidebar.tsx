@@ -5,22 +5,23 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import {
   LogOut,
-  History,
+  ClipboardList,
   Home,
   Settings,
   UserPlus,
-  Building2,
-  Wrench,
-  Plus,
+  Store,
+  Sparkles,
+  PlusCircle,
   Smartphone,
   Users,
-  MessageSquare,
-  TrendingUp,
+  MessageCircle,
+  BarChart3,
   KeyRound,
-  Wallet,
+  Receipt,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  WashingMachine,
 } from 'lucide-react';
 import {
   Sidebar,
@@ -105,12 +106,12 @@ export const AppSidebar: React.FC = () => {
     },
     {
       title: t('nav.newOrder'),
-      icon: Plus,
+      icon: PlusCircle,
       path: '/pos',
     },
     {
       title: t('nav.orderHistory'),
-      icon: History,
+      icon: ClipboardList,
       path: '/order-history',
     },
     {
@@ -120,7 +121,7 @@ export const AppSidebar: React.FC = () => {
     },
     {
       title: t('nav.expenses'),
-      icon: Wallet,
+      icon: Receipt,
       path: '/expenses',
     },
   ];
@@ -129,22 +130,22 @@ export const AppSidebar: React.FC = () => {
   const ownerMenuItems = [
     {
       title: t('nav.services'),
-      icon: Wrench,
+      icon: Sparkles,
       path: '/services',
     },
     {
       title: t('nav.stores'),
-      icon: Building2,
+      icon: Store,
       path: '/stores',
     },
     {
       title: t('nav.whatsapp'),
-      icon: MessageSquare,
+      icon: MessageCircle,
       path: '/whatsapp-broadcast',
     },
     {
       title: t('nav.revenueReport'),
-      icon: TrendingUp,
+      icon: BarChart3,
       path: '/revenue-report',
     },
   ];
@@ -171,7 +172,9 @@ export const AppSidebar: React.FC = () => {
       {/* Header with Logo */}
       <SidebarHeader className="border-b border-sidebar-border">
         <div className={`flex items-center gap-2.5 px-2 py-2.5 ${isCollapsed ? 'justify-center px-0' : ''}`}>
-          <div className="w-8 h-8 rounded-full border-[4px] border-primary bg-primary/15 flex-shrink-0 shadow-sm transition-transform duration-200 hover:scale-105" />
+          <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground shadow-sm transition-transform duration-200 hover:scale-105">
+            <WashingMachine className="h-5 w-5" />
+          </div>
           {!isCollapsed && (
             <>
               <div className="flex-1 min-w-0">

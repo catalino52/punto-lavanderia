@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Plus, X, Minus, Clock, Search } from 'lucide-react';
+import { Plus, X, Minus, Clock, Search, WashingMachine, Sparkles, Shirt, Scale, Droplets, Layers, Zap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -157,7 +157,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
   const getCategoryLabel = (category: string) => {
     switch (category) {
       case 'wash': return 'Lavado';
-      case 'dry': return 'Secado';
+      case 'dry': return 'Seco';
       case 'special': return 'Especial';
       case 'ironing': return 'Planchado';
       case 'folding': return 'Doblado';
@@ -166,6 +166,23 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
       case 'softener': return 'Suavizante';
       case 'other_goods': return 'Otros Productos';
       default: return category;
+    }
+  };
+
+  const getServiceIcon = (service: Service) => {
+    const lower = service.name.toLowerCase();
+    if (lower.includes('exprés') || lower.includes('expres') || lower.includes('express')) {
+      return Zap;
+    }
+    switch (service.category) {
+      case 'wash': return WashingMachine;
+      case 'dry': return Sparkles;
+      case 'ironing': return Shirt;
+      case 'folding': return Layers;
+      case 'detergent':
+      case 'perfume':
+      case 'softener': return Droplets;
+      default: return Sparkles;
     }
   };
 
@@ -268,17 +285,24 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
           </p>
         ) : (
           <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-            {[...filteredServiceItems, ...filteredProductItems].map((service) => (
+            {[...filteredServiceItems, ...filteredProductItems].map((service) => {
+              const ServiceIcon = getServiceIcon(service);
+              return (
               <div
                 key={service.id}
-                className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-4"
+                className="flex flex-col gap-2 rounded-[14px] border border-border bg-card p-4 transition-colors hover:border-primary/60"
               >
-                <div>
-                  <b className="block text-[15px] font-bold text-foreground">{service.name}</b>
-                  <span className="text-[13px] text-muted-foreground">
-                    {getCategoryLabel(service.category)}
-                    {service.durationValue > 0 ? ` · ${service.duration}` : ''}
-                  </span>
+                <div className="flex items-start gap-2.5">
+                  <div className="grid h-9 w-9 flex-shrink-0 place-items-center rounded-[10px] bg-accent text-primary">
+                    <ServiceIcon className="h-[18px] w-[18px]" />
+                  </div>
+                  <div className="min-w-0">
+                    <b className="block text-[15px] font-bold text-foreground truncate">{service.name}</b>
+                    <span className="text-[13px] text-muted-foreground">
+                      {getCategoryLabel(service.category)}
+                      {service.durationValue > 0 ? ` · ${service.duration}` : ''}
+                    </span>
+                  </div>
                 </div>
                 <div className="text-[13px] text-foreground/90">
                   {service.supportsUnit && service.price ? (
@@ -305,8 +329,9 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                       size="sm"
                       disabled={disabled}
                       onClick={() => handleAddService(service, 'unit')}
-                      className="h-8 rounded-[10px] px-2.5 text-[13px] font-semibold"
+                      className="h-8 gap-1 rounded-[10px] px-2.5 text-[13px] font-semibold"
                     >
+                      <Shirt className="h-3.5 w-3.5" />
                       + Unidad
                     </Button>
                   )}
@@ -317,14 +342,16 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                       size="sm"
                       disabled={disabled}
                       onClick={() => handleAddService(service, 'kilo')}
-                      className="h-8 rounded-[10px] border-border bg-card px-2.5 text-[13px] hover:border-primary"
+                      className="h-8 gap-1 rounded-[10px] border-border bg-card px-2.5 text-[13px] hover:border-primary"
                     >
+                      <Scale className="h-3.5 w-3.5" />
                       + Lb
                     </Button>
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </Card>

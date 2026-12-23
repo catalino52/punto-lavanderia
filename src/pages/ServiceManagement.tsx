@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Plus, Edit2, Trash2, DollarSign, Settings, AlertCircle, ChevronRight, Scale, Package } from 'lucide-react';
+import { Plus, Edit2, Trash2, DollarSign, Settings, AlertCircle, ChevronRight, Scale, Package, WashingMachine, Sparkles, Shirt, Zap, Droplets, Layers } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -111,7 +111,7 @@ const ServiceManagement = () => {
   const getPriceEntries = (service: ServiceData) => {
     const entries: { type: keyof typeof PRICE_STYLES; label: string }[] = [];
     if (service.supports_kilo) {
-      entries.push({ type: 'kilo', label: `RD$${service.kilo_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}/kg` });
+      entries.push({ type: 'kilo', label: `RD$${service.kilo_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}/lb` });
     }
     if (service.supports_unit) {
       entries.push({ type: 'unit', label: `RD$${service.unit_price?.toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) || '0.00'}/u` });
@@ -153,7 +153,7 @@ const ServiceManagement = () => {
     if (formData.supports_kilo && formData.kilo_price <= 0) {
       toast({
         title: "Error",
-        description: "El precio por kilo debe ser mayor que 0",
+        description: "El precio por libra debe ser mayor que 0",
         variant: "destructive",
       });
       return;
@@ -351,10 +351,29 @@ const ServiceManagement = () => {
                     </tr>
                   </thead>
                   <tbody>
-                    {services.map((service) => (
+                    {services.map((service) => {
+                      const lower = service.name.toLowerCase();
+                      const RowIcon =
+                        lower.includes('exprés') || lower.includes('expres') || lower.includes('express')
+                          ? Zap
+                          : service.category === 'wash'
+                            ? WashingMachine
+                            : service.category === 'ironing'
+                              ? Shirt
+                              : service.category === 'folding'
+                                ? Layers
+                                : service.category === 'detergent' || service.category === 'perfume' || service.category === 'softener'
+                                  ? Droplets
+                                  : Sparkles;
+                      return (
                       <tr key={service.id} className="border-b border-border last:border-b-0">
                         <td className="px-4 py-3 font-medium text-foreground whitespace-nowrap">
-                          {service.name}
+                          <div className="flex items-center gap-2.5">
+                            <span className="grid h-8 w-8 flex-shrink-0 place-items-center rounded-[8px] bg-accent text-primary">
+                              <RowIcon className="h-4 w-4" />
+                            </span>
+                            <span>{service.name}</span>
+                          </div>
                         </td>
                         <td className="px-4 py-3 text-foreground/90 whitespace-nowrap">
                           {getCategoryLabel(service.category)}
@@ -395,7 +414,8 @@ const ServiceManagement = () => {
                           </div>
                         </td>
                       </tr>
-                    ))}
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -516,12 +536,12 @@ const ServiceManagement = () => {
                       setFormData({ ...formData, supports_kilo: checked as boolean })
                     }
                   />
-                  <Label htmlFor="supports_kilo">Permite precio por peso (kg)</Label>
+                  <Label htmlFor="supports_kilo">Permite precio por libra (lb)</Label>
                 </div>
 
                 {formData.supports_kilo && (
                   <div>
-                    <Label htmlFor="kilo_price">Precio por kilogramo (RD$)</Label>
+                    <Label htmlFor="kilo_price">Precio por libra (RD$)</Label>
                     <Input
                       id="kilo_price"
                       type="number"
