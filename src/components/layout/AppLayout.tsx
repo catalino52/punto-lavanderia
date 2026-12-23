@@ -52,7 +52,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         </header>
         {/* Main Content */}
         <main className="flex-1 overflow-x-hidden bg-background text-foreground">
-          <div className="mx-auto max-w-7xl px-4 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 md:pb-6 lg:pb-8">
+          <div className="mx-auto max-w-7xl px-3 pt-3 pb-[calc(9.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:px-8 lg:pt-8 md:pb-6 lg:pb-8">
             {children}
           </div>
         </main>

@@ -517,11 +517,10 @@ export const OrderHistory = () => {
   }, [notifyOrderCreated]);
 
   return (
-    <div className="min-h-screen bg-background text-foreground -mx-4 sm:-mx-6 lg:-mx-8 -my-8">
+    <div className="space-y-4 text-foreground">
       <div className="space-y-4 sm:space-y-6">
         {/* Encabezado */}
-        <div className="bg-card border-b border-border px-4 py-3 sm:px-6 lg:px-8 sm:bg-transparent sm:border-0">
-          <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center justify-between gap-2">
             <div className="flex items-center space-x-2 sm:space-x-3">
               <Button
                 variant="ghost"
@@ -573,10 +572,9 @@ export const OrderHistory = () => {
                 <span>Nuevo Pedido</span>
               </Button>
             </div>
-          </div>
         </div>
 
-        <div className="px-2 sm:px-6 lg:px-8">
+        <div className="w-full">
           <div className="max-w-7xl mx-auto">
             {/* Mobile-Optimized Search and Filters */}
             <div className="space-y-4 sm:space-y-0 sm:flex sm:items-center sm:justify-between mb-4 sm:mb-6">

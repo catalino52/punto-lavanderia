@@ -286,25 +286,25 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
   };
 
   // En desktop (layout="sidebar"), el resumen permanece fijo en la columna derecha.
+  // En celular flota por encima de la barra inferior para que no se solapen.
   if (layout === 'floating' && !isExpanded) {
     return (
-      <div className="fixed bottom-1 sm:bottom-4 left-1 sm:left-4 right-1 sm:right-4 z-50 max-w-lg mx-auto">
+      <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-2 right-2 z-40 mx-auto max-w-lg md:bottom-4 md:left-4 md:right-4">
         <div className="relative">
-          <div className="absolute -top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-primary/60" />
           <button
             type="button"
             onClick={() => setIsExpanded(true)}
-            className={`flex w-full items-center justify-between gap-3 rounded-t-2xl rounded-b-xl bg-primary px-4 py-3.5 text-primary-foreground shadow-2xl transition-colors animate-slide-up sm:px-5 sm:py-4 ${
+            className={`flex w-full items-center justify-between gap-3 rounded-2xl bg-primary px-4 py-3 text-primary-foreground shadow-2xl transition-colors animate-slide-up ${
               justAdded ? 'animate-button-success brightness-110' : ''
             }`}
           >
             <div className="flex min-w-0 items-center gap-2.5">
-              <ShoppingCart className="h-6 w-6 flex-shrink-0 text-primary-foreground sm:h-7 sm:w-7" />
-              <span className="truncate text-base font-semibold text-primary-foreground sm:text-lg">
+              <ShoppingCart className="h-5 w-5 flex-shrink-0 text-primary-foreground" />
+              <span className="truncate text-sm font-semibold text-primary-foreground sm:text-base">
                 {itemCount} art. · <span className="font-bold text-primary-foreground">RD${formatCurrency(totalAmount)}</span>
               </span>
             </div>
-            <ChevronUp className="h-6 w-6 flex-shrink-0 text-primary-foreground sm:h-7 sm:w-7" />
+            <ChevronUp className="h-5 w-5 flex-shrink-0 text-primary-foreground" />
           </button>
         </div>
       </div>
@@ -317,19 +317,16 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
     <div
       className={
         isSidebar
-          ? 'sticky top-[72px]'
-          : 'fixed bottom-1 sm:bottom-4 left-1 sm:left-4 right-1 sm:right-4 z-50 max-w-lg mx-auto'
+          ? 'sticky top-6'
+          : 'fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] left-2 right-2 z-40 mx-auto max-w-lg md:bottom-4 md:left-4 md:right-4'
       }
     >
       <div className="relative">
-        {!isSidebar && (
-          <div className="absolute -top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-primary/30" />
-        )}
         <Card
           className={
             isSidebar
               ? 'rounded-[14px] border border-border bg-card'
-              : 'rounded-t-2xl border-2 border-t-2 border-dashed border-primary/25 bg-card shadow-2xl animate-slide-up'
+              : 'max-h-[75dvh] overflow-y-auto rounded-2xl border border-primary/40 bg-card shadow-2xl animate-slide-up'
           }
         >
         <CardContent className="p-3 sm:p-4">

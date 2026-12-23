@@ -257,7 +257,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
   return (
     <div className="space-y-4">
       {/* Tarjeta 1: Servicios disponibles (grid limpio como el diseño) */}
-      <Card className="rounded-[14px] border border-border bg-card p-[18px]">
+      <Card className="rounded-[14px] border border-border bg-card p-3.5 sm:p-[18px]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-[17px] font-bold text-foreground">Servicios disponibles</h2>
           {services.length > 4 && (
@@ -329,7 +329,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                       size="sm"
                       disabled={disabled}
                       onClick={() => handleAddService(service, 'unit')}
-                      className="h-8 gap-1 rounded-[10px] px-2.5 text-[13px] font-semibold"
+                      className="h-10 flex-1 gap-1.5 rounded-[10px] px-3 text-[13px] font-semibold sm:h-8 sm:flex-initial"
                     >
                       <Shirt className="h-3.5 w-3.5" />
                       + Unidad
@@ -342,7 +342,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
                       size="sm"
                       disabled={disabled}
                       onClick={() => handleAddService(service, 'kilo')}
-                      className="h-8 gap-1 rounded-[10px] border-border bg-card px-2.5 text-[13px] hover:border-primary"
+                      className="h-10 flex-1 gap-1.5 rounded-[10px] border-border bg-card px-3 text-[13px] hover:border-primary sm:h-8 sm:flex-initial"
                     >
                       <Scale className="h-3.5 w-3.5" />
                       + Lb
@@ -357,7 +357,7 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
       </Card>
 
       {/* Tarjeta 2: Artículo personalizado (siempre visible debajo) */}
-      <Card className="rounded-[14px] border border-border bg-card p-[18px]">
+      <Card className="rounded-[14px] border border-border bg-card p-3.5 sm:p-[18px]">
         <h2 className="mb-3 text-[17px] font-bold text-foreground">Artículo personalizado</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_1fr_auto]">
           <div>
