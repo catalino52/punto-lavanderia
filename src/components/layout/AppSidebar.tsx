@@ -2,7 +2,7 @@ import React from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useStore } from '@/contexts/StoreContext';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Capacitor } from '@capacitor/core';
+import { usePWAInstall } from '@/hooks/usePWAInstall';
 import {
   LogOut,
   ClipboardList,
@@ -68,6 +68,7 @@ export const AppSidebar: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { setOpenMobile, isMobile, state, toggleSidebar } = useSidebar();
+  const { isInstalled } = usePWAInstall();
   const isCollapsed = state === 'collapsed' && !isMobile;
 
   const handleSignOut = async () => {
@@ -275,7 +276,7 @@ export const AppSidebar: React.FC = () => {
                   <span>Servicios y precios</span>
                 </SidebarMenuButton>
               </SidebarMenuItem>
-              {!Capacitor.isNativePlatform() && (
+              {!isInstalled && (
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     onClick={() => handleNavigation('/install')}

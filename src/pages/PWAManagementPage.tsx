@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Smartphone, Settings, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -7,6 +7,7 @@ import { PWADiagnostics } from '@/components/ui/PWADiagnostics';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { useAuth } from '@/contexts/AuthContext';
+import { usePWAInstall } from '@/hooks/usePWAInstall';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 
 interface PWAManagementPageProps {
@@ -17,6 +18,14 @@ export const PWAManagementPage: React.FC<PWAManagementPageProps> = ({ onBack }) 
   const [activeTab, setActiveTab] = useState('install');
   const navigate = useNavigate();
   const { user } = useAuth();
+  const { isInstalled } = usePWAInstall();
+
+  // Si la app ya está instalada (PWA o APK), ocultar esta pantalla y volver al sistema.
+  useEffect(() => {
+    if (isInstalled) {
+      navigate(user ? '/home' : '/', { replace: true });
+    }
+  }, [isInstalled, navigate, user]);
 
   const handleBack = () => {
     if (onBack) {
