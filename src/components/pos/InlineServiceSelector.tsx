@@ -259,7 +259,12 @@ export const InlineServiceSelector: React.FC<InlineServiceSelectorProps> = ({
       {/* Tarjeta 1: Servicios disponibles (grid limpio como el diseño) */}
       <Card className="rounded-[14px] border border-border bg-card p-3.5 sm:p-[18px]">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[17px] font-bold text-foreground">Servicios disponibles</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-[17px] font-bold text-foreground">Servicios disponibles</h2>
+            <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-primary">
+              Paso 2
+            </span>
+          </div>
           {services.length > 4 && (
             <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />

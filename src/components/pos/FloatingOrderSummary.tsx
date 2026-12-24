@@ -92,6 +92,8 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
   // Collapsed by default so the cart/checkout panel doesn't sit on top of the
   // service list - it only covers the page once the user asks to see it.
   const [isExpanded, setIsExpanded] = useState(false);
+  // Divulgación progresiva: descuento/abono ocultos en el estado vacío hasta que se pidan.
+  const [showExtras, setShowExtras] = useState(false);
   // Briefly highlights the collapsed bar when an item lands, since the cart
   // is easy to miss otherwise while it's collapsed.
   const [justAdded, setJustAdded] = useState(false);
@@ -211,32 +213,59 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
       return (
         <Card className="sticky top-6 rounded-[14px] border border-border bg-card">
           <CardContent className="p-[18px] space-y-3">
-            <h2 className="text-[17px] font-bold text-foreground">Resumen del pedido</h2>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-[17px] font-bold text-foreground">Resumen del pedido</h2>
+              <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-primary">
+                Paso 3
+              </span>
+            </div>
             <p className="text-[13px] text-muted-foreground">
-              Agrega un servicio para empezar.
+              Toca <b>+ Unidad</b> o <b>+ Lb</b> en un servicio para empezar.
             </p>
-            <div className="flex items-center justify-between border-b border-border py-2 text-sm">
-              <span className="text-muted-foreground">Subtotal</span>
-              <b className="text-foreground">RD$0</b>
+            <div className="space-y-1.5 rounded-[10px] border border-border bg-background/60 p-3">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-muted-foreground">Subtotal</span>
+                <b className="text-foreground tabular-nums">RD$0</b>
+              </div>
+              <div className="flex items-center justify-between border-t border-border pt-1.5">
+                <b className="text-foreground">Total</b>
+                <b className="text-[22px] text-primary tabular-nums">RD$0</b>
+              </div>
             </div>
-            <div>
-              <label className="mb-1 block text-[13px] text-muted-foreground">Descuento (RD$)</label>
-              <Input
-                type="number"
-                min="0"
-                value={customDiscount}
-                onChange={(e) => handleCustomDiscountChange(e.target.value)}
-                className="rounded-[10px] bg-background"
-              />
-            </div>
-            <div className="flex items-center justify-between border-b border-border py-2">
-              <b className="text-foreground">Total</b>
-              <b className="text-[22px] text-foreground">RD$0</b>
-            </div>
-            <div>
-              <label className="mb-1 block text-[13px] text-muted-foreground">Abono ahora (RD$)</label>
-              <Input type="number" min="0" disabled className="rounded-[10px] bg-background" />
-            </div>
+            {/* Divulgación progresiva: opciones secundarias desplegables bajo demanda */}
+            <button
+              type="button"
+              onClick={() => setShowExtras((prev) => !prev)}
+              className="flex w-full items-center justify-between rounded-[10px] border border-dashed border-border px-3 py-2 text-xs font-medium text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+            >
+              <span>{showExtras ? 'Ocultar descuento y abono' : '+ Descuento o abono'}</span>
+              {showExtras ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            </button>
+            {showExtras && (
+              <div className="space-y-2.5 pt-0.5">
+                <div>
+                  <label className="mb-1 block text-[13px] text-muted-foreground">Descuento (RD$)</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    value={customDiscount}
+                    onChange={(e) => handleCustomDiscountChange(e.target.value)}
+                    placeholder="0"
+                    className="rounded-[10px] bg-background tabular-nums"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[13px] text-muted-foreground">Abono ahora (RD$)</label>
+                  <Input
+                    type="number"
+                    min="0"
+                    disabled
+                    placeholder="Agrega un artículo primero"
+                    className="rounded-[10px] bg-background tabular-nums"
+                  />
+                </div>
+              </div>
+            )}
             <div>
               <label className="mb-1 block text-[13px] text-muted-foreground">Método de pago</label>
               <select
@@ -249,7 +278,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
                 <option value="transfer">Transferencia</option>
               </select>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex justify-end gap-2 pt-1">
               <Button
                 type="button"
                 variant="outline"
@@ -265,7 +294,7 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
               <Button
                 type="button"
                 onClick={() => toast.error('Agrega al menos un artículo para crear el pedido')}
-                className="rounded-[10px] font-semibold"
+                className="flex-1 rounded-[10px] font-semibold"
               >
                 Crear pedido
               </Button>
@@ -604,21 +633,21 @@ export const FloatingOrderSummary: React.FC<FloatingOrderSummaryProps> = ({
           )}
 
           {/* Price Summary */}
-          <div className="space-y-1 sm:space-y-2 mb-3 sm:mb-4">
+          <div className="space-y-1.5 rounded-[10px] border border-border bg-background/60 p-3 mb-3">
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Subtotal:</span>
-              <span className="font-medium text-foreground">RD${subtotal.toLocaleString('es-DO')}</span>
+              <span className="font-medium text-foreground tabular-nums">RD${subtotal.toLocaleString('es-DO')}</span>
             </div>
             {discountAmount > 0 && (
               <div className="flex justify-between text-sm">
                 <span className="text-muted-foreground">Descuento:</span>
-                <span className="font-medium text-pos-success">-RD${formatCurrency(discountAmount)}</span>
+                <span className="font-medium text-pos-success tabular-nums">-RD${formatCurrency(discountAmount)}</span>
               </div>
             )}
             <Separator />
             <div className="flex justify-between text-lg font-bold text-foreground">
               <span>Total:</span>
-              <span className="text-primary">RD${totalAmount.toLocaleString('es-DO')}</span>
+              <span className="text-primary tabular-nums">RD${totalAmount.toLocaleString('es-DO')}</span>
             </div>
           </div>
 

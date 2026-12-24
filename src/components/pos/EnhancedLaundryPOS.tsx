@@ -761,10 +761,15 @@ export const EnhancedLaundryPOS = () => {
       {/* Customer Information */}
       <Card className="rounded-[14px] border border-border bg-card animate-fade-in">
         <CardHeader className="p-3 pb-2 sm:p-6 sm:pb-4">
-          <CardTitle className="flex items-center gap-1.5 text-base sm:gap-2 sm:text-lg">
-            <User className="h-4 w-4 flex-shrink-0 text-primary sm:h-5 sm:w-5" />
-            Información del Cliente
-          </CardTitle>
+          <div className="flex items-center justify-between gap-2">
+            <CardTitle className="flex items-center gap-1.5 text-base sm:gap-2 sm:text-lg">
+              <User className="h-4 w-4 flex-shrink-0 text-primary sm:h-5 sm:w-5" />
+              Información del Cliente
+            </CardTitle>
+            <span className="rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold text-primary">
+              Paso 1
+            </span>
+          </div>
         </CardHeader>
         <CardContent className="space-y-3 p-3 pt-0 sm:space-y-4 sm:p-6 sm:pt-0">
           <div className="grid grid-cols-1 gap-3.5 md:grid-cols-3">
@@ -794,6 +799,7 @@ export const EnhancedLaundryPOS = () => {
                   placeholder="(809)-560-8940"
                   maxLength={14}
                   type="tel"
+                  autoFocus
                   value={customerPhone}
                   onChange={(e) => {
                     const newValue = formatPhoneRD(e.target.value);
