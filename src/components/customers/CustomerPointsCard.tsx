@@ -35,7 +35,7 @@ export const CustomerPointsCard: React.FC<CustomerPointsCardProps> = ({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Star className="h-5 w-5" />
-            Poin Loyalitas
+            Puntos de Lealtad
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -52,14 +52,14 @@ export const CustomerPointsCard: React.FC<CustomerPointsCardProps> = ({
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Star className="h-5 w-5" />
-            Poin Loyalitas
+            Puntos de Lealtad
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="text-center py-6 text-gray-500">
-            <Star className="h-12 w-12 mx-auto mb-2 text-gray-300" />
-            <p className="text-sm">Belum ada poin</p>
-            <p className="text-xs mt-1">Poin akan diberikan setelah pembayaran lunas</p>
+          <div className="text-center py-6 text-muted-foreground">
+            <Star className="h-12 w-12 mx-auto mb-2 text-muted-foreground/40" />
+            <p className="text-sm">Aún no tiene puntos</p>
+            <p className="text-xs mt-1">Los puntos se acreditan al completar el pago</p>
           </div>
         </CardContent>
       </Card>
@@ -70,18 +70,18 @@ export const CustomerPointsCard: React.FC<CustomerPointsCardProps> = ({
 
   if (compact) {
     return (
-      <div className="flex items-center gap-4 p-4 bg-gradient-to-r from-amber-50 to-orange-50 rounded-lg border border-amber-200">
-        <div className="flex items-center justify-center w-12 h-12 bg-amber-500 rounded-full">
+      <div className="flex items-center gap-4 p-4 bg-pos-warning/10 rounded-[10px] border border-pos-warning/30">
+        <div className="flex items-center justify-center w-12 h-12 bg-pos-warning rounded-full">
           <Star className="h-6 w-6 text-white fill-white" />
         </div>
         <div className="flex-1">
-          <p className="text-sm text-gray-600">Poin Tersedia</p>
-          <p className="text-2xl font-bold text-amber-600">{points.current_points}</p>
+          <p className="text-sm text-muted-foreground">Puntos Disponibles</p>
+          <p className="text-2xl font-bold text-pos-warning tabular-nums">{points.current_points}</p>
         </div>
         {points.accumulated_points > points.current_points && (
           <div className="text-right">
-            <p className="text-xs text-gray-500">Total Terkumpul</p>
-            <p className="text-sm font-semibold text-gray-700">{points.accumulated_points}</p>
+            <p className="text-xs text-muted-foreground">Total Acumulado</p>
+            <p className="text-sm font-semibold text-foreground tabular-nums">{points.accumulated_points}</p>
           </div>
         )}
       </div>
@@ -92,8 +92,8 @@ export const CustomerPointsCard: React.FC<CustomerPointsCardProps> = ({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Star className="h-5 w-5 text-amber-500" />
-          Poin Loyalitas
+          <Star className="h-5 w-5 text-pos-warning" />
+          Puntos de Lealtad
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -103,71 +103,71 @@ export const CustomerPointsCard: React.FC<CustomerPointsCardProps> = ({
           <div className="bg-gradient-to-br from-amber-500 to-orange-500 rounded-lg p-4 text-white">
             <div className="flex items-center gap-2 mb-2">
               <Award className="h-5 w-5" />
-              <p className="text-sm font-medium opacity-90">Poin Tersedia</p>
+              <p className="text-sm font-medium opacity-90">Puntos Disponibles</p>
             </div>
-            <p className="text-3xl font-bold">{points.current_points}</p>
-            <p className="text-xs opacity-75 mt-1">Dapat digunakan</p>
+            <p className="text-3xl font-bold tabular-nums">{points.current_points}</p>
+            <p className="text-xs opacity-75 mt-1">Listos para usar</p>
           </div>
 
           {/* Accumulated Points */}
           <div className="bg-gradient-to-br from-blue-500 to-indigo-500 rounded-lg p-4 text-white">
             <div className="flex items-center gap-2 mb-2">
               <TrendingUp className="h-5 w-5" />
-              <p className="text-sm font-medium opacity-90">Total Terkumpul</p>
+              <p className="text-sm font-medium opacity-90">Total Acumulado</p>
             </div>
-            <p className="text-3xl font-bold">{points.accumulated_points}</p>
-            <p className="text-xs opacity-75 mt-1">Sepanjang masa</p>
+            <p className="text-3xl font-bold tabular-nums">{points.accumulated_points}</p>
+            <p className="text-xs opacity-75 mt-1">Histórico total</p>
           </div>
 
           {/* Redeemed Points */}
           <div className="bg-gradient-to-br from-green-500 to-emerald-500 rounded-lg p-4 text-white">
             <div className="flex items-center gap-2 mb-2">
               <Star className="h-5 w-5 fill-white" />
-              <p className="text-sm font-medium opacity-90">Telah Ditukar</p>
+              <p className="text-sm font-medium opacity-90">Canjeados</p>
             </div>
-            <p className="text-3xl font-bold">{redeemed}</p>
-            <p className="text-xs opacity-75 mt-1">Poin terpakai</p>
+            <p className="text-3xl font-bold tabular-nums">{redeemed}</p>
+            <p className="text-xs opacity-75 mt-1">Puntos usados</p>
           </div>
         </div>
 
         {/* Points Info */}
-        <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-          <p className="text-sm text-blue-800 font-medium">💡 Cara Mendapat Poin</p>
-          <ul className="text-xs text-blue-700 mt-2 space-y-1 ml-4 list-disc">
-            <li>1 poin per kilogram untuk layanan kiloan</li>
-            <li>1 poin per unit untuk layanan satuan</li>
-            <li>Poin otomatis diberikan saat pembayaran lunas</li>
+        <div className="bg-accent border border-primary/20 rounded-lg p-3">
+          <p className="text-sm text-foreground font-medium">Cómo ganar puntos</p>
+          <ul className="text-xs text-muted-foreground mt-2 space-y-1 ml-4 list-disc">
+            <li>1 punto por libra en servicios por peso</li>
+            <li>1 punto por unidad en servicios por pieza</li>
+            <li>Los puntos se acreditan automáticamente al pagar</li>
           </ul>
         </div>
 
         {/* Recent Transactions */}
         {showTransactions && transactions && transactions.length > 0 && (
-          <div className="border-t pt-4">
+          <div className="border-t border-border pt-4">
             <h4 className="text-sm font-semibold mb-3 flex items-center gap-2">
               <Clock className="h-4 w-4" />
-              Riwayat Terakhir
+              Historial Reciente
             </h4>
             <div className="space-y-2">
               {transactions.map((transaction) => (
                 <div
                   key={transaction.transaction_id}
-                  className="flex items-center justify-between py-2 px-3 bg-gray-50 rounded"
+                  className="flex items-center justify-between py-2 px-3 bg-muted/60 rounded"
                 >
                   <div className="flex items-center gap-3">
                     {transaction.transaction_type === 'earning' ? (
-                      <div className="w-8 h-8 rounded-full bg-green-100 flex items-center justify-center">
-                        <TrendingUp className="h-4 w-4 text-green-600" />
+                      <div className="w-8 h-8 rounded-full bg-pos-success/15 flex items-center justify-center">
+                        <TrendingUp className="h-4 w-4 text-pos-success" />
                       </div>
                     ) : (
-                      <div className="w-8 h-8 rounded-full bg-orange-100 flex items-center justify-center">
-                        <Star className="h-4 w-4 text-orange-600" />
+                      <div className="w-8 h-8 rounded-full bg-pos-warning/15 flex items-center justify-center">
+                        <Star className="h-4 w-4 text-pos-warning" />
                       </div>
                     )}
                     <div>
-                      <p className="text-sm font-medium">
-                        {transaction.transaction_type === 'earning' ? 'Dapat Poin' : 'Tukar Poin'}
+                      <p className="text-sm font-medium text-foreground">
+                        {transaction.transaction_type === 'earning' ? 'Puntos Ganados' : 'Puntos Canjeados'}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {new Date(transaction.transaction_date).toLocaleDateString('es-DO', {
                           day: 'numeric',
                           month: 'short',
@@ -180,8 +180,8 @@ export const CustomerPointsCard: React.FC<CustomerPointsCardProps> = ({
                     variant={transaction.transaction_type === 'earning' ? 'default' : 'secondary'}
                     className={
                       transaction.transaction_type === 'earning'
-                        ? 'bg-green-500 hover:bg-green-600'
-                        : 'bg-orange-500 hover:bg-orange-600'
+                        ? 'bg-pos-success text-white'
+                        : 'bg-pos-warning text-white'
                     }
                   >
                     {transaction.points_changed > 0 ? '+' : ''}

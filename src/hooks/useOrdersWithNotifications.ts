@@ -144,8 +144,8 @@ export const useCreateOrderWithNotifications = () => {
             console.error('Error awarding points:', awardError);
             pointsEarned = 0;
             toast({
-              title: 'Poin Gagal Ditambahkan',
-              description: 'Pesanan tersimpan, tetapi poin pelanggan gagal ditambahkan.',
+              title: 'Puntos no acreditados',
+              description: 'El pedido se guardó, pero no se pudieron agregar los puntos del cliente.',
               variant: 'destructive',
             });
           } else if (Array.isArray(awardResult) && awardResult[0]?.awarded === false) {
@@ -477,8 +477,8 @@ export const useUpdateOrderStatusWithNotifications = () => {
             // native builds there's no console access to see the console.warn.
             console.warn('WhatsApp notification failed:', error);
             toast({
-              title: 'WhatsApp Gagal Terkirim',
-              description: error instanceof Error ? error.message : 'Gagal menyiapkan notifikasi WhatsApp',
+              title: 'Error al enviar WhatsApp',
+              description: error instanceof Error ? error.message : 'No se pudo preparar la notificación de WhatsApp',
               variant: 'destructive',
             });
           }
@@ -512,8 +512,8 @@ export const useUpdateOrderStatusWithNotifications = () => {
             // native builds there's no console access to see the console.warn.
             console.warn('WhatsApp notification failed:', error);
             toast({
-              title: 'WhatsApp Gagal Terkirim',
-              description: error instanceof Error ? error.message : 'Gagal menyiapkan notifikasi WhatsApp',
+              title: 'Error al enviar WhatsApp',
+              description: error instanceof Error ? error.message : 'No se pudo preparar la notificación de WhatsApp',
               variant: 'destructive',
             });
           }

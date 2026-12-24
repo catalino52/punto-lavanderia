@@ -49,24 +49,22 @@ export const PublicReceiptPage: React.FC = () => {
   useEffect(() => {
     const fetchOrder = async () => {
       if (!orderId) {
-        setError('ID pesanan tidak ditemukan');
+        setError('No se encontró el número de pedido');
         setLoading(false);
         return;
       }
 
       try {
-        
         // Use the public function to get receipt data
         const { data: receiptResponse, error: receiptError } = await supabase
           .rpc('get_receipt_data', { order_id_param: orderId });
-
 
         if (receiptError) {
           throw receiptError;
         }
 
         if (!receiptResponse || !receiptResponse.order) {
-          setError('Pesanan tidak ditemukan');
+          setError('Pedido no encontrado');
           setLoading(false);
           return;
         }
@@ -83,8 +81,8 @@ export const PublicReceiptPage: React.FC = () => {
         if (receiptResponse.store) {
           setStoreInfo({
             name: receiptResponse.store.name || 'Punto Lavandería',
-            address: receiptResponse.store.address || 'Alamat belum diset',
-            phone: receiptResponse.store.phone || 'Nomor telepon belum diset',
+            address: receiptResponse.store.address || 'Dirección no configurada',
+            phone: receiptResponse.store.phone || 'Teléfono no configurado',
             enable_qr: receiptResponse.store.enable_qr || false,
             enable_points: receiptResponse.store.enable_points || false,
           });
@@ -92,15 +90,15 @@ export const PublicReceiptPage: React.FC = () => {
           // Fallback store info if no store data found
           setStoreInfo({
             name: 'Punto Lavandería',
-            address: 'Alamat belum diset',
-            phone: 'Nomor telepon belum diset',
+            address: 'Dirección no configurada',
+            phone: 'Teléfono no configurado',
             enable_qr: false,
             enable_points: false,
           });
         }
       } catch (err) {
         console.error('Error fetching order:', err);
-        setError('Gagal memuat data pesanan');
+        setError('No se pudieron cargar los datos del pedido');
       } finally {
         setLoading(false);
       }
@@ -111,23 +109,19 @@ export const PublicReceiptPage: React.FC = () => {
 
   const formatDate = (dateString: string) => {
     const date = new Date(dateString);
-    const months = [
-      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-    ];
-    
-    const day = date.getDate().toString().padStart(2, '0');
-    const month = months[date.getMonth()];
-    const year = date.getFullYear();
-    
-    return `${day} ${month} ${year}`;
+    return date.toLocaleDateString('es-DO', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    });
   };
 
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
-    const hours = date.getHours().toString().padStart(2, '0');
-    const minutes = date.getMinutes().toString().padStart(2, '0');
-    return `${hours}:${minutes}`;
+    return date.toLocaleTimeString('es-DO', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
   };
 
   const maskPhoneNumber = (phoneNumber: string) => {
@@ -169,17 +163,17 @@ export const PublicReceiptPage: React.FC = () => {
   // };
 
   if (loading) {
-    return <PageLoading text="Memuat nota digital..." />;
+    return <PageLoading text="Cargando recibo digital..." />;
   }
 
   if (error || !order) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
-        <div className="w-full max-w-md mx-4 bg-white border border-gray-200 rounded-lg p-6">
+      <div className="min-h-screen bg-background text-foreground flex items-center justify-center">
+        <div className="w-full max-w-md mx-4 bg-card border border-border rounded-[14px] p-6">
           <div className="text-center">
-            <Receipt className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Nota Tidak Ditemukan</h2>
-            <p className="text-gray-600">{error || 'Pesanan dengan ID tersebut tidak ditemukan.'}</p>
+            <Receipt className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+            <h2 className="text-xl font-semibold text-foreground mb-2">Recibo no encontrado</h2>
+            <p className="text-muted-foreground">{error || 'No se encontró un pedido con ese número.'}</p>
           </div>
         </div>
       </div>
@@ -187,41 +181,38 @@ export const PublicReceiptPage: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 py-2 sm:py-4 flex items-start justify-center px-0">
-      <div className="w-full max-w-md mx-auto px-2 sm:px-4">
-        {/* Receipt Card */}
-        <div id="receipt-content" className="bg-white border border-gray-200 rounded-lg overflow-hidden shadow-sm receipt-print thermal-receipt mx-auto">
-          {/* Store Header */}
-          <div className="bg-white p-3 sm:p-4 text-center border-b border-gray-200 receipt-section">
-            {/* Logo placeholder */}
+    <div className="min-h-screen bg-background text-foreground py-3 sm:py-6 flex items-start justify-center px-2">
+      <div className="w-full max-w-md mx-auto">
+        {/* Tarjeta del recibo */}
+        <div id="receipt-content" className="bg-card border border-border rounded-[14px] overflow-hidden shadow-sm receipt-print thermal-receipt mx-auto">
+          {/* Encabezado de la sucursal */}
+          <div className="bg-card p-4 text-center border-b border-border receipt-section">
             <div 
-              className="w-16 h-16 bg-emerald-100 rounded-full mx-auto mb-3 flex items-center justify-center no-print"
-              aria-label={storeInfo?.name ? `${storeInfo.name} logo` : "Store logo"}
+              className="w-16 h-16 bg-accent rounded-full mx-auto mb-3 flex items-center justify-center no-print"
+              aria-label={storeInfo?.name ? `${storeInfo.name} logo` : 'Logo de sucursal'}
               role="img"
             >
-              <Receipt className="h-8 w-8 text-emerald-600" />
+              <Receipt className="h-8 w-8 text-primary" />
             </div>
             
-            {/* Store Information */}
-            <h1 className="text-lg sm:text-xl font-bold text-gray-800 mb-1 print-text bold center">
+            <h1 className="text-lg sm:text-xl font-bold text-foreground mb-1 print-text bold center">
               {storeInfo?.name || 'Punto Lavandería'}
             </h1>
-            <p className="text-xs sm:text-sm text-gray-600 mb-1 print-text center">
-              {storeInfo?.address || 'Alamat belum diset'}
+            <p className="text-xs sm:text-sm text-muted-foreground mb-1 print-text center">
+              {storeInfo?.address || 'Dirección no configurada'}
             </p>
-            <p className="text-xs sm:text-sm text-gray-600 mb-3 sm:mb-4 print-text center">
-              No. HP {storeInfo?.phone || 'Nomor telepon belum diset'}
+            <p className="text-xs sm:text-sm text-muted-foreground mb-3 sm:mb-4 print-text center">
+              Tel: {storeInfo?.phone || 'Teléfono no configurado'}
             </p>
 
-            {/* QR Code for Payment - Only show if enabled in store settings */}
+            {/* Código QR de pago */}
             {storeInfo?.enable_qr && (
               <div className="mb-4">
                 <img 
                   src="/qrcode.png" 
-                  alt="Payment QR Code" 
-                  className="w-32 h-32 mx-auto border border-gray-200 rounded qr-print center"
+                  alt="Código QR de pago" 
+                  className="w-32 h-32 mx-auto border border-border rounded qr-print center"
                   onError={(e) => {
-                    // Hide QR code if image fails to load
                     const target = e.target as HTMLElement;
                     target.style.display = 'none';
                     const parent = target.parentElement;
@@ -230,74 +221,73 @@ export const PublicReceiptPage: React.FC = () => {
                     }
                   }}
                 />
-                <p className="text-xs text-gray-500 mt-2 print-text center">
-                  Scan QR Code untuk pembayaran digital
+                <p className="text-xs text-muted-foreground mt-2 print-text center">
+                  Escanea el código QR para pago digital
                 </p>
               </div>
             )}
 
-            {/* Order ID */}
-            <div className="bg-gray-50 px-3 py-2 rounded text-center mb-2">
-              <p className="text-sm font-medium text-gray-800">
-                ID: {orderId}
+            {/* ID del pedido */}
+            <div className="bg-muted px-3 py-2 rounded-[10px] text-center mb-2">
+              <p className="text-sm font-medium text-foreground">
+                Pedido: #{orderId}
               </p>
             </div>
 
-            {/* Customer Information */}
+            {/* Datos del cliente */}
             <div className="text-center space-y-1">
               <p className="text-sm">
-                <span className="text-gray-600">Nama:</span>{' '}
-                <span className="font-medium text-gray-800">{order.customer_name}</span>
+                <span className="text-muted-foreground">Cliente:</span>{' '}
+                <span className="font-medium text-foreground">{order.customer_name}</span>
               </p>
               <p className="text-sm">
-                <span className="text-gray-600">No. HP:</span>{' '}
-                <span className="font-medium text-gray-800">{maskPhoneNumber(order.customer_phone)}</span>
+                <span className="text-muted-foreground">Teléfono:</span>{' '}
+                <span className="font-medium text-foreground">{maskPhoneNumber(order.customer_phone)}</span>
               </p>
             </div>
 
-            {/* Service Type */}
+            {/* Servicio principal */}
             <div className="mt-3 sm:mt-4 text-center">
-              <p className="text-base sm:text-lg font-bold text-gray-800 mb-1">
-                {order.order_items[0]?.service_name || 'Layanan Kiloan'}
+              <p className="text-base sm:text-lg font-bold text-foreground mb-1">
+                {order.order_items[0]?.service_name || 'Servicio de Lavandería'}
               </p>
-              <p className="text-xs sm:text-sm text-gray-500">
-                ({order.order_items[0]?.service_name?.toUpperCase() || 'KILOAN REGULER'})
+              <p className="text-xs sm:text-sm text-muted-foreground">
+                ({order.order_items[0]?.service_name?.toUpperCase() || 'LAVADO REGULAR'})
               </p>
             </div>
           </div>
 
-          {/* Status Section */}
-          <div className="bg-white p-3 sm:p-4 border-b border-gray-200">
-            <div className="flex justify-between items-center mb-3 sm:mb-4">
-              <h2 className="text-base sm:text-lg font-semibold text-gray-800">STATUS LAYANAN</h2>
-              <span className="bg-emerald-500 text-white px-2 sm:px-3 py-1 rounded text-xs sm:text-sm font-medium">
-                {order.execution_status === 'completed' ? 'Sudah Diambil' : 
-                 order.execution_status === 'ready_for_pickup' ? 'Siap Diambil' :
-                 order.execution_status === 'in_progress' ? 'Sedang Dikerjakan' : 'Dalam Antrian'}
+          {/* Estado del servicio */}
+          <div className="bg-card p-4 border-b border-border">
+            <div className="flex justify-between items-center mb-3 sm:mb-4 gap-2">
+              <h2 className="text-base sm:text-lg font-semibold text-foreground">ESTADO DEL SERVICIO</h2>
+              <span className="bg-pos-success text-white px-2.5 py-1 rounded-[8px] text-xs font-medium whitespace-nowrap">
+                {order.execution_status === 'completed' ? 'Entregado' : 
+                 order.execution_status === 'ready_for_pickup' ? 'Listo para entregar' :
+                 order.execution_status === 'in_progress' ? 'En proceso' : 'En cola'}
               </span>
             </div>
             
-            {/* Status Timeline */}
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between items-center">
-                <span className="text-gray-600">Order Diterima</span>
-                <span className="text-gray-500">{formatDate(order.order_date)}, {formatTime(order.order_date)} WIB</span>
+              <div className="flex justify-between items-center gap-2">
+                <span className="text-muted-foreground">Recibido</span>
+                <span className="text-foreground/80">{formatDate(order.order_date)}, {formatTime(order.order_date)}</span>
               </div>
               
               {order.updated_at && (
-                <div className="flex justify-between items-center">
-                  <span className="text-emerald-600 italic">Terakhir Diperbaharui</span>
-                  <span className="text-emerald-600 italic">{formatDate(order.updated_at)}, {formatTime(order.updated_at)} WIB</span>
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-pos-success italic">Última actualización</span>
+                  <span className="text-pos-success italic">{formatDate(order.updated_at)}, {formatTime(order.updated_at)}</span>
                 </div>
               )}
               
-              <div className="border-t border-dashed border-gray-300 pt-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-600">Laundry {order.execution_status === 'completed' ? 'Sudah Diambil' : 'Siap Diambil'}</span>
-                  <span className="text-gray-500">
+              <div className="border-t border-dashed border-border pt-3">
+                <div className="flex justify-between items-center gap-2">
+                  <span className="text-muted-foreground">{order.execution_status === 'completed' ? 'Entregado' : 'Listo estimado'}</span>
+                  <span className="text-foreground/80">
                     {order.execution_status === 'completed' ? 
-                      `${formatDate(order.updated_at || order.order_date)}, ${formatTime(order.updated_at || order.order_date)} WIB` :
-                      `${formatDate(order.estimated_completion || order.order_date)}, ${formatTime(order.estimated_completion || order.order_date)} WIB`
+                      `${formatDate(order.updated_at || order.order_date)}, ${formatTime(order.updated_at || order.order_date)}` :
+                      `${formatDate(order.estimated_completion || order.order_date)}, ${formatTime(order.estimated_completion || order.order_date)}`
                     }
                   </span>
                 </div>
@@ -305,107 +295,104 @@ export const PublicReceiptPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Detail Transaksi */}
-          <div className="p-3 sm:p-4">
+          {/* Detalle de transacción */}
+          <div className="p-4">
             <div
               className="flex justify-between items-center cursor-pointer mb-3 sm:mb-4"
               onClick={() => setShowDetails(!showDetails)}
             >
-              <h2 className="text-base sm:text-lg font-semibold text-gray-800">Detail Transaksi</h2>
+              <h2 className="text-base sm:text-lg font-semibold text-foreground">Detalle de Transacción</h2>
               {showDetails ? (
-                <ChevronUp className="h-5 w-5 text-gray-600" />
+                <ChevronUp className="h-5 w-5 text-muted-foreground" />
               ) : (
-                <ChevronDown className="h-5 w-5 text-gray-600" />
+                <ChevronDown className="h-5 w-5 text-muted-foreground" />
               )}
             </div>
             
-            {/* Transaction Details */}
             <div className="space-y-3 text-sm">
               <div className="flex justify-between">
-                <span className="text-gray-600">Status</span>
-                <span className="text-emerald-600 font-medium">
-                  {order.payment_status === 'completed' ? 'LUNAS' : 
-                   order.payment_status === 'down_payment' ? 'DP (BELUM LUNAS)' : 'BELUM LUNAS'}
+                <span className="text-muted-foreground">Estado de pago</span>
+                <span className="text-pos-success font-medium">
+                  {order.payment_status === 'completed' ? 'PAGADO' : 
+                   order.payment_status === 'down_payment' ? 'ABONO (PENDIENTE)' : 'PENDIENTE'}
                 </span>
               </div>
               
               <div className="flex justify-between">
-                <span className="text-gray-600">Metode Pembayaran</span>
-                <span className="text-emerald-600 font-medium">
-                  {order.payment_method?.toUpperCase() || 'CASH'}
-                  {order.payment_status === 'down_payment' && ' (DP)'}
+                <span className="text-muted-foreground">Método de pago</span>
+                <span className="text-primary font-medium">
+                  {order.payment_method === 'cash' ? 'EFECTIVO' :
+                   order.payment_method === 'transfer' ? 'TRANSFERENCIA' :
+                   order.payment_method === 'qris' ? 'QR / TARJETA' :
+                   order.payment_method?.toUpperCase() || 'EFECTIVO'}
+                  {order.payment_status === 'down_payment' && ' (ABONO)'}
                 </span>
               </div>
 
-              {/* Points Redeemed - Only show if store has points enabled and points were redeemed */}
               {storeInfo?.enable_points && order.points_redeemed && order.points_redeemed > 0 && (
-                <div className="flex justify-between items-center bg-blue-50 -mx-3 px-3 py-2 rounded">
+                <div className="flex justify-between items-center bg-accent -mx-3 px-3 py-2 rounded">
                   <div className="flex items-center gap-2">
-                    <Star className="h-4 w-4 text-blue-500 fill-blue-500" />
-                    <span className="text-gray-600 font-medium">Poin Ditukar</span>
+                    <Star className="h-4 w-4 text-primary fill-primary" />
+                    <span className="text-foreground font-medium">Puntos canjeados</span>
                   </div>
-                  <span className="text-blue-600 font-bold">
-                    -{order.points_redeemed} poin (Rp. {((order.points_redeemed || 0) * 100).toLocaleString('es-DO')})
+                  <span className="text-primary font-bold tabular-nums">
+                    -{order.points_redeemed} pts (RD${((order.points_redeemed || 0) * 100).toLocaleString('es-DO')})
                   </span>
                 </div>
               )}
 
-              {/* Points Earned - Only show if store has points enabled, payment is completed and points earned */}
               {storeInfo?.enable_points && order.payment_status === 'completed' && order.points_earned && order.points_earned > 0 && (
-                <div className="flex justify-between items-center bg-amber-50 -mx-3 px-3 py-2 rounded">
+                <div className="flex justify-between items-center bg-pos-warning/15 -mx-3 px-3 py-2 rounded">
                   <div className="flex items-center gap-2">
-                    <Star className="h-4 w-4 text-amber-500 fill-amber-500" />
-                    <span className="text-gray-600 font-medium">Poin Didapat</span>
+                    <Star className="h-4 w-4 text-pos-warning fill-pos-warning" />
+                    <span className="text-foreground font-medium">Puntos ganados</span>
                   </div>
-                  <span className="text-amber-600 font-bold">
-                    +{order.points_earned} poin
+                  <span className="text-pos-warning font-bold">
+                    +{order.points_earned} pts
                   </span>
                 </div>
               )}
 
-              {/* Show cash details only for cash payments */}
               {order.payment_method === 'cash' && order.cash_received && order.payment_status === 'completed' && (
                 <>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Uang Diterima</span>
-                    <span className="text-emerald-600 font-medium">
-                      Rp. {order.cash_received.toLocaleString('es-DO')}
+                    <span className="text-muted-foreground">Efectivo recibido</span>
+                    <span className="text-foreground font-medium tabular-nums">
+                      RD${order.cash_received.toLocaleString('es-DO')}
                     </span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Kembalian</span>
-                    <span className="text-emerald-600 font-medium">
-                      Rp. {(order.cash_received - order.total_amount).toLocaleString('es-DO')}
+                    <span className="text-muted-foreground">Devuelta</span>
+                    <span className="text-pos-success font-medium tabular-nums">
+                      RD${(order.cash_received - order.total_amount).toLocaleString('es-DO')}
                     </span>
                   </div>
                 </>
               )}
             </div>
 
-            {/* Service Items - Expandable */}
             {showDetails && (
-              <div className="mt-4 space-y-4 border-t border-gray-200 pt-4">
-                {/* Service Items Section */}
+              <div className="mt-4 space-y-4 border-t border-border pt-4">
                 {order.order_items.filter(item => item.item_type !== 'product').length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-medium text-gray-800 mb-3 flex items-center gap-2">
-                      <span className="w-1 h-4 bg-blue-500 rounded"></span>
-                      Layanan:
+                    <h3 className="font-medium text-foreground mb-3 flex items-center gap-2">
+                      <span className="w-1 h-4 bg-primary rounded"></span>
+                      Servicios:
                     </h3>
                     {order.order_items
                       .filter(item => item.item_type !== 'product')
                       .map((item, index) => (
-                      <div key={`service-${index}`} className="border-b border-gray-200 pb-3">
+                      <div key={`service-${index}`} className="border-b border-border pb-3">
                         <div className="flex justify-between items-start">
                           <div className="flex-1">
-                            <p className="font-medium text-gray-800">
-                              {item.weight_kg ? `${item.weight_kg}Kg` : `${item.quantity}x`} ({item.service_name})
+                            <p className="font-medium text-foreground">
+                              {item.weight_kg ? `${item.weight_kg} lb` : `${item.quantity}x`} ({item.service_name})
                             </p>
-                            <p className="text-emerald-600 text-sm">Rp. {item.service_price.toLocaleString('es-DO')}</p>
+                            <p className="text-primary text-sm tabular-nums">RD${item.service_price.toLocaleString('es-DO')}</p>
                           </div>
                           <div className="text-right">
-                            <p className="font-medium text-gray-800">
-                              Rp. {item.line_total.toLocaleString('es-DO')}
+                            <p className="font-medium text-foreground tabular-nums">
+                              RD${item.line_total.toLocaleString('es-DO')}
                             </p>
                           </div>
                         </div>
@@ -414,27 +401,26 @@ export const PublicReceiptPage: React.FC = () => {
                   </div>
                 )}
                 
-                {/* Product Items Section */}
                 {order.order_items.filter(item => item.item_type === 'product').length > 0 && (
                   <div className="space-y-3">
-                    <h3 className="font-medium text-gray-800 mb-3 flex items-center gap-2">
-                      <span className="w-1 h-4 bg-cyan-500 rounded"></span>
-                      Produk & Barang:
+                    <h3 className="font-medium text-foreground mb-3 flex items-center gap-2">
+                      <span className="w-1 h-4 bg-primary rounded"></span>
+                      Productos y Artículos:
                     </h3>
                     {order.order_items
                       .filter(item => item.item_type === 'product')
                       .map((item, index) => (
-                      <div key={`product-${index}`} className="border-b border-cyan-100 pb-3 bg-cyan-50/30 p-2 rounded">
+                      <div key={`product-${index}`} className="border-b border-border pb-3 bg-muted/40 p-2 rounded">
                         <div className="flex justify-between items-start">
                           <div className="flex-1">
-                            <p className="font-medium text-gray-800">
+                            <p className="font-medium text-foreground">
                               {item.quantity}x {item.service_name}
                             </p>
-                            <p className="text-cyan-600 text-sm">Rp. {item.service_price.toLocaleString('es-DO')}</p>
+                            <p className="text-primary text-sm tabular-nums">RD${item.service_price.toLocaleString('es-DO')}</p>
                           </div>
                           <div className="text-right">
-                            <p className="font-medium text-gray-800">
-                              Rp. {item.line_total.toLocaleString('es-DO')}
+                            <p className="font-medium text-foreground tabular-nums">
+                              RD${item.line_total.toLocaleString('es-DO')}
                             </p>
                           </div>
                         </div>
@@ -445,124 +431,110 @@ export const PublicReceiptPage: React.FC = () => {
               </div>
             )}
 
-            {/* Pricing Breakdown */}
-            <div className="mt-4 space-y-2 text-sm border-t border-dashed border-gray-300 pt-4">
-              {/* <div className="flex justify-between">
-                <span className="text-gray-600">Harga /kg</span>
-                <span className="text-gray-800">
-                  {(() => {
-                    const pricePerKg = calculatePricePerKg(order);
-                    return pricePerKg !== null ? `Rp. ${pricePerKg.toLocaleString('es-DO')}` : '-';
-                  })()}
-                </span>
-              </div> */}
-              
+            {/* Resumen de precios */}
+            <div className="mt-4 space-y-2 text-sm border-t border-dashed border-border pt-4">
               <div className="flex justify-between">
-                <span className="text-gray-600">Subtotal</span>
-                <span className="text-gray-800">Rp. {order.subtotal.toLocaleString('es-DO')}</span>
+                <span className="text-muted-foreground">Subtotal</span>
+                <span className="text-foreground tabular-nums">RD${order.subtotal.toLocaleString('es-DO')}</span>
               </div>
               
               <div className="flex justify-between">
-                <span className="text-gray-600">Diskon</span>
-                <span className="text-gray-800">
+                <span className="text-muted-foreground">Descuento</span>
+                <span className="text-foreground tabular-nums">
                   {order.discount_amount && order.discount_amount > 0
-                    ? `-Rp. ${order.discount_amount.toLocaleString('es-DO')}`
-                    : '0'}
+                    ? `-RD$${order.discount_amount.toLocaleString('es-DO')}`
+                    : 'RD$0'}
                 </span>
               </div>
               
-              <div className="border-t border-dashed border-gray-300 pt-2">
+              <div className="border-t border-dashed border-border pt-2">
                 <div className="flex justify-between font-semibold">
-                  <span className="text-gray-800">Total Harga</span>
-                  <span className="text-gray-800">Rp. {order.total_amount.toLocaleString('es-DO')}</span>
+                  <span className="text-foreground">Total</span>
+                  <span className="text-foreground tabular-nums">RD${order.total_amount.toLocaleString('es-DO')}</span>
                 </div>
               </div>
               
-              {/* Down Payment Section - Only show for down_payment or if DP was made */}
               {(order.payment_status === 'down_payment' || (order.payment_amount && order.payment_amount < order.total_amount)) && (
                 <>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Bayar DP</span>
-                    <span className="text-yellow-600 font-medium">
-                      Rp. {(order.payment_amount || 0).toLocaleString('es-DO')}
+                    <span className="text-muted-foreground">Abono pagado</span>
+                    <span className="text-pos-warning font-medium tabular-nums">
+                      RD${(order.payment_amount || 0).toLocaleString('es-DO')}
                     </span>
                   </div>
                   
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Sisa Bayar</span>
-                    <span className="text-orange-600 font-medium">
-                      Rp. {((order.total_amount || 0) - (order.payment_amount || 0)).toLocaleString('es-DO')}
+                    <span className="text-muted-foreground">Saldo pendiente</span>
+                    <span className="text-destructive font-medium tabular-nums">
+                      RD${((order.total_amount || 0) - (order.payment_amount || 0)).toLocaleString('es-DO')}
                     </span>
                   </div>
                 </>
               )}
               
-              {/* Cash payment details - only for completed cash payments */}
               {order.payment_method === 'cash' && order.payment_status === 'completed' && order.cash_received && (
                 <>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">DiBayar</span>
-                    <span className="text-gray-800">
-                      Rp. {order.cash_received.toLocaleString('es-DO')}
+                    <span className="text-muted-foreground">Pagado</span>
+                    <span className="text-foreground tabular-nums">
+                      RD${order.cash_received.toLocaleString('es-DO')}
                     </span>
                   </div>
                   
-                  <div className="border-t border-dashed border-gray-300 pt-2">
+                  <div className="border-t border-dashed border-border pt-2">
                     <div className="flex justify-between font-semibold text-lg">
-                      <span className="text-gray-800">Kembalian</span>
-                      <span className="text-emerald-600">
-                        Rp. {Math.max(0, order.cash_received - order.total_amount).toLocaleString('es-DO')}
+                      <span className="text-foreground">Devuelta</span>
+                      <span className="text-pos-success tabular-nums">
+                        RD${Math.max(0, order.cash_received - order.total_amount).toLocaleString('es-DO')}
                       </span>
                     </div>
                   </div>
                 </>
               )}
             </div>
-            {/* Payment Info */}
-            <div className="mt-4 pt-4 border-t border-dashed border-gray-300 text-sm text-gray-500 space-y-1">
-              <div className="flex justify-between items-center">
-               <span className="text-gray-600 italic">{order.payment_status === 'completed' ? 'Dilunasi ' : 'Belum Dilunasi'}</span>
+
+            <div className="mt-4 pt-4 border-t border-dashed border-border text-sm text-muted-foreground space-y-1">
+              <div className="flex justify-between items-center gap-2">
+                <span className="italic">{order.payment_status === 'completed' ? 'Pagado' : 'Pendiente de pago'}</span>
                 {order.payment_status === 'completed' && (
-                   <span className="text-emerald-600 italic">
-                    {formatDate(order.updated_at)}, {formatTime(order.updated_at)} WIB
+                  <span className="text-pos-success italic">
+                    {formatDate(order.updated_at)}, {formatTime(order.updated_at)}
                   </span>
                 )}
               </div>
               <div className="italic">
-                Ketuk/Sentuh "Detail Transaksi" untuk melihat item layanan
+                Toca &quot;Detalle de Transacción&quot; para ver los artículos del servicio
               </div>
             </div>
           </div>
 
-          {/* Customer Points Card - Only show if store has points enabled and payment is completed */}
           {storeInfo?.enable_points && order.payment_status === 'completed' && (
-            <div className="p-3 sm:p-4 border-t border-gray-200">
+            <div className="p-4 border-t border-border">
               <CustomerPointsCard
                 customerPhone={order.customer_phone}
                 showTransactions={false}
                 compact={true}
               />
-              <p className="text-xs text-gray-500 text-center mt-2">
-                Poin dapat digunakan untuk diskon pada transaksi berikutnya
+              <p className="text-xs text-muted-foreground text-center mt-2">
+                Los puntos pueden usarse para descuentos en próximas compras
               </p>
             </div>
           )}
 
-          {/* Catatan Section */}
-          <div className="p-3 sm:p-4 bg-gray-50 border-t border-gray-200">
-            <h3 className="text-sm font-semibold text-gray-800 mb-3">Catatan</h3>
-            <div className="text-xs text-gray-600 space-y-2">
-              <p><strong>KETENTUAN :</strong></p>
-              <p>1. Pakaian Luntur bukan menjadi tanggung jawab laundry.</p>
-              <p>2. Komplain pakaian kami layani 1x24 jam, sejak pakaian diambil.</p>
-              <p>3. Laundry yang tidak diambil jangka waktu 1 bulan, jika terjadi kerusakan menjadi tanggung jawab pemilik.</p>
-              <p className="mt-3 text-center italic">Terimakasih atas kunjungan anda</p>
+          {/* Notas y condiciones */}
+          <div className="p-4 bg-muted/50 border-t border-border">
+            <h3 className="text-sm font-semibold text-foreground mb-2">Notas y condiciones</h3>
+            <div className="text-xs text-muted-foreground space-y-1.5">
+              <p><strong>CONDICIONES:</strong></p>
+              <p>1. Prendas que destiñan no son responsabilidad de la lavandería.</p>
+              <p>2. Reclamos se atienden dentro de las 24 horas posteriores a la entrega.</p>
+              <p>3. Ropa no retirada en un plazo de 30 días queda bajo responsabilidad del cliente.</p>
+              <p className="mt-3 text-center italic">¡Gracias por preferirnos!</p>
             </div>
           </div>
 
-          {/* Footer */}
-          <div className="p-3 bg-gray-100 text-center">
-            <p className="text-xs text-gray-500">Powered by  {storeInfo?.name || 'Punto Lavandería'}</p>
+          <div className="p-3 bg-muted text-center">
+            <p className="text-xs text-muted-foreground">Powered by {storeInfo?.name || 'Punto Lavandería'}</p>
           </div>
         </div>
       </div>

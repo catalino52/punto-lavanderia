@@ -45,7 +45,7 @@ const COMPARISON_ROWS: { feature: string; cells: [ComparisonCell, ComparisonCell
     cells: [{ value: 'y' }, { value: 'n', note: 'POS genérico' }, { value: 'n', note: 'Manual' }],
   },
   {
-    feature: 'Cobro rápido por peso (kg) o unidad',
+    feature: 'Cobro rápido por peso (lb) o unidad',
     cells: [{ value: 'y' }, { value: 'n' }, { value: 'p', note: 'Cálculo manual' }],
   },
   {
@@ -83,7 +83,7 @@ const FAQS = [
   {
     question: '¿Soporta servicios por peso, por unidad y combinados?',
     answer:
-      'Sí. Los servicios por peso se calculan por kilogramo, los de unidad por pieza (como edredones o calzado) y los combinados permiten ambos en un mismo pedido.',
+      'Sí. Los servicios por peso se calculan por libra, los de unidad por pieza (como edredones o calzado) y los combinados permiten ambos en un mismo pedido.',
   },
   {
     question: '¿Se puede usar en varias sucursales o cajas?',
@@ -225,7 +225,7 @@ export const LandingPage: React.FC = () => {
               <span className="pl-pill">{STATUS_LABELS[stepIndex]}</span>
             </div>
             <p className="pl-note" style={{ marginTop: 6 }}>
-              Mueva el peso (ejemplo a RD$150.00 por kg)
+              Mueva el peso (ejemplo a RD$150.00 por lb)
             </p>
             <input
               type="range"
@@ -234,12 +234,12 @@ export const LandingPage: React.FC = () => {
               step="0.1"
               value={weightKg}
               onChange={(e) => setWeightKg(Number(e.target.value))}
-              aria-label="Peso en kilogramos"
+              aria-label="Peso en libras"
             />
             <div className="pl-nums">
               <div>
                 <span className="pl-note">Peso</span>
-                <b>{weightKg.toFixed(1)} kg</b>
+                <b>{weightKg.toFixed(1)} lb</b>
               </div>
               <div style={{ textAlign: 'right' }}>
                 <span className="pl-note">Total</span>
@@ -325,7 +325,7 @@ export const LandingPage: React.FC = () => {
                         <br />
                         Listo mañana
                       </span>
-                      <b>RD$150.00/kg</b>
+                      <b>RD$150.00/lb</b>
                     </div>
                     <div className="pl-tile">
                       <span>
@@ -341,11 +341,11 @@ export const LandingPage: React.FC = () => {
                         <br />
                         Listo en 2 horas
                       </span>
-                      <b>RD$90.00/kg</b>
+                      <b>RD$90.00/lb</b>
                     </div>
                     <div className="pl-tile">
                       <span>
-                        {weightKg.toFixed(1)} kg · exprés
+                        {weightKg.toFixed(1)} lb · exprés
                       </span>
                       <b>RD${(weightKg * 150).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b>
                     </div>
