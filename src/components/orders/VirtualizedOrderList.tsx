@@ -75,8 +75,29 @@ const OrderItem = memo(({ index, style, data }: {
     }
   };
 
+  const getExecutionStatusLabel = (status: string) => {
+    switch (status) {
+      case 'completed': return 'Entregado';
+      case 'ready_for_pickup': return 'Listo para entregar';
+      case 'in_progress': return 'En proceso';
+      case 'in_queue': return 'En cola';
+      case 'cancelled': return 'Cancelado';
+      default: return status.replace(/_/g, ' ');
+    }
+  };
+
+  const getPaymentStatusLabel = (status: string) => {
+    switch (status) {
+      case 'completed': return 'Pagado';
+      case 'down_payment': return 'Abono';
+      case 'pending': return 'Pendiente';
+      case 'refunded': return 'Reembolsado';
+      default: return status.replace(/_/g, ' ');
+    }
+  };
+
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('en-US', {
+    return new Date(dateString).toLocaleDateString('es-DO', {
       year: 'numeric',
       month: 'short',
       day: 'numeric',
@@ -95,7 +116,7 @@ const OrderItem = memo(({ index, style, data }: {
                 <h3 className="font-semibold text-base sm:text-lg truncate">{order.customer_name}</h3>
                 <div className="flex flex-col sm:flex-row space-y-1 sm:space-y-0 sm:space-x-2 ml-2 flex-shrink-0">
                   <Badge className={`${getExecutionStatusColor(order.execution_status)} text-xs`}>
-                    <span className="hidden sm:inline">{order.execution_status.replace('_', ' ')}</span>
+                    <span className="hidden sm:inline">{getExecutionStatusLabel(order.execution_status)}</span>
                     <span className="sm:hidden">
                       {order.execution_status === 'in_queue' ? '⏳' : 
                        order.execution_status === 'in_progress' ? '🔄' : 
@@ -105,7 +126,7 @@ const OrderItem = memo(({ index, style, data }: {
                     </span>
                   </Badge>
                   <Badge className={`${getPaymentStatusColor(order.payment_status)} text-xs`}>
-                    <span className="hidden sm:inline">{order.payment_status.replace('_', ' ')}</span>
+                    <span className="hidden sm:inline">{getPaymentStatusLabel(order.payment_status)}</span>
                     <span className="sm:hidden">
                       {order.payment_status === 'completed' ? '💳' : 
                        order.payment_status === 'pending' ? '⏳' : 
@@ -117,45 +138,45 @@ const OrderItem = memo(({ index, style, data }: {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 sm:gap-2 text-xs sm:text-sm text-muted-foreground mb-3">
                 <div className="truncate">
-                  <span className="font-medium">Telepon: </span>
+                  <span className="font-medium">Teléfono: </span>
                   {order.customer_phone}
                 </div>
                 <div className="truncate">
-                  <span className="font-medium">ID Pesanan: </span>
+                  <span className="font-medium">Pedido #: </span>
                   {order.id.slice(-8)}
                 </div>
                 <div className="truncate">
-                  <span className="font-medium">Dibuat: </span>
+                  <span className="font-medium">Creado: </span>
                   {formatDate(order.created_at)}
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 sm:gap-2 text-xs sm:text-sm text-muted-foreground mb-3">
                 <div>
-                  <span className="font-medium">Item: </span>
-                  {order.order_items?.length || 0} item
+                  <span className="font-medium">Artículos: </span>
+                  {order.order_items?.length || 0} {(order.order_items?.length || 0) === 1 ? 'artículo' : 'artículos'}
                 </div>
                 <div>
                   <span className="font-medium">Total: </span>
-                  <span className="font-bold text-primary text-lg">
+                  <span className="font-bold text-primary text-lg tabular-nums">
                     RD${order.total_amount.toLocaleString('es-DO')}
                   </span>
                 </div>
               </div>
 
-              {/* Down Payment Information */}
+              {/* Información de abono */}
               {order.payment_status === 'down_payment' && order.payment_amount !== null && order.payment_amount !== undefined && (
                 <div className="mb-3 p-2 bg-pos-warning/10 border border-pos-warning/30 rounded-lg">
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <span className="text-pos-warning font-medium">DP Dibayar: </span>
-                      <span className="font-bold text-pos-warning">
+                      <span className="text-pos-warning font-medium">Abono pagado: </span>
+                      <span className="font-bold text-pos-warning tabular-nums">
                         RD${order.payment_amount.toLocaleString('es-DO')}
                       </span>
                     </div>
                     <div>
-                      <span className="text-destructive/80 font-medium">Sisa: </span>
-                      <span className="font-bold text-destructive">
+                      <span className="text-destructive/80 font-medium">Restante: </span>
+                      <span className="font-bold text-destructive tabular-nums">
                         RD${(order.total_amount - order.payment_amount).toLocaleString('es-DO')}
                       </span>
                     </div>
@@ -163,9 +184,9 @@ const OrderItem = memo(({ index, style, data }: {
                 </div>
               )}
 
-              {/* Mobile-optimized Action Buttons */}
+              {/* Acciones */}
               <div className="space-y-1 sm:space-y-2 mt-3 sm:mt-4">
-                {/* Row 1: Main Actions in grid */}
+                {/* Fila 1: Acciones principales */}
                 <div className="grid grid-cols-2 gap-1 sm:gap-2">
                   <Button
                     variant="outline"
@@ -174,7 +195,7 @@ const OrderItem = memo(({ index, style, data }: {
                     className="flex items-center justify-center space-x-1 text-xs"
                   >
                     <Eye className="h-3 w-3" />
-                    <span>Lihat</span>
+                    <span>Ver</span>
                   </Button>
 
                   {data.onViewReceipt && (
@@ -185,12 +206,12 @@ const OrderItem = memo(({ index, style, data }: {
                       className="flex items-center justify-center space-x-1 text-xs border-primary/30 text-primary hover:bg-primary/5"
                     >
                       <Receipt className="h-3 w-3" />
-                      <span>Struk</span>
+                      <span>Recibo</span>
                     </Button>
                   )}
                 </div>
 
-                {/* Row 2: Print Actions */}
+                {/* Fila 2: Impresión */}
                 {data.onPrintThermal && (
                   <Button
                     variant="outline"
@@ -199,11 +220,11 @@ const OrderItem = memo(({ index, style, data }: {
                     className="w-full flex items-center justify-center space-x-1 text-xs border-primary/30 text-primary hover:bg-primary/5"
                   >
                     <Printer className="h-3 w-3" />
-                    <span>Cetak Struk</span>
+                    <span>Imprimir Recibo</span>
                   </Button>
                 )}
 
-                {/* Row 2.5: WhatsApp Resend Action */}
+                {/* Fila 2.5: Reenviar WhatsApp */}
                 {data.onResendNotification && (
                   <Button
                     variant="outline"
@@ -215,18 +236,18 @@ const OrderItem = memo(({ index, style, data }: {
                     {isButtonLoading(order.id, 'resend_notification') ? (
                       <>
                         <Loader2 className="h-3 w-3 animate-spin" />
-                        <span>Mengirim...</span>
+                        <span>Enviando...</span>
                       </>
                     ) : (
                       <>
                         <MessageSquare className="h-3 w-3" />
-                        <span>Kirim Ulang WA</span>
+                        <span>Reenviar WhatsApp</span>
                       </>
                     )}
                   </Button>
                 )}
 
-                {/* Row 3: Status Action */}
+                {/* Fila 3: Cambio de estado */}
                 {order.execution_status === 'in_queue' && (
                   <Button
                     variant="default"
@@ -238,10 +259,10 @@ const OrderItem = memo(({ index, style, data }: {
                     {isButtonLoading(order.id, 'execution_in_progress') ? (
                       <>
                         <Loader2 className="h-3 w-3 animate-spin mr-1" />
-                        Memproses...
+                        Procesando...
                       </>
                     ) : (
-                      <>🔄 Mulai Proses</>
+                      <>Iniciar Proceso</>
                     )}
                   </Button>
                 )}
@@ -256,10 +277,10 @@ const OrderItem = memo(({ index, style, data }: {
                     {isButtonLoading(order.id, 'execution_ready_for_pickup') ? (
                       <>
                         <Loader2 className="h-3 w-3 animate-spin mr-1" />
-                        Memproses...
+                        Procesando...
                       </>
                     ) : (
-                      <>📦 Siap Diambil</>
+                      <>Marcar Listo para Entregar</>
                     )}
                   </Button>
                 )}
@@ -274,15 +295,15 @@ const OrderItem = memo(({ index, style, data }: {
                     {isButtonLoading(order.id, 'execution_completed') ? (
                       <>
                         <Loader2 className="h-3 w-3 animate-spin mr-1" />
-                        Memproses...
+                        Procesando...
                       </>
                     ) : (
-                      <>✅ Mark as Picked Up</>
+                      <>Marcar como Entregado</>
                     )}
                   </Button>
                 )}
 
-                {/* Row 4: Payment Actions */}
+                {/* Fila 4: Acciones de pago */}
                 {order.payment_status === 'pending' && data.onShowPaymentDialog && (
                   <Button
                     variant="success"
@@ -294,10 +315,10 @@ const OrderItem = memo(({ index, style, data }: {
                     {isButtonLoading(order.id, 'payment') ? (
                       <>
                         <Loader2 className="h-3 w-3 animate-spin mr-1" />
-                        Memproses...
+                        Procesando...
                       </>
                     ) : (
-                      <>💳 Proses Pembayaran</>
+                      <>Procesar Pago</>
                     )}
                   </Button>
                 )}
@@ -312,10 +333,10 @@ const OrderItem = memo(({ index, style, data }: {
                     {isButtonLoading(order.id, 'payment') ? (
                       <>
                         <Loader2 className="h-3 w-3 animate-spin mr-1" />
-                        Memproses...
+                        Procesando...
                       </>
                     ) : (
-                      <>💰 Selesaikan Pembayaran DP</>
+                      <>Completar Pago Pendiente</>
                     )}
                   </Button>
                 )}
@@ -326,7 +347,7 @@ const OrderItem = memo(({ index, style, data }: {
                       size="sm"
                       onClick={() => onUpdatePayment(order.id, 'completed', 'cash')}
                       disabled={isButtonLoading(order.id, 'payment_completed_cash')}
-                      className="text-xs border-green-300 text-green-700 hover:bg-green-50"
+                      className="text-xs border-pos-success/40 text-pos-success hover:bg-pos-success/10"
                     >
                       {isButtonLoading(order.id, 'payment_completed_cash') ? (
                         <>
@@ -334,7 +355,7 @@ const OrderItem = memo(({ index, style, data }: {
                           ...
                         </>
                       ) : (
-                        <>💵 Cash</>
+                        <>Efectivo</>
                       )}
                     </Button>
                     <Button
@@ -342,7 +363,7 @@ const OrderItem = memo(({ index, style, data }: {
                       size="sm"
                       onClick={() => onUpdatePayment(order.id, 'completed', 'qris')}
                       disabled={isButtonLoading(order.id, 'payment_completed_qris')}
-                      className="text-xs border-blue-300 text-blue-700 hover:bg-blue-50"
+                      className="text-xs border-primary/40 text-primary hover:bg-primary/10"
                     >
                       {isButtonLoading(order.id, 'payment_completed_qris') ? (
                         <>
@@ -350,13 +371,13 @@ const OrderItem = memo(({ index, style, data }: {
                           ...
                         </>
                       ) : (
-                        <>📱 QRIS</>
+                        <>QR / Tarjeta</>
                       )}
                     </Button>
                   </div>
                 )}
 
-                {/* Row 4: Delete Action (owner only - handler is only passed for owners) */}
+                {/* Fila 5: Eliminar (solo propietario) */}
                 {data.onDeleteOrder && (
                   <Button
                     variant="outline"
@@ -368,12 +389,12 @@ const OrderItem = memo(({ index, style, data }: {
                     {isButtonLoading(order.id, 'delete') ? (
                       <>
                         <Loader2 className="h-3 w-3 animate-spin" />
-                        <span>Menghapus...</span>
+                        <span>Eliminando...</span>
                       </>
                     ) : (
                       <>
                         <Trash2 className="h-3 w-3" />
-                        <span>Hapus Pesanan</span>
+                        <span>Eliminar Pedido</span>
                       </>
                     )}
                   </Button>
